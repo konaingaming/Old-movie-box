@@ -1,0 +1,461 @@
+"use client";
+
+import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  AlertCircle,
+  Check,
+  ClipboardPaste,
+  Copy,
+  Download,
+  ExternalLink,
+  Info,
+  Loader2,
+  RotateCcw,
+  ShieldAlert,
+  ShieldCheck,
+  Sparkles,
+  User,
+  Clock,
+} from "lucide-react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { PlatformBadge } from "@/components/platform-icon";
+import { detectPlatform } from "@/lib/platforms";
+import { formatBytes, formatDuration } from "@/lib/format";
+import { addHistory } from "@/lib/history";
+import type { AnalyzeResult } from "@/lib/types";
+import type { Dictionary } from "@/lib/i18n";
+
+const POLICY_STYLES: Record<
+  string,
+  { icon: typeof ShieldCheck; className: string }
+> = {
+  permitted: { icon: ShieldCheck, className: "border-primary/40 bg-primary/10 text-primary" },
+  restricted: {
+    icon: ShieldAlert,
+    className: "border-amber-500/40 bg-amber-500/10 text-amber-500",
+  },
+  authorized_only: {
+    icon: ShieldCheck,
+    className: "border-sky-500/40 bg-sky-500/10 text-sky-400",
+  },
+};
+
+export function VideoAnalyzer({
+  dict,
+  locale,
+}: {
+  dict: Dictionary;
+  locale: "en" | "ur";
+}) {
+  const [url, setUrl] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [result, setResult] = useState<AnalyzeResult | null>(null);
+  const [downloadingId, setDownloadingId] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
+  const [imgError, setImgError] = useState(false);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const resultRef = useRef<HTMLDivElement>(null);
+
+  const detected = useMemo(() => (url ? detectPlatform(url) : null), [url]);
+
+  useEffect(() => {
+    setImgError(false);
+  }, [result?.sourceUrl]);
+
+  function errorMessage(code?: string): string {
+    switch (code) {
+      case "invalid":
+        return dict.errors.invalidUrl;
+      case "unsupported":
+        return dict.errors.unsupported;
+      case "rateLimited":
+        return dict.errors.rateLimited;
+      default:
+        return dict.errors.fetchFailed;
+    }
+  }
+
+  async function analyze(event?: React.FormEvent) {
+    event?.preventDefault();
+    const value = url.trim();
+    if (!value) {
+      setError(dict.errors.invalidUrl);
+      inputRef.current?.focus();
+      return;
+    }
+    if (!/^https?:\/\//i.test(value)) {
+      setError(dict.errors.invalidUrl);
+      inputRef.current?.focus();
+      return;
+    }
+
+    setLoading(true);
+    setError(null);
+    setResult(null);
+
+    try {
+      const res = await fetch("/api/analyze", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ url: value }),
+      });
+      const data = (await res.json()) as AnalyzeResult | { error?: string; code?: string };
+      if (!res.ok) {
+        setError(errorMessage("code" in data ? data.code : undefined));
+        return;
+      }
+      const analyzed = data as AnalyzeResult;
+      setResult(analyzed);
+      addHistory({
+        title: analyzed.title,
+        platform: analyzed.platform.slug,
+        platformName: analyzed.platform.name,
+        thumbnail: analyzed.thumbnail,
+        url: analyzed.sourceUrl,
+        status:
+          analyzed.platform.policy === "restricted" || analyzed.formats.length === 0
+            ? "restricted"
+            : "analyzed",
+      });
+      requestAnimationFrame(() => {
+        resultRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      });
+    } catch {
+      setError(dict.errors.network);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function pasteLink() {
+    try {
+      const text = await navigator.clipboard.readText();
+      if (text) {
+        setUrl(text.trim());
+        setError(null);
+        inputRef.current?.focus();
+      } else {
+        toast.message(dict.hero.paste);
+      }
+    } catch {
+      toast.error(
+        locale === "ur"
+          ? "کلپ بورڈ تک رسائی نہیں۔ لنک دستی طور پر پیسٹ کریں۔"
+          : "Clipboard access was blocked. Paste the link manually.",
+      );
+      inputRef.current?.focus();
+    }
+  }
+
+  function startDownload(formatId: string, downloadUrl: string) {
+    if (!result) return;
+    setDownloadingId(formatId);
+    const anchor = document.createElement("a");
+    anchor.href = downloadUrl;
+    anchor.rel = "noopener";
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+    addHistory({
+      title: result.title,
+      platform: result.platform.slug,
+      platformName: result.platform.name,
+      thumbnail: result.thumbnail,
+      url: result.sourceUrl,
+      status: "downloaded",
+    });
+    toast.success(locale === "ur" ? "ڈاؤن لوڈ شروع ہو گیا" : "Download started");
+    window.setTimeout(() => setDownloadingId(null), 2500);
+  }
+
+  async function copyLink() {
+    if (!result) return;
+    try {
+      await navigator.clipboard.writeText(result.sourceUrl);
+      setCopied(true);
+      toast.success(dict.result.copied);
+      window.setTimeout(() => setCopied(false), 1800);
+    } catch {
+      toast.error(dict.errors.network);
+    }
+  }
+
+  function reset() {
+    setResult(null);
+    setUrl("");
+    setError(null);
+    inputRef.current?.focus();
+  }
+
+  const policy = result ? POLICY_STYLES[result.platform.policy] ?? POLICY_STYLES.restricted : null;
+  const PolicyIcon = policy?.icon;
+
+  return (
+    <div className="mx-auto w-full max-w-3xl">
+      <div className="animate-glow rounded-3xl border border-border/70 surface p-3 sm:p-4">
+        <form onSubmit={analyze} className="flex flex-col gap-3 sm:flex-row">
+          <div className="relative flex-1">
+            <label htmlFor="video-url" className="sr-only">
+              {dict.hero.placeholder}
+            </label>
+            <span className="pointer-events-none absolute inset-y-0 start-0 flex items-center ps-3.5">
+              {detected ? (
+                <PlatformBadge
+                  slug={detected.slug}
+                  color={detected.brandColor}
+                  name={detected.name}
+                  size="sm"
+                />
+              ) : (
+                <Sparkles className="h-4 w-4 text-muted-foreground" />
+              )}
+            </span>
+            <Input
+              id="video-url"
+              ref={inputRef}
+              value={url}
+              onChange={(event) => {
+                setUrl(event.target.value);
+                if (error) setError(null);
+              }}
+              placeholder={dict.hero.placeholder}
+              type="url"
+              inputMode="url"
+              autoComplete="off"
+              spellCheck={false}
+              aria-invalid={!!error}
+              className="h-14 rounded-2xl border-border/70 bg-background/60 pe-24 ps-16 text-base shadow-none focus-visible:ring-primary/40"
+            />
+            <button
+              type="button"
+              onClick={pasteLink}
+              className="absolute end-2 top-2 inline-flex h-10 items-center gap-1.5 rounded-xl border border-border/70 bg-background/70 px-3 text-xs font-semibold text-muted-foreground transition-colors hover:border-primary/40 hover:text-primary"
+            >
+              <ClipboardPaste className="h-3.5 w-3.5" />
+              {dict.hero.paste}
+            </button>
+          </div>
+          <Button
+            type="submit"
+            size="lg"
+            disabled={loading}
+            className="h-14 shrink-0 rounded-2xl px-6 text-base font-bold shadow-[0_0_30px_-12px_var(--brand)]"
+          >
+            {loading ? (
+              <>
+                <Loader2 className="h-5 w-5 animate-spin" />
+                {dict.hero.analyzing}
+              </>
+            ) : (
+              <>
+                <Download className="h-5 w-5" />
+                {dict.hero.fetch}
+              </>
+            )}
+          </Button>
+        </form>
+
+        <p className="mt-3 px-1 text-center text-xs text-muted-foreground sm:text-start">
+          {dict.hero.hint}
+        </p>
+      </div>
+
+      {error && (
+        <div
+          role="alert"
+          className="mt-4 flex items-start gap-3 rounded-2xl border border-destructive/40 bg-destructive/10 p-4 text-sm"
+        >
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-destructive" />
+          <div className="flex-1">
+            <p className="font-medium">{error}</p>
+          </div>
+          <button
+            type="button"
+            onClick={() => analyze()}
+            className="text-xs font-semibold text-destructive underline-offset-4 hover:underline"
+          >
+            {dict.common.retry}
+          </button>
+        </div>
+      )}
+
+      {loading && <AnalyzingSkeleton dict={dict} />}
+
+      {result && !loading && (
+        <div ref={resultRef} className="mt-5 animate-fade-up overflow-hidden rounded-3xl border border-border/70 bg-card/70">
+          <div className="grid gap-0 md:grid-cols-[minmax(0,320px)_1fr]">
+            <div className="relative aspect-video w-full overflow-hidden bg-secondary md:aspect-auto md:min-h-[220px]">
+              {result.thumbnail && !imgError ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={result.thumbnail}
+                  alt={result.title}
+                  className="h-full w-full object-cover"
+                  onError={() => setImgError(true)}
+                />
+              ) : (
+                <div className="flex h-full min-h-[180px] w-full items-center justify-center bg-[radial-gradient(circle_at_50%_30%,color-mix(in_srgb,var(--brand)_18%,transparent),transparent_70%)]">
+                  <PlatformBadge
+                    slug={result.platform.slug}
+                    color={result.platform.brandColor}
+                    name={result.platform.name}
+                    size="lg"
+                  />
+                </div>
+              )}
+              <span className="absolute start-3 top-3 inline-flex items-center gap-1.5 rounded-full border border-border/70 bg-background/85 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider backdrop-blur">
+                <span
+                  className="h-2 w-2 rounded-full"
+                  style={{ backgroundColor: result.platform.brandColor }}
+                />
+                {result.platform.name}
+              </span>
+            </div>
+
+            <div className="flex flex-col p-4 sm:p-5">
+              <div className="flex items-start justify-between gap-3">
+                <h2 className="text-lg font-bold leading-snug">{result.title}</h2>
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
+                  onClick={reset}
+                  aria-label={dict.result.reset}
+                  title={dict.result.reset}
+                >
+                  <RotateCcw className="h-4 w-4" />
+                </Button>
+              </div>
+
+              <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-muted-foreground">
+                {result.author && (
+                  <span className="inline-flex items-center gap-1.5">
+                    <User className="h-3.5 w-3.5" /> {dict.result.author} {result.author}
+                  </span>
+                )}
+                {formatDuration(result.durationSeconds) && (
+                  <span className="inline-flex items-center gap-1.5">
+                    <Clock className="h-3.5 w-3.5" />
+                    {formatDuration(result.durationSeconds)}
+                  </span>
+                )}
+              </div>
+
+              {policy && PolicyIcon && (
+                <div className={`mt-3 inline-flex w-fit items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-semibold ${policy.className}`}>
+                  <PolicyIcon className="h-3.5 w-3.5" />
+                  {dict.platforms[result.platform.policy]}
+                </div>
+              )}
+
+              <div className="mt-4 flex flex-wrap gap-2">
+                <Button variant="outline" size="sm" onClick={copyLink} className="gap-1.5">
+                  {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+                  {copied ? dict.result.copied : dict.result.copy}
+                </Button>
+                <Button variant="outline" size="sm" asChild className="gap-1.5">
+                  <a href={result.sourceUrl} target="_blank" rel="noopener noreferrer">
+                    <ExternalLink className="h-3.5 w-3.5" />
+                    {dict.result.openSource}
+                  </a>
+                </Button>
+              </div>
+            </div>
+          </div>
+
+          {result.notice && (
+            <div className="mx-4 mb-4 flex items-start gap-3 rounded-xl border border-border/70 bg-background/50 p-3 text-sm sm:mx-5">
+              <Info className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+              <p className="text-muted-foreground">{result.notice}</p>
+            </div>
+          )}
+
+          <div className="border-t border-border/60 p-4 sm:p-5">
+            <div className="flex items-center justify-between gap-3">
+              <h3 className="text-xs font-bold uppercase tracking-[0.18em] text-muted-foreground">
+                {dict.result.quality}
+              </h3>
+              {result.formats.length > 0 && (
+                <span className="text-xs text-muted-foreground">
+                  {result.formats.length} {locale === "ur" ? "فارمیٹ" : "format(s)"}
+                </span>
+              )}
+            </div>
+
+            {result.formats.length > 0 ? (
+              <div className="mt-3 grid gap-2 sm:grid-cols-2">
+                {result.formats.map((format) => (
+                  <div
+                    key={format.id}
+                    className="flex items-center justify-between gap-3 rounded-xl border border-border/70 bg-background/40 p-2.5 ps-3"
+                  >
+                    <div className="flex min-w-0 items-center gap-3">
+                      <span className="rounded-lg border border-primary/30 bg-primary/10 px-2 py-1 text-xs font-bold text-primary">
+                        {format.quality}
+                      </span>
+                      <div className="min-w-0">
+                        <p className="text-sm font-semibold uppercase">{format.format}</p>
+                        <p className="truncate text-xs text-muted-foreground">
+                          {formatBytes(format.sizeBytes) ?? dict.result.unknownSize}
+                        </p>
+                      </div>
+                    </div>
+                    <Button
+                      size="sm"
+                      onClick={() => startDownload(format.id, format.downloadUrl)}
+                      disabled={downloadingId === format.id}
+                      className="shrink-0 gap-1.5"
+                    >
+                      {downloadingId === format.id ? (
+                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                      ) : (
+                        <Download className="h-3.5 w-3.5" />
+                      )}
+                      <span className="hidden sm:inline">
+                        {downloadingId === format.id ? dict.result.starting : dict.result.download}
+                      </span>
+                    </Button>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="mt-3 rounded-xl border border-dashed border-border/80 bg-background/30 p-4 text-center">
+                <p className="text-sm font-medium">{dict.result.unavailable}</p>
+                <p className="mt-1 text-xs text-muted-foreground">{dict.result.noFormats}</p>
+                <Button asChild size="sm" variant="outline" className="mt-3 gap-1.5">
+                  <a href={result.sourceUrl} target="_blank" rel="noopener noreferrer">
+                    <ExternalLink className="h-3.5 w-3.5" />
+                    {dict.result.openSource}
+                  </a>
+                </Button>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function AnalyzingSkeleton({ dict }: { dict: Dictionary }) {
+  return (
+    <div className="mt-5 overflow-hidden rounded-3xl border border-border/70 bg-card/60">
+      <div className="grid gap-0 md:grid-cols-[minmax(0,320px)_1fr]">
+        <div className="aspect-video animate-pulse bg-secondary md:aspect-auto md:min-h-[220px]" />
+        <div className="space-y-3 p-5">
+          <div className="h-5 w-3/4 animate-pulse rounded bg-secondary" />
+          <div className="h-3 w-1/3 animate-pulse rounded bg-secondary" />
+          <div className="h-3 w-1/2 animate-pulse rounded bg-secondary" />
+          <div className="pt-4">
+            <p className="flex items-center gap-2 text-xs text-muted-foreground">
+              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              {dict.hero.analyzing}
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

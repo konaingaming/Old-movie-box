@@ -125,3 +125,133 @@
 nextjs-portal {
   display: none !important;
 }
+
+/* ------------------------- ULTRA DOWNLOAD PRO theme ------------------------ */
+
+:root {
+  --brand: #0d8f0a;
+  --neon: #16a30f;
+  --background: #f4f7f2;
+  --foreground: #08110a;
+  --card: #ffffff;
+  --card-foreground: #08110a;
+  --popover: #ffffff;
+  --popover-foreground: #08110a;
+  --primary: #0d8f0a;
+  --primary-foreground: #ffffff;
+  --secondary: #e7ede4;
+  --secondary-foreground: #08110a;
+  --muted: #eef2eb;
+  --muted-foreground: #55664f;
+  --accent: #e2f6de;
+  --accent-foreground: #0a3d08;
+  --border: #d7e1d2;
+  --input: #d7e1d2;
+  --ring: #16a30f;
+  --radius: 0.9rem;
+}
+
+.dark {
+  --brand: #39ff14;
+  --neon: #39ff14;
+  --background: #040704;
+  --foreground: #e9ffe6;
+  --card: #0a0f0a;
+  --card-foreground: #e9ffe6;
+  --popover: #0a0f0a;
+  --popover-foreground: #e9ffe6;
+  --primary: #39ff14;
+  --primary-foreground: #041004;
+  --secondary: #121912;
+  --secondary-foreground: #d9ffd4;
+  --muted: #101610;
+  --muted-foreground: #8ba287;
+  --accent: #12200f;
+  --accent-foreground: #b9ffab;
+  --border: rgba(57, 255, 20, 0.14);
+  --input: rgba(57, 255, 20, 0.2);
+  --ring: #39ff14;
+}
+
+@theme inline {
+  --color-brand: var(--brand);
+  --color-neon: var(--neon);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--background);
+  background-image:
+    radial-gradient(60rem 40rem at 50% -20%, color-mix(in srgb, var(--brand) 12%, transparent), transparent 70%);
+  background-attachment: fixed;
+}
+
+[dir="rtl"] body {
+  font-family: var(--font-urdu), var(--font-geist-sans), system-ui, sans-serif;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--brand) 35%, transparent);
+  color: var(--foreground);
+}
+
+@layer utilities {
+  .neon-text {
+    color: var(--brand);
+    text-shadow: 0 0 24px color-mix(in srgb, var(--brand) 45%, transparent);
+  }
+  .neon-ring {
+    box-shadow:
+      0 0 0 1px color-mix(in srgb, var(--brand) 45%, transparent),
+      0 0 45px -12px color-mix(in srgb, var(--brand) 65%, transparent);
+  }
+  .neon-border {
+    border-color: color-mix(in srgb, var(--brand) 40%, transparent);
+  }
+  .grid-lines {
+    background-image:
+      linear-gradient(to right, color-mix(in srgb, var(--brand) 10%, transparent) 1px, transparent 1px),
+      linear-gradient(to bottom, color-mix(in srgb, var(--brand) 10%, transparent) 1px, transparent 1px);
+    background-size: 46px 46px;
+    mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, black 30%, transparent 75%);
+  }
+  .surface {
+    background: color-mix(in srgb, var(--card) 88%, transparent);
+    backdrop-filter: blur(14px);
+  }
+  .animate-fade-up {
+    animation: fade-up 0.5s ease-out both;
+  }
+  .animate-glow {
+    animation: glow-pulse 3.5s ease-in-out infinite;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes glow-pulse {
+  0%, 100% {
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--brand) 35%, transparent), 0 0 35px -18px color-mix(in srgb, var(--brand) 70%, transparent);
+  }
+  50% {
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--brand) 55%, transparent), 0 0 55px -10px color-mix(in srgb, var(--brand) 55%, transparent);
+  }
+}
