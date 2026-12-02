@@ -9,7 +9,8 @@ import {
   paymentRequests,
   type AccessGrant,
 } from "./schema";
-import { FREE_DOWNLOAD_LIMIT, accessPlanById } from "./plans";
+import { FREE_DOWNLOAD_LIMIT, accessPlanById, formatPkr } from "./plans";
+import { notifyTelegram, paymentAlert } from "./notify";
 
 export const PASS_COOKIE = "udp_pass";
 const PASS_MAX_AGE = 60 * 60 * 24 * 400;
@@ -261,6 +262,18 @@ export async function createPaymentRequest(input: {
         status: "pending",
       })
       .returning();
+
+    // Instant ping to the owner's phone so a payment is approved within seconds.
+    void notifyTelegram(
+      paymentAlert({
+        name: created.name,
+        email: created.email,
+        planName: plan.name.en,
+        amount: formatPkr(plan.price),
+        txnId: created.txnId,
+        requestId: created.id,
+      }),
+    );
 
     return { ok: true, requestId: created.id, claimToken: created.claimToken };
   } catch {

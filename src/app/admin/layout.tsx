@@ -1,4 +1,7 @@
 import { redirect } from "next/navigation";
+import { count, inArray } from "drizzle-orm";
+import { db } from "@/lib/db";
+import { paymentRequests } from "@/lib/schema";
 import Link from "next/link";
 import { ExternalLink, ShieldCheck } from "lucide-react";
 import { getAdminUser, getSession } from "@/lib/session";
@@ -20,6 +23,17 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   const admin = await getAdminUser();
   if (!admin) redirect("/auth/sign-in?error=forbidden");
 
+  let pendingPayments = 0;
+  try {
+    const [row] = await db
+      .select({ total: count() })
+      .from(paymentRequests)
+      .where(inArray(paymentRequests.status, ["pending", "approving"]));
+    pendingPayments = Number(row?.total ?? 0);
+  } catch {
+    pendingPayments = 0;
+  }
+
   return (
     <div className="min-h-screen bg-background lg:grid lg:grid-cols-[248px_minmax(0,1fr)]">
       <aside className="sticky top-0 hidden h-screen flex-col border-e border-border/60 bg-card/40 lg:flex">
@@ -27,7 +41,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           <Logo compact />
         </div>
         <div className="mt-2 flex-1">
-          <AdminNav />
+          <AdminNav pendingPayments={pendingPayments} />
         </div>
         <div className="space-y-3 border-t border-border/60 p-4">
           <div className="flex items-center gap-2 text-xs">
@@ -58,7 +72,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
             <SignOutButton compact />
           </div>
           <div className="px-2 pb-2">
-            <AdminNav orientation="horizontal" />
+            <AdminNav orientation="horizontal" pendingPayments={pendingPayments} />
           </div>
         </header>
         <main className="flex-1 p-4 sm:p-6 lg:p-8">

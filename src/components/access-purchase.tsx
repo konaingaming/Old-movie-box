@@ -107,7 +107,7 @@ export function AccessPurchase({
               </span>
             </div>
             <ol className="mt-4 space-y-2 text-sm text-muted-foreground">
-              {[dict.advertise.paymentStep1, dict.advertise.paymentStep2, dict.access.requestSubtitle].map(
+              {[dict.advertise.paymentStep1, dict.advertise.paymentStep2, dict.access.step3].map(
                 (step, index) => (
                   <li key={step} className="flex items-start gap-2.5">
                     <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary/15 text-[11px] font-bold text-primary">

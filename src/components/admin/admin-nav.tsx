@@ -23,7 +23,13 @@ const items = [
   { href: "/admin/messages", label: "Messages", icon: Mail },
 ];
 
-export function AdminNav({ orientation = "vertical" }: { orientation?: "vertical" | "horizontal" }) {
+export function AdminNav({
+  orientation = "vertical",
+  pendingPayments = 0,
+}: {
+  orientation?: "vertical" | "horizontal";
+  pendingPayments?: number;
+}) {
   const pathname = usePathname();
 
   if (orientation === "horizontal") {
@@ -44,6 +50,11 @@ export function AdminNav({ orientation = "vertical" }: { orientation?: "vertical
             >
               <item.icon className="h-3.5 w-3.5" />
               {item.label}
+              {item.href === "/admin/payments" && pendingPayments > 0 && (
+                <span className="rounded-full bg-primary px-1.5 py-0.5 text-[10px] font-bold text-primary-foreground">
+                  {pendingPayments}
+                </span>
+              )}
             </Link>
           );
         })}
@@ -67,7 +78,12 @@ export function AdminNav({ orientation = "vertical" }: { orientation?: "vertical
             )}
           >
             <item.icon className="h-4 w-4" />
-            {item.label}
+            <span className="flex-1">{item.label}</span>
+            {item.href === "/admin/payments" && pendingPayments > 0 && (
+              <span className="rounded-full bg-primary px-1.5 py-0.5 text-[10px] font-bold text-primary-foreground">
+                {pendingPayments}
+              </span>
+            )}
           </Link>
         );
       })}

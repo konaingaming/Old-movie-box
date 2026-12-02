@@ -1,6 +1,7 @@
 import { desc } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { paymentRequests } from "@/lib/schema";
+import { Bell, CheckCircle2, Webhook } from "lucide-react";
 import { PaymentsManager, type AdminPayment } from "@/components/admin/payments-manager";
 
 export const dynamic = "force-dynamic";
@@ -35,6 +36,44 @@ export default async function AdminPaymentsPage() {
           their device — no codes to copy.
         </p>
       </div>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <div className="rounded-2xl border border-border/70 bg-card/50 p-4">
+          <h2 className="flex items-center gap-2 text-sm font-bold">
+            <Bell className="h-4 w-4 text-primary" />
+            Where payments arrive
+          </h2>
+          <ul className="mt-2 space-y-1.5 text-xs text-muted-foreground">
+            <li>• Every submission appears in the table below, newest first.</li>
+            <li>• The customer also enters their transaction ID, so you can match it in JazzCash.</li>
+            <li>
+              • {process.env.TELEGRAM_BOT_TOKEN && process.env.TELEGRAM_CHAT_ID
+                ? "Phone alerts are ON — each payment also arrives as a Telegram message."
+                : "Phone alerts are OFF. Add TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID to get an instant message per payment."}
+            </li>
+          </ul>
+        </div>
+        <div className="rounded-2xl border border-border/70 bg-card/50 p-4">
+          <h2 className="flex items-center gap-2 text-sm font-bold">
+            <Webhook className="h-4 w-4 text-primary" />
+            Auto unlock
+          </h2>
+          <ul className="mt-2 space-y-1.5 text-xs text-muted-foreground">
+            <li>• Approve once and the buyer's page unlocks within seconds — no code to send.</li>
+            <li>
+              •{" "}
+              {process.env.PAYMENT_WEBHOOK_SECRET
+                ? "Gateway webhook is ON — confirmed payments unlock with no click."
+                : "Add PAYMENT_WEBHOOK_SECRET and point your gateway at /api/payments/webhook to unlock with no click."}
+            </li>
+            <li>• Approving twice is safe: access is granted only once.</li>
+          </ul>
+          <p className="mt-2 flex items-center gap-1.5 text-[11px] font-semibold text-primary">
+            <CheckCircle2 className="h-3.5 w-3.5" />
+            Free limit: 10 downloads per device
+          </p>
+        </div>
+      </div>
+
       <PaymentsManager initial={initial} />
     </div>
   );
