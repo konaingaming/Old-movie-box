@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
+import { cookies } from "next/headers";
 import { currentVisitorHash, clientKey, rateLimit } from "@/lib/analytics";
-import { redeemCode } from "@/lib/access";
+import { PASS_COOKIE, passCookie, redeemCode } from "@/lib/access";
 
 export const runtime = "nodejs";
 
@@ -27,6 +28,14 @@ export async function POST(request: Request) {
   if (!result.ok) {
     const status = result.error === "failed" ? 500 : result.error === "used" ? 409 : 400;
     return NextResponse.json({ error: result.error }, { status });
+  }
+
+  try {
+    const store = await cookies();
+    const cookie = passCookie(result.grantToken);
+    store.set(cookie.name, cookie.value, cookie);
+  } catch {
+    // the visitor-hash fallback still grants access
   }
 
   return NextResponse.json({ ok: true, status: result.status, durationDays: result.durationDays });

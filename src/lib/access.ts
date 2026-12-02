@@ -1,7 +1,18 @@
-import { and, count, desc, eq, gt, isNull, or, sql } from "drizzle-orm";
+import { randomBytes } from "crypto";
+import { cookies } from "next/headers";
+import { and, count, desc, eq, gt, isNull, or } from "drizzle-orm";
 import { db } from "./db";
-import { accessCodes, accessGrants, downloads } from "./schema";
+import {
+  accessCodes,
+  accessGrants,
+  downloads,
+  paymentRequests,
+  type AccessGrant,
+} from "./schema";
 import { FREE_DOWNLOAD_LIMIT, accessPlanById } from "./plans";
+
+export const PASS_COOKIE = "udp_pass";
+const PASS_MAX_AGE = 60 * 60 * 24 * 400;
 
 export interface AccessStatus {
   used: number;
@@ -11,6 +22,10 @@ export interface AccessStatus {
   planId: string | null;
   planName: string | null;
   expiresAt: string | null;
+}
+
+export function newGrantToken(): string {
+  return randomBytes(24).toString("hex");
 }
 
 export async function countDownloads(visitorHash: string): Promise<number> {
@@ -25,14 +40,15 @@ export async function countDownloads(visitorHash: string): Promise<number> {
   }
 }
 
-export async function getActiveGrant(visitorHash: string) {
+async function findActiveGrant(where: ReturnType<typeof eq> | undefined) {
+  if (!where) return null;
   try {
     const [row] = await db
       .select()
       .from(accessGrants)
       .where(
         and(
-          eq(accessGrants.visitorHash, visitorHash),
+          where,
           or(isNull(accessGrants.expiresAt), gt(accessGrants.expiresAt, new Date())),
         ),
       )
@@ -44,13 +60,26 @@ export async function getActiveGrant(visitorHash: string) {
   }
 }
 
-export async function getAccessStatus(visitorHash: string): Promise<AccessStatus> {
-  const [used, grant] = await Promise.all([
-    countDownloads(visitorHash),
-    getActiveGrant(visitorHash),
-  ]);
-  const plan = grant ? accessPlanById(grant.planId) : undefined;
+export async function getActiveGrantByToken(token: string | undefined | null) {
+  if (!token) return null;
+  return findActiveGrant(eq(accessGrants.token, token));
+}
 
+export async function getActiveGrantByVisitor(visitorHash: string) {
+  return findActiveGrant(eq(accessGrants.visitorHash, visitorHash));
+}
+
+export async function resolveActiveGrant(
+  visitorHash: string,
+  token?: string | null,
+): Promise<AccessGrant | null> {
+  const byToken = await getActiveGrantByToken(token);
+  if (byToken) return byToken;
+  return getActiveGrantByVisitor(visitorHash);
+}
+
+export function toStatus(grant: AccessGrant | null, used: number): AccessStatus {
+  const plan = grant ? accessPlanById(grant.planId) : undefined;
   return {
     used,
     limit: FREE_DOWNLOAD_LIMIT,
@@ -62,8 +91,93 @@ export async function getAccessStatus(visitorHash: string): Promise<AccessStatus
   };
 }
 
+export async function getAccessStatus(
+  visitorHash: string,
+  token?: string | null,
+): Promise<AccessStatus> {
+  const [used, grant] = await Promise.all([
+    countDownloads(visitorHash),
+    resolveActiveGrant(visitorHash, token),
+  ]);
+  return toStatus(grant, used);
+}
+
+export async function readPassToken(): Promise<string | null> {
+  try {
+    const store = await cookies();
+    return store.get(PASS_COOKIE)?.value ?? null;
+  } catch {
+    return null;
+  }
+}
+
+export function passCookie(token: string) {
+  return {
+    name: PASS_COOKIE,
+    value: token,
+    httpOnly: true as const,
+    sameSite: "lax" as const,
+    secure: process.env.NODE_ENV === "production",
+    path: "/",
+    maxAge: PASS_MAX_AGE,
+  };
+}
+
+/**
+ * Grants (or extends) a pass for a device. Idempotent for the same
+ * visitor + plan: an active pass is extended instead of duplicated.
+ */
+export async function grantAccess(
+  visitorHash: string,
+  planId: string,
+  durationDays: number,
+  codeId: number | null = null,
+): Promise<AccessGrant> {
+  const existing = await getActiveGrantByVisitor(visitorHash);
+
+  if (existing && existing.planId === planId && durationDays > 0) {
+    const base = existing.expiresAt ?? new Date();
+    const expiresAt = new Date(base.getTime() + durationDays * 86_400_000);
+    const [updated] = await db
+      .update(accessGrants)
+      .set({ expiresAt, codeId: codeId ?? existing.codeId })
+      .where(eq(accessGrants.id, existing.id))
+      .returning();
+    return updated;
+  }
+
+  const expiresAt =
+    durationDays > 0 ? new Date(Date.now() + durationDays * 86_400_000) : null;
+
+  if (existing) {
+    const [updated] = await db
+      .update(accessGrants)
+      .set({
+        planId,
+        expiresAt,
+        codeId: codeId ?? existing.codeId,
+        createdAt: new Date(),
+      })
+      .where(eq(accessGrants.id, existing.id))
+      .returning();
+    return updated;
+  }
+
+  const [created] = await db
+    .insert(accessGrants)
+    .values({
+      token: newGrantToken(),
+      visitorHash,
+      codeId,
+      planId,
+      expiresAt,
+    })
+    .returning();
+  return created;
+}
+
 export type RedeemResult =
-  | { ok: true; status: AccessStatus; durationDays: number }
+  | { ok: true; status: AccessStatus; grantToken: string; durationDays: number }
   | { ok: false; error: "invalid" | "used" | "inactive" | "failed" };
 
 export async function redeemCode(
@@ -84,35 +198,17 @@ export async function redeemCode(
     if (!row.active) return { ok: false, error: "inactive" };
     if (row.maxUses > 0 && row.uses >= row.maxUses) return { ok: false, error: "used" };
 
-    const existing = await getActiveGrant(visitorHash);
-    const base = existing?.expiresAt && row.durationDays > 0 ? existing.expiresAt : new Date();
-    const expiresAt =
-      row.durationDays > 0
-        ? new Date(base.getTime() + row.durationDays * 24 * 60 * 60 * 1000)
-        : null;
-
-    if (existing && existing.planId === row.planId && row.durationDays > 0) {
-      await db
-        .update(accessGrants)
-        .set({ expiresAt, codeId: row.id })
-        .where(eq(accessGrants.id, existing.id));
-    } else {
-      await db.insert(accessGrants).values({
-        visitorHash,
-        codeId: row.id,
-        planId: row.planId,
-        expiresAt,
-      });
-    }
+    const grant = await grantAccess(visitorHash, row.planId, row.durationDays, row.id);
 
     await db
       .update(accessCodes)
-      .set({ uses: sql`${accessCodes.uses} + 1` })
+      .set({ uses: row.uses + 1 })
       .where(eq(accessCodes.id, row.id));
 
     return {
       ok: true,
-      status: await getAccessStatus(visitorHash),
+      status: await getAccessStatus(visitorHash, grant.token),
+      grantToken: grant.token,
       durationDays: row.durationDays,
     };
   } catch {
@@ -120,9 +216,163 @@ export async function redeemCode(
   }
 }
 
+/* --------------------------- Payment requests --------------------------- */
+
+export function normalizeTxn(value: string): string {
+  return value.trim().toUpperCase().replace(/\s+/g, "");
+}
+
+export type RequestResult =
+  | { ok: true; requestId: number; claimToken: string }
+  | { ok: false; error: "invalid" | "duplicate" | "failed" };
+
+export async function createPaymentRequest(input: {
+  visitorHash: string;
+  name: string;
+  email: string;
+  planId: string;
+  txnId: string;
+  note: string | null;
+}): Promise<RequestResult> {
+  const plan = accessPlanById(input.planId);
+  const txnId = normalizeTxn(input.txnId);
+  if (!plan || !txnId) return { ok: false, error: "invalid" };
+
+  try {
+    const [duplicate] = await db
+      .select({ id: paymentRequests.id })
+      .from(paymentRequests)
+      .where(eq(paymentRequests.txnId, txnId))
+      .limit(1);
+    if (duplicate) return { ok: false, error: "duplicate" };
+
+    const [created] = await db
+      .insert(paymentRequests)
+      .values({
+        visitorHash: input.visitorHash,
+        claimToken: newGrantToken(),
+        name: input.name,
+        email: input.email,
+        planId: plan.id,
+        amountPkr: plan.price,
+        durationDays: plan.durationDays,
+        txnId,
+        note: input.note,
+        status: "pending",
+      })
+      .returning();
+
+    return { ok: true, requestId: created.id, claimToken: created.claimToken };
+  } catch {
+    return { ok: false, error: "failed" };
+  }
+}
+
+export async function getGrantById(id: number) {
+  try {
+    const [row] = await db.select().from(accessGrants).where(eq(accessGrants.id, id)).limit(1);
+    return row ?? null;
+  } catch {
+    return null;
+  }
+}
+
+export async function getPaymentRequest(id: number, claimToken: string) {
+  try {
+    const [row] = await db
+      .select()
+      .from(paymentRequests)
+      .where(and(eq(paymentRequests.id, id), eq(paymentRequests.claimToken, claimToken)))
+      .limit(1);
+    return row ?? null;
+  } catch {
+    return null;
+  }
+}
+
+export type ApproveResult =
+  | { ok: true; alreadyApproved: boolean }
+  | { ok: false; error: "not_found" | "rejected" | "failed" };
+
+/**
+ * Approves a payment request and unlocks the pass for the buyer's device.
+ * Safe to call more than once: a second approval changes nothing.
+ */
+export async function approvePaymentRequest(
+  id: number,
+  adminId: string,
+): Promise<ApproveResult> {
+  try {
+    const [row] = await db
+      .select()
+      .from(paymentRequests)
+      .where(eq(paymentRequests.id, id))
+      .limit(1);
+
+    if (!row) return { ok: false, error: "not_found" };
+    if (row.status === "approved") return { ok: true, alreadyApproved: true };
+    if (row.status === "rejected") return { ok: false, error: "rejected" };
+
+    // Atomically claim the request so two approvals can never double-grant.
+    const [claimed] = await db
+      .update(paymentRequests)
+      .set({ status: "approving", decidedBy: adminId })
+      .where(and(eq(paymentRequests.id, id), eq(paymentRequests.status, row.status)))
+      .returning();
+
+    if (!claimed) {
+      const [fresh] = await db
+        .select({ status: paymentRequests.status })
+        .from(paymentRequests)
+        .where(eq(paymentRequests.id, id))
+        .limit(1);
+      if (fresh?.status === "approved") return { ok: true, alreadyApproved: true };
+      return { ok: false, error: "failed" };
+    }
+
+    const grant = await grantAccess(row.visitorHash, row.planId, row.durationDays);
+
+    await db
+      .update(paymentRequests)
+      .set({
+        status: "approved",
+        grantId: grant.id,
+        decidedBy: adminId,
+        decidedAt: new Date(),
+      })
+      .where(eq(paymentRequests.id, id));
+
+    return { ok: true, alreadyApproved: false };
+  } catch {
+    return { ok: false, error: "failed" };
+  }
+}
+
+export async function rejectPaymentRequest(
+  id: number,
+  adminId: string,
+): Promise<boolean> {
+  try {
+    const [row] = await db
+      .select({ status: paymentRequests.status })
+      .from(paymentRequests)
+      .where(eq(paymentRequests.id, id))
+      .limit(1);
+    if (!row || row.status === "approved") return false;
+
+    await db
+      .update(paymentRequests)
+      .set({ status: "rejected", decidedBy: adminId, decidedAt: new Date() })
+      .where(eq(paymentRequests.id, id));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export function generateAccessCode(): string {
   const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-  const bytes = crypto.getRandomValues(new Uint8Array(12));
+  const bytes = randomBytes(12);
   const body = Array.from(bytes)
     .map((byte) => alphabet[byte % alphabet.length])
     .join("");

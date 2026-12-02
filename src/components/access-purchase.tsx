@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Image from "next/image";
-import { Check, CheckCircle2, Copy, Loader2, QrCode, Send, Ticket } from "lucide-react";
+import { Check, CheckCircle2, Copy, Loader2, QrCode, RefreshCw, Send, Ticket } from "lucide-react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -124,7 +125,12 @@ export function AccessPurchase({
         </div>
 
         <div className="mt-6 grid gap-6 lg:grid-cols-2">
-          <PaymentRequestForm dict={dict} plan={plan} locale={locale} />
+          <PaymentRequestForm
+            dict={dict}
+            plan={plan}
+            locale={locale}
+            onStatusChange={(next) => setStatus(next)}
+          />
           <RedeemForm
             dict={dict}
             onUnlocked={(next) => setStatus(next)}
@@ -231,22 +237,97 @@ function PaymentQr({ dict }: { dict: Dictionary }) {
   );
 }
 
+const PENDING_KEY = "udp_payment_request";
+
+interface PendingRequest {
+  id: number;
+  token: string;
+  planId: string;
+}
+
+function readPending(): PendingRequest | null {
+  try {
+    const raw = window.localStorage.getItem(PENDING_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as PendingRequest;
+    if (!parsed?.id || !parsed?.token) return null;
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
 function PaymentRequestForm({
   dict,
   plan,
   locale,
+  onStatusChange,
 }: {
   dict: Dictionary;
   plan: AccessPlan;
   locale: Locale;
+  onStatusChange: (status: AccessStatus) => void;
 }) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [txn, setTxn] = useState("");
   const [note, setNote] = useState("");
   const [loading, setLoading] = useState(false);
-  const [sent, setSent] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [pending, setPending] = useState<PendingRequest | null>(null);
+  const [rejected, setRejected] = useState(false);
+  const [checking, setChecking] = useState(false);
+
+  const poll = useCallback(
+    async (request: PendingRequest) => {
+      setChecking(true);
+      try {
+        const res = await fetch(
+          `/api/access/status?id=${request.id}&t=${encodeURIComponent(request.token)}`,
+          { cache: "no-store" },
+        );
+        if (res.status === 404) {
+          window.localStorage.removeItem(PENDING_KEY);
+          setPending(null);
+          return;
+        }
+        const data = (await res.json()) as {
+          status?: string;
+          access?: AccessStatus;
+        };
+        if (data.status === "approved" && data.access) {
+          window.localStorage.removeItem(PENDING_KEY);
+          setPending(null);
+          setRejected(false);
+          onStatusChange(data.access);
+          toast.success(dict.access.approved);
+          return;
+        }
+        if (data.status === "rejected") {
+          window.localStorage.removeItem(PENDING_KEY);
+          setPending(null);
+          setRejected(true);
+        }
+      } catch {
+        // keep polling; a transient network error is not a failure
+      } finally {
+        setChecking(false);
+      }
+    },
+    [dict.access.approved, onStatusChange],
+  );
+
+  useEffect(() => {
+    const stored = readPending();
+    if (stored) setPending(stored);
+  }, []);
+
+  useEffect(() => {
+    if (!pending) return;
+    void poll(pending);
+    const timer = window.setInterval(() => void poll(pending), 6000);
+    return () => window.clearInterval(timer);
+  }, [pending, poll]);
 
   async function submit(event: React.FormEvent) {
     event.preventDefault();
@@ -262,11 +343,34 @@ function PaymentRequestForm({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ name, email, plan: plan.id, txn, message: note }),
       });
-      if (!res.ok) {
+      const data = (await res.json()) as {
+        ok?: boolean;
+        requestId?: number;
+        claimToken?: string;
+        error?: string;
+      };
+
+      if (res.status === 409 || data.error === "duplicate") {
+        setError(dict.access.requestDuplicate);
+        return;
+      }
+      if (!res.ok || !data.ok || !data.requestId || !data.claimToken) {
         setError(dict.access.error);
         return;
       }
-      setSent(true);
+
+      const request: PendingRequest = {
+        id: data.requestId,
+        token: data.claimToken,
+        planId: plan.id,
+      };
+      try {
+        window.localStorage.setItem(PENDING_KEY, JSON.stringify(request));
+      } catch {
+        // polling still works for this session
+      }
+      setPending(request);
+      setRejected(false);
       setName("");
       setEmail("");
       setTxn("");
@@ -278,13 +382,48 @@ function PaymentRequestForm({
     }
   }
 
-  if (sent) {
+  if (pending) {
     return (
-      <div className="rounded-3xl border border-primary/30 bg-primary/5 p-8 text-center">
-        <CheckCircle2 className="mx-auto h-10 w-10 text-primary" />
-        <p className="mt-4 text-sm font-medium">{dict.access.sent}</p>
-        <Button variant="outline" className="mt-5" onClick={() => setSent(false)}>
-          {dict.access.send}
+      <div className="rounded-3xl border border-primary/30 bg-primary/5 p-6">
+        <div className="flex items-center gap-3">
+          <Loader2 className="h-5 w-5 shrink-0 animate-spin text-primary" />
+          <div>
+            <p className="text-sm font-bold">{dict.access.requestPending}</p>
+            <p className="mt-0.5 text-xs text-muted-foreground">{dict.access.autoUnlock}</p>
+          </div>
+        </div>
+        <div className="mt-4 flex items-center justify-between gap-2 rounded-xl border border-border/70 bg-background/60 px-3 py-2">
+          <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+            {checking && <Loader2 className="h-3 w-3 animate-spin" />}
+            {checking ? dict.access.checking : dict.access.requestPending}
+          </span>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="h-7 gap-1 px-2 text-[11px]"
+            onClick={() => void poll(pending)}
+            disabled={checking}
+          >
+            <RefreshCw className="h-3 w-3" />
+            {dict.common.refresh}
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
+  if (rejected) {
+    return (
+      <div className="rounded-3xl border border-destructive/40 bg-destructive/10 p-6">
+        <p className="text-sm font-bold text-destructive">{dict.access.requestRejected}</p>
+        <Button
+          variant="outline"
+          size="sm"
+          className="mt-4"
+          onClick={() => setRejected(false)}
+        >
+          {dict.common.retry}
         </Button>
       </div>
     );
@@ -344,6 +483,11 @@ function PaymentRequestForm({
           />
         </div>
       </div>
+      {error && (
+        <p role="alert" className="mt-2 text-sm text-destructive">
+          {error}
+        </p>
+      )}
       <div className="mt-3 flex items-center justify-between gap-3">
         <p className="text-[11px] text-muted-foreground">
           {plan.name[locale]} · {formatPkr(plan.price)}
@@ -353,11 +497,6 @@ function PaymentRequestForm({
           {loading ? dict.access.sending : dict.access.send}
         </Button>
       </div>
-      {error && (
-        <p role="alert" className="mt-2 text-sm text-destructive">
-          {error}
-        </p>
-      )}
     </form>
   );
 }

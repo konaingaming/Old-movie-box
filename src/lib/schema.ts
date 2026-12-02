@@ -192,6 +192,7 @@ export const accessGrants = pgTable(
   "access_grants",
   {
     id: serial("id").primaryKey(),
+    token: text("token").notNull(),
     visitorHash: text("visitor_hash").notNull(),
     codeId: integer("code_id").references(() => accessCodes.id, {
       onDelete: "set null",
@@ -201,8 +202,36 @@ export const accessGrants = pgTable(
     createdAt: timestamp("created_at").defaultNow().notNull(),
   },
   (table) => [
+    uniqueIndex("access_grants_token_idx").on(table.token),
     index("access_grants_visitor_idx").on(table.visitorHash),
     index("access_grants_expires_idx").on(table.expiresAt),
+  ],
+);
+
+export const paymentRequests = pgTable(
+  "payment_requests",
+  {
+    id: serial("id").primaryKey(),
+    visitorHash: text("visitor_hash").notNull(),
+    claimToken: text("claim_token").notNull(),
+    name: text("name").notNull(),
+    email: text("email").notNull(),
+    planId: text("plan_id").notNull(),
+    amountPkr: integer("amount_pkr").notNull(),
+    durationDays: integer("duration_days").notNull(),
+    txnId: text("txn_id").notNull(),
+    note: text("note"),
+    status: text("status").notNull().default("pending"),
+    grantId: integer("grant_id"),
+    decidedBy: text("decided_by"),
+    decidedAt: timestamp("decided_at"),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (table) => [
+    uniqueIndex("payment_requests_txn_idx").on(table.txnId),
+    uniqueIndex("payment_requests_claim_idx").on(table.claimToken),
+    index("payment_requests_status_idx").on(table.status),
+    index("payment_requests_visitor_idx").on(table.visitorHash),
   ],
 );
 
@@ -235,3 +264,4 @@ export type SiteContent = typeof siteContent.$inferSelect;
 export type ContactMessage = typeof contactMessages.$inferSelect;
 export type AccessCode = typeof accessCodes.$inferSelect;
 export type AccessGrant = typeof accessGrants.$inferSelect;
+export type PaymentRequest = typeof paymentRequests.$inferSelect;

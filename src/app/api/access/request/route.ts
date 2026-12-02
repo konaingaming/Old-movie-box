@@ -1,8 +1,7 @@
 import { NextResponse } from "next/server";
-import { db } from "@/lib/db";
-import { contactMessages } from "@/lib/schema";
-import { clientKey, rateLimit } from "@/lib/analytics";
-import { accessPlanById, formatPkr } from "@/lib/plans";
+import { currentVisitorHash, clientKey, rateLimit } from "@/lib/analytics";
+import { createPaymentRequest } from "@/lib/access";
+import { accessPlanById } from "@/lib/plans";
 
 export const runtime = "nodejs";
 
@@ -14,7 +13,7 @@ function text(value: unknown, max: number): string {
 
 export async function POST(request: Request) {
   const key = await clientKey("access-request");
-  if (!rateLimit(key, 5, 60_000)) {
+  if (!rateLimit(key, 6, 60_000)) {
     return NextResponse.json({ error: "rateLimited" }, { status: 429 });
   }
 
@@ -37,25 +36,35 @@ export async function POST(request: Request) {
   if (!EMAIL_RE.test(email)) {
     return NextResponse.json({ error: "email" }, { status: 400 });
   }
+  if (!accessPlanById(planId)) {
+    return NextResponse.json({ error: "plan" }, { status: 400 });
+  }
+  if (txn.length < 4) {
+    return NextResponse.json({ error: "txn" }, { status: 400 });
+  }
 
-  const plan = accessPlanById(planId);
-  const lines = [
-    "[Download pass payment]",
-    `Plan: ${plan ? `${plan.name.en} — ${formatPkr(plan.price)} (${plan.durationDays} day(s))` : planId || "Not selected"}`,
-    `Transaction ID: ${txn}`,
-    "",
-    note || "Customer reports payment sent. Please verify and send an access code.",
-  ];
+  const visitorHash = await currentVisitorHash();
+  const result = await createPaymentRequest({
+    visitorHash,
+    name,
+    email,
+    planId,
+    txnId: txn,
+    note: note || null,
+  });
 
-  try {
-    await db.insert(contactMessages).values({
-      name,
-      email,
-      message: lines.join("\n"),
-    });
-  } catch {
+  if (!result.ok) {
+    if (result.error === "duplicate") {
+      return NextResponse.json({ error: "duplicate" }, { status: 409 });
+    }
+    if (result.error === "invalid") {
+      return NextResponse.json({ error: "required" }, { status: 400 });
+    }
     return NextResponse.json({ error: "failed" }, { status: 500 });
   }
 
-  return NextResponse.json({ ok: true });
+  return NextResponse.json(
+    { ok: true, requestId: result.requestId, claimToken: result.claimToken },
+    { status: 201 },
+  );
 }
