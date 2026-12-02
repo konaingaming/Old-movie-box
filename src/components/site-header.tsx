@@ -22,6 +22,7 @@ export async function SiteHeader({
     { href: "/#how", label: dict.nav.how },
     { href: "/#faq", label: dict.nav.faq },
     { href: "/#history", label: dict.nav.history },
+    { href: "/advertise", label: dict.nav.advertise },
   ];
 
   return (

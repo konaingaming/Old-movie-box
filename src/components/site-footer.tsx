@@ -94,6 +94,11 @@ export async function SiteFooter({
                 {dict.footer.contact}
               </Link>
             </li>
+            <li>
+              <Link href="/advertise" className="text-foreground/80 transition-colors hover:text-primary">
+                {dict.footer.advertise}
+              </Link>
+            </li>
           </ul>
         </div>
 
