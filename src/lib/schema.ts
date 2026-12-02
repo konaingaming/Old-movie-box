@@ -199,11 +199,13 @@ export const accessGrants = pgTable(
       onDelete: "set null",
     }),
     planId: text("plan_id").notNull(),
+    displayCode: text("display_code"),
     expiresAt: timestamp("expires_at"),
     createdAt: timestamp("created_at").defaultNow().notNull(),
   },
   (table) => [
     uniqueIndex("access_grants_token_idx").on(table.token),
+    uniqueIndex("access_grants_display_code_idx").on(table.displayCode),
     index("access_grants_user_idx").on(table.userId),
     index("access_grants_visitor_idx").on(table.visitorHash),
     index("access_grants_expires_idx").on(table.expiresAt),

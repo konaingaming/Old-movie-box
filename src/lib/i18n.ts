@@ -226,6 +226,10 @@ const en = {
     signOut: "Sign out",
     googleMissing: "Google sign-in is not set up yet. Use email sign-in instead.",
     needAccount: "Sign in before sending a payment.",
+    codeLabel: "Your unlock code",
+    codeCopy: "Copy code",
+    codeCopied: "Copied",
+    codeHint: "Keep this code. It is your record of the pass on this account.",
   },
   contact: {
     title: "Contact us",
@@ -471,6 +475,10 @@ const ur: Dictionary = {
     signOut: "سائن آؤٹ",
     googleMissing: "گوگل سائن ان ابھی سیٹ نہیں ہوا۔ ای میل سے سائن ان کریں۔",
     needAccount: "ادائیگی بھیجنے سے پہلے سائن ان کریں۔",
+    codeLabel: "آپ کا ان لاک کوڈ",
+    codeCopy: "کوڈ کاپی کریں",
+    codeCopied: "کاپی ہو گیا",
+    codeHint: "یہ کوڈ سنبھالیں۔ یہ اس اکاؤنٹ پر آپ کے پاس کا ریکارڈ ہے۔",
   },
   contact: {
     title: "ہم سے رابطہ",

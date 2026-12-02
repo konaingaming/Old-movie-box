@@ -27,6 +27,7 @@ export interface AdminPayment {
   txnId: string;
   note: string | null;
   status: string;
+  code?: string | null;
   createdAt: string;
   decidedAt: string | null;
 }
@@ -164,6 +165,9 @@ export function PaymentsManager({ initial }: { initial: AdminPayment[] }) {
                     </td>
                     <td className="px-3 py-2.5">
                       <p className="font-mono text-[11px] font-bold">{row.txnId}</p>
+                      {row.code && (
+                        <p className="mt-0.5 font-mono text-[11px] font-bold text-primary">{row.code}</p>
+                      )}
                       {row.note && (
                         <p className="mt-0.5 max-w-52 truncate text-[11px] text-muted-foreground">
                           {row.note}

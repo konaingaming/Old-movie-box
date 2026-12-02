@@ -11,6 +11,7 @@ import {
 } from "./schema";
 import { FREE_DOWNLOAD_LIMIT, accessPlanById, formatPkr } from "./plans";
 import { notifyTelegram, paymentAlert } from "./notify";
+import { actionUrl } from "./action-token";
 
 export const PASS_COOKIE = "udp_pass";
 const PASS_MAX_AGE = 60 * 60 * 24 * 400;
@@ -23,6 +24,7 @@ export interface AccessStatus {
   planId: string | null;
   planName: string | null;
   expiresAt: string | null;
+  code: string | null;
 }
 
 export function newGrantToken(): string {
@@ -127,6 +129,7 @@ export function toStatus(grant: AccessGrant | null, used: number): AccessStatus 
     planId: grant?.planId ?? null,
     planName: plan ? plan.name.en : grant ? grant.planId : null,
     expiresAt: grant?.expiresAt ? grant.expiresAt.toISOString() : null,
+    code: grant?.displayCode ?? null,
   };
 }
 
@@ -167,6 +170,15 @@ export function passCookie(token: string) {
  * Grants (or extends) a pass for a device. Idempotent for the same
  * visitor + plan: an active pass is extended instead of duplicated.
  */
+export function generateDisplayCode(): string {
+  const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  const bytes = randomBytes(8);
+  const body = Array.from(bytes)
+    .map((byte) => alphabet[byte % alphabet.length])
+    .join("");
+  return `UDP-${body.slice(0, 4)}-${body.slice(4, 8)}`;
+}
+
 export async function grantAccess(
   visitorHash: string,
   planId: string,
@@ -183,7 +195,12 @@ export async function grantAccess(
     const expiresAt = new Date(base.getTime() + durationDays * 86_400_000);
     const [updated] = await db
       .update(accessGrants)
-      .set({ expiresAt, codeId: codeId ?? existing.codeId, userId: userId ?? existing.userId })
+      .set({
+        expiresAt,
+        codeId: codeId ?? existing.codeId,
+        userId: userId ?? existing.userId,
+        displayCode: existing.displayCode ?? generateDisplayCode(),
+      })
       .where(eq(accessGrants.id, existing.id))
       .returning();
     return updated;
@@ -200,6 +217,7 @@ export async function grantAccess(
         expiresAt,
         codeId: codeId ?? existing.codeId,
         userId: userId ?? existing.userId,
+        displayCode: existing.displayCode ?? generateDisplayCode(),
         createdAt: new Date(),
       })
       .where(eq(accessGrants.id, existing.id))
@@ -215,6 +233,7 @@ export async function grantAccess(
       visitorHash,
       codeId,
       planId,
+      displayCode: generateDisplayCode(),
       expiresAt,
     })
     .returning();
@@ -326,11 +345,25 @@ export async function createPaymentRequest(input: {
         txnId: created.txnId,
         requestId: created.id,
       }),
+      [{ text: "Open & confirm / reject", url: actionUrl(created.id) }],
     );
 
     return { ok: true, requestId: created.id, claimToken: created.claimToken };
   } catch {
     return { ok: false, error: "failed" };
+  }
+}
+
+export async function getPaymentRequestById(id: number) {
+  try {
+    const [row] = await db
+      .select()
+      .from(paymentRequests)
+      .where(eq(paymentRequests.id, id))
+      .limit(1);
+    return row ?? null;
+  } catch {
+    return null;
   }
 }
 
@@ -357,7 +390,7 @@ export async function getPaymentRequest(id: number, claimToken: string) {
 }
 
 export type ApproveResult =
-  | { ok: true; alreadyApproved: boolean }
+  | { ok: true; alreadyApproved: boolean; code: string | null }
   | { ok: false; error: "not_found" | "rejected" | "failed" };
 
 /**
@@ -376,7 +409,10 @@ export async function approvePaymentRequest(
       .limit(1);
 
     if (!row) return { ok: false, error: "not_found" };
-    if (row.status === "approved") return { ok: true, alreadyApproved: true };
+    if (row.status === "approved") {
+      const existingGrant = row.grantId ? await getGrantById(row.grantId) : null;
+      return { ok: true, alreadyApproved: true, code: existingGrant?.displayCode ?? null };
+    }
     if (row.status === "rejected") return { ok: false, error: "rejected" };
 
     // Atomically claim the request so two approvals can never double-grant.
@@ -392,7 +428,10 @@ export async function approvePaymentRequest(
         .from(paymentRequests)
         .where(eq(paymentRequests.id, id))
         .limit(1);
-      if (fresh?.status === "approved") return { ok: true, alreadyApproved: true };
+      if (fresh?.status === "approved") {
+        const existingGrant = await getActiveGrantByUser(row.visitorHash);
+        return { ok: true, alreadyApproved: true, code: existingGrant?.displayCode ?? null };
+      }
       return { ok: false, error: "failed" };
     }
 
@@ -414,7 +453,7 @@ export async function approvePaymentRequest(
       })
       .where(eq(paymentRequests.id, id));
 
-    return { ok: true, alreadyApproved: false };
+    return { ok: true, alreadyApproved: false, code: grant.displayCode };
   } catch {
     return { ok: false, error: "failed" };
   }

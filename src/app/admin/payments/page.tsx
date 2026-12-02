@@ -1,6 +1,7 @@
 import { desc } from "drizzle-orm";
+import { inArray } from "drizzle-orm";
 import { db } from "@/lib/db";
-import { paymentRequests } from "@/lib/schema";
+import { accessGrants, paymentRequests } from "@/lib/schema";
 import { Bell, CheckCircle2, Webhook } from "lucide-react";
 import { PaymentsManager, type AdminPayment } from "@/components/admin/payments-manager";
 
@@ -13,6 +14,17 @@ export default async function AdminPaymentsPage() {
     .orderBy(desc(paymentRequests.id))
     .limit(200);
 
+  const grantIds = rows
+    .map((row) => row.grantId)
+    .filter((id): id is number => typeof id === "number");
+  const grants = grantIds.length
+    ? await db
+        .select({ id: accessGrants.id, displayCode: accessGrants.displayCode })
+        .from(accessGrants)
+        .where(inArray(accessGrants.id, grantIds))
+    : [];
+  const codeById = new Map(grants.map((grant) => [grant.id, grant.displayCode]));
+
   const initial: AdminPayment[] = rows.map((row) => ({
     id: row.id,
     name: row.name,
@@ -23,6 +35,7 @@ export default async function AdminPaymentsPage() {
     txnId: row.txnId,
     note: row.note,
     status: row.status,
+    code: row.grantId ? codeById.get(row.grantId) ?? null : null,
     createdAt: row.createdAt.toISOString(),
     decidedAt: row.decidedAt ? row.decidedAt.toISOString() : null,
   }));

@@ -1,6 +1,11 @@
+import { actionUrl } from "./action-token";
+
 const TELEGRAM_API = "https://api.telegram.org";
 
-export async function notifyTelegram(text: string): Promise<boolean> {
+export async function notifyTelegram(
+  text: string,
+  buttons?: { text: string; url: string }[],
+): Promise<boolean> {
   const token = process.env.TELEGRAM_BOT_TOKEN;
   const chatId = process.env.TELEGRAM_CHAT_ID;
   if (!token || !chatId) return false;
@@ -14,6 +19,9 @@ export async function notifyTelegram(text: string): Promise<boolean> {
         text,
         parse_mode: "HTML",
         disable_web_page_preview: true,
+        ...(buttons && buttons.length
+          ? { reply_markup: { inline_keyboard: [buttons] } }
+          : {}),
       }),
       signal: AbortSignal.timeout(8000),
     });
@@ -32,15 +40,15 @@ export function paymentAlert(input: {
   requestId: number;
   baseUrl?: string;
 }): string {
-  const base = input.baseUrl ?? process.env.BETTER_AUTH_URL ?? "";
-  const link = base ? `${base}/admin/payments` : "/admin/payments";
+  const link = actionUrl(input.requestId, input.baseUrl);
   return [
-    "💸 <b>New download pass payment</b>",
+    "💸 <b>New payment received</b>",
     `Customer: ${input.name} (${input.email})`,
     `Pass: ${input.planName} · ${input.amount}`,
     `Transaction ID: <code>${input.txnId}</code>`,
     `Request #${input.requestId}`,
     "",
-    `Open Payments to approve: ${link}`,
+    "Tap below to review and confirm or reject.",
+    link,
   ].join("\n");
 }

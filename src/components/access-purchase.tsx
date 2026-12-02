@@ -226,6 +226,35 @@ export function AccessPurchase({
   );
 }
 
+function CodeRow({ dict, code }: { dict: Dictionary; code: string }) {
+  const [copied, setCopied] = useState(false);
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(code);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      setCopied(false);
+    }
+  }
+
+  return (
+    <div className="mt-3 flex items-center justify-between gap-2 rounded-xl border border-border/70 bg-background/70 px-3 py-2">
+      <div className="min-w-0">
+        <p className="text-[11px] uppercase tracking-wider text-muted-foreground">
+          {dict.access.codeLabel}
+        </p>
+        <p className="font-mono text-base font-extrabold tracking-widest">{code}</p>
+      </div>
+      <Button type="button" variant="outline" size="sm" onClick={copy} className="h-8 shrink-0 gap-1.5">
+        {copied ? <Check className="h-3.5 w-3.5 text-primary" /> : <Copy className="h-3.5 w-3.5" />}
+        {copied ? dict.access.codeCopied : dict.access.codeCopy}
+      </Button>
+    </div>
+  );
+}
+
 function StatusBanner({
   dict,
   locale,
@@ -237,21 +266,29 @@ function StatusBanner({
 }) {
   if (status.unlocked) {
     return (
-      <div className="flex items-center gap-3 rounded-2xl border border-primary/30 bg-primary/5 p-4">
-        <CheckCircle2 className="h-5 w-5 shrink-0 text-primary" />
-        <div>
-          <p className="text-sm font-bold text-primary">{dict.access.unlimited}</p>
-          {status.expiresAt && (
-            <p className="text-xs text-muted-foreground">
-              {dict.access.expires}{" "}
-              {new Date(status.expiresAt).toLocaleDateString(locale === "ur" ? "ur-PK" : "en-PK", {
-                day: "numeric",
-                month: "long",
-                year: "numeric",
-              })}
-            </p>
+      <div className="rounded-2xl border border-primary/30 bg-primary/5 p-4">
+        <div className="flex items-center gap-3">
+          <CheckCircle2 className="h-5 w-5 shrink-0 text-primary" />
+          <div className="min-w-0 flex-1">
+            <p className="text-sm font-bold text-primary">{dict.access.unlimited}</p>
+            {status.expiresAt && (
+              <p className="text-xs text-muted-foreground">
+                {dict.access.expires}{" "}
+                {new Date(status.expiresAt).toLocaleDateString(locale === "ur" ? "ur-PK" : "en-PK", {
+                  day: "numeric",
+                  month: "long",
+                  year: "numeric",
+                })}
+              </p>
+            )}
+          </div>
+          {status.planName && (
+            <span className="shrink-0 rounded-full bg-primary/15 px-2.5 py-1 text-[11px] font-bold text-primary">
+              {status.planName}
+            </span>
           )}
         </div>
+        {status.code && <CodeRow dict={dict} code={status.code} />}
       </div>
     );
   }

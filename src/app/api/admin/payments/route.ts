@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { desc } from "drizzle-orm";
 import { db } from "@/lib/db";
-import { paymentRequests } from "@/lib/schema";
+import { accessGrants, paymentRequests } from "@/lib/schema";
+import { inArray } from "drizzle-orm";
 import { getAdminUser } from "@/lib/session";
 import { approvePaymentRequest, rejectPaymentRequest } from "@/lib/access";
 
@@ -18,7 +19,22 @@ export async function GET() {
       .from(paymentRequests)
       .orderBy(desc(paymentRequests.id))
       .limit(200);
-    return NextResponse.json({ requests: rows });
+    const grantIds = rows
+      .map((row) => row.grantId)
+      .filter((id): id is number => typeof id === "number");
+    const grants = grantIds.length
+      ? await db
+          .select({ id: accessGrants.id, displayCode: accessGrants.displayCode })
+          .from(accessGrants)
+          .where(inArray(accessGrants.id, grantIds))
+      : [];
+    const codeById = new Map(grants.map((grant) => [grant.id, grant.displayCode]));
+    return NextResponse.json({
+      requests: rows.map((row) => ({
+        ...row,
+        code: row.grantId ? codeById.get(row.grantId) ?? null : null,
+      })),
+    });
   } catch {
     return NextResponse.json({ error: "Could not load payments" }, { status: 500 });
   }
