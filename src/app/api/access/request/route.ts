@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { currentVisitorHash, clientKey, rateLimit } from "@/lib/analytics";
 import { createPaymentRequest } from "@/lib/access";
 import { accessPlanById } from "@/lib/plans";
+import { getCurrentUserId } from "@/lib/session";
 
 export const runtime = "nodejs";
 
@@ -44,8 +45,13 @@ export async function POST(request: Request) {
   }
 
   const visitorHash = await currentVisitorHash();
+  const userId = await getCurrentUserId();
+  if (!userId) {
+    return NextResponse.json({ error: "signin_required" }, { status: 401 });
+  }
   const result = await createPaymentRequest({
     visitorHash,
+    userId,
     name,
     email,
     planId,

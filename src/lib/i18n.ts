@@ -16,6 +16,7 @@ const en = {
     advertise: "Advertise",
     admin: "Admin",
     signIn: "Sign in",
+    account: "Account",
   },
   hero: {
     badge: "All-in-one authorized media tool",
@@ -217,6 +218,14 @@ const en = {
     required: "Fill in your name, email and transaction ID.",
     viewPlans: "View passes",
     unlockCta: "Unlock unlimited",
+    signInTitle: "Sign in to keep your pass",
+    signInDesc:
+      "Your pass is linked to your account, so it works on every device and stays after you clear your browser. We only store your name and email.",
+    signInGoogle: "Continue with Google",
+    signedInAs: "Signed in as",
+    signOut: "Sign out",
+    googleMissing: "Google sign-in is not set up yet. Use email sign-in instead.",
+    needAccount: "Sign in before sending a payment.",
   },
   contact: {
     title: "Contact us",
@@ -252,6 +261,7 @@ const ur: Dictionary = {
     advertise: "اشتہار دیں",
     admin: "ایڈمن",
     signIn: "سائن ان",
+    account: "اکاؤنٹ",
   },
   hero: {
     badge: "مجاز میڈیا کے لیے آل اِن ون ٹول",
@@ -453,6 +463,14 @@ const ur: Dictionary = {
     required: "نام، ای میل اور ٹرانزیکشن آئی ڈی بھریں۔",
     viewPlans: "پاس دیکھیں",
     unlockCta: "بغیر حد ان لاک کریں",
+    signInTitle: "پاس محفوظ رکھنے کے لیے سائن ان کریں",
+    signInDesc:
+      "آپ کا پاس آپ کے اکاؤنٹ سے جڑا ہوتا ہے، اس لیے یہ ہر ڈیوائس پر چلتا ہے اور براؤزر صاف کرنے کے بعد بھی رہتا ہے۔ ہم صرف آپ کا نام اور ای میل محفوظ کرتے ہیں۔",
+    signInGoogle: "گوگل سے جاری رکھیں",
+    signedInAs: "سائن ان بطور",
+    signOut: "سائن آؤٹ",
+    googleMissing: "گوگل سائن ان ابھی سیٹ نہیں ہوا۔ ای میل سے سائن ان کریں۔",
+    needAccount: "ادائیگی بھیجنے سے پہلے سائن ان کریں۔",
   },
   contact: {
     title: "ہم سے رابطہ",

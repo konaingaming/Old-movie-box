@@ -10,6 +10,7 @@ import {
   passCookie,
   readPassToken,
 } from "@/lib/access";
+import { getCurrentUserId } from "@/lib/session";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -44,7 +45,8 @@ export async function GET(request: Request) {
 
   const visitorHash = await currentVisitorHash();
   const token = (await readPassToken()) ?? undefined;
-  const access = await getAccessStatus(visitorHash, token);
+  const userId = await getCurrentUserId();
+  const access = await getAccessStatus(visitorHash, token, userId);
 
   return NextResponse.json(
     { status: record.status, requestId: record.id, access },

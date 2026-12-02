@@ -2,7 +2,10 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Image from "next/image";
-import { Check, CheckCircle2, Copy, Loader2, QrCode, RefreshCw, Send, Ticket } from "lucide-react";
+import Link from "next/link";
+import { Check, CheckCircle2, Copy, Loader2, LogOut, QrCode, RefreshCw, Send, ShieldCheck, Ticket } from "lucide-react";
+import { GoogleSignInButton } from "@/components/google-sign-in";
+import { authClient } from "@/lib/auth-client";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -19,11 +22,15 @@ export function AccessPurchase({
   locale,
   initialPlan,
   initialStatus,
+  user,
+  googleEnabled,
 }: {
   dict: Dictionary;
   locale: Locale;
   initialPlan?: string;
   initialStatus: AccessStatus;
+  user: { name: string; email: string } | null;
+  googleEnabled: boolean;
 }) {
   const [plan, setPlan] = useState<AccessPlan>(
     ACCESS_PLANS.find((item) => item.id === initialPlan) ??
@@ -35,6 +42,63 @@ export function AccessPurchase({
   return (
     <div className="space-y-12">
       <StatusBanner dict={dict} locale={locale} status={status} />
+
+      <section className="rounded-3xl border border-border/70 bg-card/50 p-5 sm:p-6">
+        {user ? (
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/15 text-primary">
+                <ShieldCheck className="h-5 w-5" />
+              </span>
+              <div className="min-w-0">
+                <p className="text-[11px] uppercase tracking-wider text-muted-foreground">
+                  {dict.access.signedInAs}
+                </p>
+                <p className="truncate text-sm font-semibold">{user.name}</p>
+                <p className="truncate text-xs text-muted-foreground">{user.email}</p>
+              </div>
+            </div>
+            <Button
+              variant="outline"
+              size="sm"
+              className="gap-1.5"
+              onClick={async () => {
+                await authClient.signOut();
+                window.location.reload();
+              }}
+            >
+              <LogOut className="h-3.5 w-3.5" />
+              {dict.access.signOut}
+            </Button>
+          </div>
+        ) : (
+          <div className="grid gap-4 sm:grid-cols-[1fr_auto] sm:items-center">
+            <div>
+              <h2 className="text-sm font-bold">{dict.access.signInTitle}</h2>
+              <p className="mt-1 max-w-md text-xs leading-relaxed text-muted-foreground">
+                {dict.access.signInDesc}
+              </p>
+            </div>
+            {googleEnabled ? (
+              <GoogleSignInButton
+                label={dict.access.signInGoogle}
+                redirectTo={`/pricing?plan=${plan.id}#pay`}
+                className="w-full sm:w-56"
+              />
+            ) : (
+              <div className="text-xs text-muted-foreground">
+                <p>{dict.access.googleMissing}</p>
+                <Link
+                  href="/auth/sign-in?redirectTo=/pricing"
+                  className="mt-1 inline-block font-semibold text-primary hover:underline"
+                >
+                  {dict.nav.signIn}
+                </Link>
+              </div>
+            )}
+          </div>
+        )}
+      </section>
 
       <section>
         <h2 className="text-2xl font-extrabold tracking-tight sm:text-3xl">
@@ -125,12 +189,33 @@ export function AccessPurchase({
         </div>
 
         <div className="mt-6 grid gap-6 lg:grid-cols-2">
-          <PaymentRequestForm
-            dict={dict}
-            plan={plan}
-            locale={locale}
-            onStatusChange={(next) => setStatus(next)}
-          />
+          {user ? (
+            <PaymentRequestForm
+              dict={dict}
+              plan={plan}
+              locale={locale}
+              onStatusChange={(next) => setStatus(next)}
+            />
+          ) : (
+            <div className="rounded-3xl border border-border/70 bg-card/60 p-5 sm:p-6">
+              <h3 className="text-sm font-bold">{dict.access.requestTitle}</h3>
+              <p className="mt-1 text-xs text-muted-foreground">{dict.access.needAccount}</p>
+              {googleEnabled ? (
+                <GoogleSignInButton
+                  label={dict.access.signInGoogle}
+                  redirectTo={`/pricing?plan=${plan.id}#pay`}
+                  className="mt-4"
+                />
+              ) : (
+                <Link
+                  href="/auth/sign-in?redirectTo=/pricing"
+                  className="mt-4 inline-flex h-11 items-center rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground"
+                >
+                  {dict.nav.signIn}
+                </Link>
+              )}
+            </div>
+          )}
           <RedeemForm
             dict={dict}
             onUnlocked={(next) => setStatus(next)}

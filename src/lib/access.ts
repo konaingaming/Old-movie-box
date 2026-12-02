@@ -70,13 +70,51 @@ export async function getActiveGrantByVisitor(visitorHash: string) {
   return findActiveGrant(eq(accessGrants.visitorHash, visitorHash));
 }
 
+export async function getActiveGrantByUser(userId: string) {
+  return findActiveGrant(eq(accessGrants.userId, userId));
+}
+
 export async function resolveActiveGrant(
   visitorHash: string,
   token?: string | null,
+  userId?: string | null,
 ): Promise<AccessGrant | null> {
+  if (userId) {
+    const owned = await getActiveGrantByUser(userId);
+    if (owned) return owned;
+  }
+
   const byToken = await getActiveGrantByToken(token);
-  if (byToken) return byToken;
-  return getActiveGrantByVisitor(visitorHash);
+  if (byToken) {
+    if (!byToken.userId) {
+      if (userId) await attachGrantToUser(byToken.id, userId);
+      return byToken;
+    }
+    if (!userId || byToken.userId === userId) return byToken;
+  }
+
+  const byVisitor = await getActiveGrantByVisitor(visitorHash);
+  if (byVisitor) {
+    if (!byVisitor.userId) {
+      // A signed-in buyer keeps their pass on every device.
+      if (userId) await attachGrantToUser(byVisitor.id, userId);
+      return byVisitor;
+    }
+    if (!userId || byVisitor.userId === userId) return byVisitor;
+  }
+
+  return null;
+}
+
+async function attachGrantToUser(grantId: number, userId: string): Promise<void> {
+  try {
+    await db
+      .update(accessGrants)
+      .set({ userId })
+      .where(and(eq(accessGrants.id, grantId), isNull(accessGrants.userId)));
+  } catch {
+    // a failed claim must never block access
+  }
 }
 
 export function toStatus(grant: AccessGrant | null, used: number): AccessStatus {
@@ -95,10 +133,11 @@ export function toStatus(grant: AccessGrant | null, used: number): AccessStatus 
 export async function getAccessStatus(
   visitorHash: string,
   token?: string | null,
+  userId?: string | null,
 ): Promise<AccessStatus> {
   const [used, grant] = await Promise.all([
     countDownloads(visitorHash),
-    resolveActiveGrant(visitorHash, token),
+    resolveActiveGrant(visitorHash, token, userId),
   ]);
   return toStatus(grant, used);
 }
@@ -133,15 +172,18 @@ export async function grantAccess(
   planId: string,
   durationDays: number,
   codeId: number | null = null,
+  userId: string | null = null,
 ): Promise<AccessGrant> {
-  const existing = await getActiveGrantByVisitor(visitorHash);
+  const existing = userId
+    ? (await getActiveGrantByUser(userId)) ?? (await getActiveGrantByVisitor(visitorHash))
+    : await getActiveGrantByVisitor(visitorHash);
 
   if (existing && existing.planId === planId && durationDays > 0) {
     const base = existing.expiresAt ?? new Date();
     const expiresAt = new Date(base.getTime() + durationDays * 86_400_000);
     const [updated] = await db
       .update(accessGrants)
-      .set({ expiresAt, codeId: codeId ?? existing.codeId })
+      .set({ expiresAt, codeId: codeId ?? existing.codeId, userId: userId ?? existing.userId })
       .where(eq(accessGrants.id, existing.id))
       .returning();
     return updated;
@@ -157,6 +199,7 @@ export async function grantAccess(
         planId,
         expiresAt,
         codeId: codeId ?? existing.codeId,
+        userId: userId ?? existing.userId,
         createdAt: new Date(),
       })
       .where(eq(accessGrants.id, existing.id))
@@ -168,6 +211,7 @@ export async function grantAccess(
     .insert(accessGrants)
     .values({
       token: newGrantToken(),
+      userId,
       visitorHash,
       codeId,
       planId,
@@ -184,6 +228,7 @@ export type RedeemResult =
 export async function redeemCode(
   rawCode: string,
   visitorHash: string,
+  userId?: string | null,
 ): Promise<RedeemResult> {
   const code = rawCode.trim().toUpperCase().replace(/\s+/g, "");
   if (!code || code.length < 4 || code.length > 40) return { ok: false, error: "invalid" };
@@ -199,7 +244,13 @@ export async function redeemCode(
     if (!row.active) return { ok: false, error: "inactive" };
     if (row.maxUses > 0 && row.uses >= row.maxUses) return { ok: false, error: "used" };
 
-    const grant = await grantAccess(visitorHash, row.planId, row.durationDays, row.id);
+    const grant = await grantAccess(
+      visitorHash,
+      row.planId,
+      row.durationDays,
+      row.id,
+      userId ?? null,
+    );
 
     await db
       .update(accessCodes)
@@ -208,7 +259,7 @@ export async function redeemCode(
 
     return {
       ok: true,
-      status: await getAccessStatus(visitorHash, grant.token),
+      status: await getAccessStatus(visitorHash, grant.token, userId ?? null),
       grantToken: grant.token,
       durationDays: row.durationDays,
     };
@@ -229,6 +280,7 @@ export type RequestResult =
 
 export async function createPaymentRequest(input: {
   visitorHash: string;
+  userId: string | null;
   name: string;
   email: string;
   planId: string;
@@ -251,6 +303,7 @@ export async function createPaymentRequest(input: {
       .insert(paymentRequests)
       .values({
         visitorHash: input.visitorHash,
+        userId: input.userId,
         claimToken: newGrantToken(),
         name: input.name,
         email: input.email,
@@ -343,7 +396,13 @@ export async function approvePaymentRequest(
       return { ok: false, error: "failed" };
     }
 
-    const grant = await grantAccess(row.visitorHash, row.planId, row.durationDays);
+    const grant = await grantAccess(
+      row.visitorHash,
+      row.planId,
+      row.durationDays,
+      null,
+      row.userId,
+    );
 
     await db
       .update(paymentRequests)

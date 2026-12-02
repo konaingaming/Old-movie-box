@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { currentVisitorHash, clientKey, rateLimit } from "@/lib/analytics";
 import { PASS_COOKIE, passCookie, redeemCode } from "@/lib/access";
+import { getCurrentUserId } from "@/lib/session";
 
 export const runtime = "nodejs";
 
@@ -24,7 +25,8 @@ export async function POST(request: Request) {
   }
 
   const visitorHash = await currentVisitorHash();
-  const result = await redeemCode(code, visitorHash);
+  const userId = await getCurrentUserId();
+  const result = await redeemCode(code, visitorHash, userId);
   if (!result.ok) {
     const status = result.error === "failed" ? 500 : result.error === "used" ? 409 : 400;
     return NextResponse.json({ error: result.error }, { status });

@@ -3,9 +3,11 @@ import { Sparkles, Zap } from "lucide-react";
 import { getLocale } from "@/lib/locale";
 import { getDictionary } from "@/lib/i18n";
 import { currentVisitorHash } from "@/lib/analytics";
-import { getAccessStatus } from "@/lib/access";
+import { getAccessStatus, readPassToken } from "@/lib/access";
+import { getCurrentUser } from "@/lib/session";
 import { FREE_DOWNLOAD_LIMIT } from "@/lib/plans";
 import { AccessPurchase } from "@/components/access-purchase";
+import { googleEnabled } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
@@ -24,7 +26,9 @@ export default async function PricingPage({
   const dict = getDictionary(locale);
   const params = await searchParams;
   const visitorHash = await currentVisitorHash();
-  const status = await getAccessStatus(visitorHash);
+  const token = await readPassToken();
+  const user = await getCurrentUser();
+  const status = await getAccessStatus(visitorHash, token, user?.id);
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-12 sm:py-16">
@@ -56,6 +60,8 @@ export default async function PricingPage({
           locale={locale}
           initialPlan={params.plan}
           initialStatus={status}
+          user={user ? { name: user.name, email: user.email } : null}
+          googleEnabled={googleEnabled}
         />
       </div>
     </div>

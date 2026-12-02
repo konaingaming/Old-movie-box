@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ShieldCheck } from "lucide-react";
-import { getAdminUser } from "@/lib/session";
+import { getAdminUser, getCurrentUser } from "@/lib/session";
 import type { Dictionary } from "@/lib/i18n";
 import { Logo } from "./logo";
 import { ThemeToggle } from "./theme-toggle";
@@ -16,6 +16,7 @@ export async function SiteHeader({
   dict: Dictionary;
 }) {
   const admin = await getAdminUser();
+  const user = admin ? null : await getCurrentUser();
 
   const navItems: NavItem[] = [
     { href: "/#platforms", label: dict.nav.platforms },
@@ -46,7 +47,7 @@ export async function SiteHeader({
           <div className="flex items-center gap-2">
             <LanguageToggle locale={locale} label={dict.lang.switch} />
             <ThemeToggle labels={dict.theme} />
-            <ButtonLink admin={admin} dict={dict} />
+            <ButtonLink admin={admin} signedIn={Boolean(user)} dict={dict} />
             <MobileNav
               items={navItems}
               locale={locale}
@@ -68,18 +69,23 @@ export async function SiteHeader({
 
 function ButtonLink({
   admin,
+  signedIn,
   dict,
 }: {
   admin: unknown;
+  signedIn: boolean;
   dict: Dictionary;
 }) {
+  const href = admin ? "/admin" : signedIn ? "/pricing" : "/auth/sign-in";
+  const label = admin ? dict.nav.admin : signedIn ? dict.nav.account : dict.nav.signIn;
+
   return (
     <Link
-      href={admin ? "/admin" : "/auth/sign-in"}
+      href={href}
       className="hidden h-9 items-center gap-1.5 rounded-md bg-primary px-3.5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 sm:inline-flex"
     >
       <ShieldCheck className="h-4 w-4" />
-      {admin ? dict.nav.admin : dict.nav.signIn}
+      {label}
     </Link>
   );
 }

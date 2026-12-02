@@ -15,6 +15,30 @@ export async function getSession() {
 
 export type AdminUser = typeof user.$inferSelect;
 
+export async function getCurrentUserId(): Promise<string | null> {
+  try {
+    const session = await getSession();
+    return session?.user?.id ?? null;
+  } catch {
+    return null;
+  }
+}
+
+export async function getCurrentUser(): Promise<AdminUser | null> {
+  try {
+    const session = await getSession();
+    if (!session?.user?.id) return null;
+    const [row] = await db
+      .select()
+      .from(user)
+      .where(eq(user.id, session.user.id))
+      .limit(1);
+    return row ?? null;
+  } catch {
+    return null;
+  }
+}
+
 export async function getAdminUser(): Promise<AdminUser | null> {
   try {
     const session = await getSession();

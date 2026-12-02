@@ -8,15 +8,18 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { authClient } from "@/lib/auth-client";
+import { GoogleSignInButton } from "@/components/google-sign-in";
 
 export function AuthForm({
   mode,
   redirectTo,
   initialError,
+  googleEnabled,
 }: {
   mode: "sign-in" | "sign-up";
   redirectTo?: string;
   initialError?: string;
+  googleEnabled?: boolean;
 }) {
   const router = useRouter();
   const [name, setName] = useState("");
@@ -82,7 +85,21 @@ export function AuthForm({
           : "Use your operator email and password to manage the site."}
       </p>
 
-      <form onSubmit={submit} className="mt-6 space-y-4">
+      {googleEnabled && (
+        <div className="mt-6">
+          <GoogleSignInButton
+            label="Continue with Google"
+            redirectTo={target}
+          />
+          <div className="my-5 flex items-center gap-3 text-[11px] uppercase tracking-wider text-muted-foreground">
+            <span className="h-px flex-1 bg-border" />
+            or use email
+            <span className="h-px flex-1 bg-border" />
+          </div>
+        </div>
+      )}
+
+      <form onSubmit={submit} className="mt-4 space-y-4">
         {isSignUp && (
           <div className="space-y-1.5">
             <Label htmlFor="name">Name</Label>

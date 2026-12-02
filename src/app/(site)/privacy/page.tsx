@@ -21,6 +21,14 @@ const sections = [
     ],
   },
   {
+    title: "Accounts and passes",
+    body: [
+      "A download pass is tied to your account so it works on every device and survives clearing your browser. We store only the name and email address your sign-in provider shares with us, plus the pass status and expiry.",
+      "If you sign in with Google, Google confirms your identity to us; we never receive or store your Google password. We do not access your Gmail, contacts, files or any other Google data.",
+      "You can ask us to delete your account and its pass at any time through the Contact Us page, and we will remove the record.",
+    ],
+  },
+  {
     title: "Your download history",
     body: [
       "Your download history is stored only in your browser's local storage. It never leaves your device, and you can clear it at any time from the History section on the homepage.",

@@ -5,6 +5,7 @@ import { verifyDownload } from "@/lib/signing";
 import { isPublicHttpUrl } from "@/lib/resolver";
 import { currentVisitorHash } from "@/lib/analytics";
 import { getAccessStatus, readPassToken } from "@/lib/access";
+import { getCurrentUserId } from "@/lib/session";
 
 export const runtime = "nodejs";
 
@@ -31,7 +32,8 @@ export async function GET(request: Request) {
 
   const visitorHash = await currentVisitorHash();
   const passToken = await readPassToken();
-  const access = await getAccessStatus(visitorHash, passToken);
+  const userId = await getCurrentUserId();
+  const access = await getAccessStatus(visitorHash, passToken, userId);
   if (!access.unlocked && access.remaining <= 0) {
     return NextResponse.json(
       {

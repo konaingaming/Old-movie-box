@@ -193,6 +193,7 @@ export const accessGrants = pgTable(
   {
     id: serial("id").primaryKey(),
     token: text("token").notNull(),
+    userId: text("user_id"),
     visitorHash: text("visitor_hash").notNull(),
     codeId: integer("code_id").references(() => accessCodes.id, {
       onDelete: "set null",
@@ -203,6 +204,7 @@ export const accessGrants = pgTable(
   },
   (table) => [
     uniqueIndex("access_grants_token_idx").on(table.token),
+    index("access_grants_user_idx").on(table.userId),
     index("access_grants_visitor_idx").on(table.visitorHash),
     index("access_grants_expires_idx").on(table.expiresAt),
   ],
@@ -213,6 +215,7 @@ export const paymentRequests = pgTable(
   {
     id: serial("id").primaryKey(),
     visitorHash: text("visitor_hash").notNull(),
+    userId: text("user_id"),
     claimToken: text("claim_token").notNull(),
     name: text("name").notNull(),
     email: text("email").notNull(),
@@ -231,6 +234,7 @@ export const paymentRequests = pgTable(
     uniqueIndex("payment_requests_txn_idx").on(table.txnId),
     uniqueIndex("payment_requests_claim_idx").on(table.claimToken),
     index("payment_requests_status_idx").on(table.status),
+    index("payment_requests_user_idx").on(table.userId),
     index("payment_requests_visitor_idx").on(table.visitorHash),
   ],
 );

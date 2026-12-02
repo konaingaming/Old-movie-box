@@ -5,6 +5,11 @@ import * as schema from "./schema";
 
 const isProduction = process.env.NODE_ENV === "production";
 
+const googleId = process.env.GOOGLE_CLIENT_ID;
+const googleSecret = process.env.GOOGLE_CLIENT_SECRET;
+
+export const googleEnabled = Boolean(googleId && googleSecret);
+
 export const auth = betterAuth({
   database: drizzleAdapter(db, { provider: "pg", schema }),
   emailAndPassword: {
@@ -12,6 +17,15 @@ export const auth = betterAuth({
     minPasswordLength: 8,
     autoSignIn: true,
   },
+  socialProviders: googleEnabled
+    ? {
+        google: {
+          clientId: googleId as string,
+          clientSecret: googleSecret as string,
+          prompt: "select_account",
+        },
+      }
+    : {},
   user: {
     additionalFields: {
       role: {

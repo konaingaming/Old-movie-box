@@ -13,7 +13,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
             {children}
           </div>
           <p className="mt-6 text-center text-xs text-muted-foreground">
-            Protected area for ULTRA DOWNLOAD PRO operators.
+            Your pass and account, protected by secure sign-in.
           </p>
         </div>
       </div>
