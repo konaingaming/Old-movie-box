@@ -141,7 +141,8 @@ export const DIRECT_PLATFORM: PlatformDef = {
   featured: false,
 };
 
-const MEDIA_EXT = /\.(mp4|webm|mov|m4v|ogv)(\?.*)?$/i;
+const MEDIA_EXT =
+  /\.(mp4|webm|mov|m4v|ogv|mkv|avi|flv|3gp|m4a|mp3|aac|wav|ogg|opus)(\?.*)?$/i;
 
 function hostMatches(hostname: string, host: string) {
   const clean = hostname.replace(/^www\./, "").toLowerCase();

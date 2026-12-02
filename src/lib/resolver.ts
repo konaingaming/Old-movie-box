@@ -1,5 +1,10 @@
 import { lookup } from "dns/promises";
-import { detectPlatform, isDirectMedia, type PlatformDef } from "./platforms";
+import {
+  DIRECT_PLATFORM,
+  detectPlatform,
+  isDirectMedia,
+  type PlatformDef,
+} from "./platforms";
 import type { AnalyzeResult, VideoFormat } from "./types";
 import { signDownload } from "./signing";
 
@@ -176,6 +181,118 @@ export async function isPublicHttpUrl(raw: string): Promise<boolean> {
   } catch {
     return false;
   }
+}
+
+
+const MEDIA_TYPE = /^(video|audio)\//i;
+
+interface ProbeResult {
+  contentType: string;
+  sizeBytes: number | null;
+}
+
+function parseTotalSize(header: string | null): number | null {
+  if (!header) return null;
+  const raw = header.includes("/") ? header.split("/")[1] : header;
+  const value = Number(raw);
+  return Number.isFinite(value) && value > 0 ? value : null;
+}
+
+/**
+ * Confirms a URL really serves a video or audio file, even when the link has
+ * no file extension. Private/unsafe addresses are rejected first.
+ */
+async function probeMedia(rawUrl: string): Promise<ProbeResult | null> {
+  if (!(await isPublicHttpUrl(rawUrl))) return null;
+
+  for (const method of ["HEAD", "GET"] as const) {
+    try {
+      const res = await fetch(rawUrl, {
+        method,
+        headers: {
+          "User-Agent": UA,
+          Accept: "video/*,audio/*,*/*;q=0.8",
+          ...(method === "GET" ? { Range: "bytes=0-0" } : {}),
+        },
+        redirect: "follow",
+        cache: "no-store",
+        signal: AbortSignal.timeout(7000),
+      });
+
+      if (!res.ok && res.status !== 206) continue;
+
+      const contentType = (res.headers.get("content-type") ?? "").split(";")[0].trim().toLowerCase();
+      if (!MEDIA_TYPE.test(contentType)) continue;
+
+      const sizeBytes =
+        parseTotalSize(res.headers.get("content-range")) ??
+        parseTotalSize(res.headers.get("content-length"));
+
+      return { contentType, sizeBytes };
+    } catch {
+      // try the next method
+    }
+  }
+
+  return null;
+}
+
+function extensionFor(contentType: string, url: string): string {
+  const fromPath = extOf(url, "");
+  if (fromPath) return fromPath;
+  const sub = contentType.split("/")[1] ?? "";
+  const map: Record<string, string> = {
+    quicktime: "mov",
+    "x-matroska": "mkv",
+    mpeg: "mp3",
+    "x-m4a": "m4a",
+    "x-wav": "wav",
+    ogg: "ogg",
+    webm: "webm",
+    mp4: "mp4",
+  };
+  return map[sub] ?? sub.replace(/[^a-z0-9]/g, "") ?? "mp4";
+}
+
+/**
+ * Handles any public link that points straight at a media file, including
+ * links without an extension. It never extracts streams from a web page and
+ * never touches DRM-protected or login-gated sources.
+ */
+export async function analyzeProbeUrl(rawUrl: string): Promise<AnalyzeResult | { error: string }> {
+  let url: URL;
+  try {
+    url = new URL(rawUrl.trim());
+  } catch {
+    return { error: "invalid" };
+  }
+  if (url.protocol !== "http:" && url.protocol !== "https:") {
+    return { error: "invalid" };
+  }
+
+  const probe = await probeMedia(url.toString());
+  if (!probe) return { error: "unsupported" };
+
+  const name = baseName(url.toString());
+  const ext = extensionFor(probe.contentType, url.toString());
+  const filename = /\.[a-z0-9]{2,5}$/i.test(name) ? name : `${name}.${ext}`;
+
+  return {
+    platform: {
+      slug: DIRECT_PLATFORM.slug,
+      name: DIRECT_PLATFORM.name,
+      brandColor: DIRECT_PLATFORM.brandColor,
+      policy: DIRECT_PLATFORM.policy,
+      policyNote: DIRECT_PLATFORM.policyNote,
+    },
+    title: name,
+    author: null,
+    thumbnail: null,
+    durationSeconds: null,
+    sourceUrl: url.toString(),
+    formats: [makeFormat(url.toString(), "Source", ext, probe.sizeBytes, "direct", filename)],
+    notice: null,
+  };
 }
 
 async function resolveDirect(

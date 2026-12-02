@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { linkSubmissions } from "@/lib/schema";
-import { analyzeUrl } from "@/lib/resolver";
+import { analyzeProbeUrl, analyzeUrl } from "@/lib/resolver";
 import { detectPlatform } from "@/lib/platforms";
 import { getPlatformOverrides } from "@/lib/ads";
 import { clientKey, rateLimit } from "@/lib/analytics";
@@ -30,11 +30,28 @@ export async function POST(request: Request) {
   }
 
   const platform = detectPlatform(url);
+
+  // Unknown link: check whether it points straight at a media file.
   if (!platform) {
-    return NextResponse.json(
-      { error: "unsupported", code: "unsupported" },
-      { status: 400 },
-    );
+    const probed = await analyzeProbeUrl(url);
+    if ("error" in probed) {
+      return NextResponse.json(
+        { error: "notMedia", code: "notMedia" },
+        { status: 400 },
+      );
+    }
+
+    try {
+      await db.insert(linkSubmissions).values({
+        platformSlug: probed.platform.slug,
+        url,
+        outcome: "analyzed",
+      });
+    } catch {
+      // analytics must never block the response
+    }
+
+    return NextResponse.json(probed);
   }
 
   const overrides = await getPlatformOverrides();

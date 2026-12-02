@@ -28,7 +28,7 @@ const en = {
     paste: "Paste link",
     fetch: "Fetch video",
     analyzing: "Analyzing…",
-    hint: "Works with YouTube, Facebook, Instagram, TikTok, X, Pinterest, Reddit, Vimeo and Dailymotion links.",
+    hint: "Paste a YouTube, Facebook, Instagram, TikTok, X, Pinterest, Reddit, Vimeo or Dailymotion link — or any direct video/audio file link to download it.",
     pasteHint: "Your browser blocked clipboard access. Click the field and press Ctrl+V (⌘V on Mac), or long-press to paste.",
     disclaimer:
       "ULTRA DOWNLOAD PRO never bypasses DRM, logins, private content or platform protections. Restricted platforms show an explanation instead of a download button.",
@@ -120,6 +120,8 @@ const en = {
   errors: {
     invalidUrl: "Enter a valid http or https link.",
     unsupported: "This link is not from a supported platform.",
+    notMedia:
+      "This link opens a web page, not a video file. Paste a direct video or audio link that ends in .mp4, .webm, .mov or .mp3.",
     fetchFailed: "We could not read this link. Check the URL and try again.",
     network: "Network error. Check your connection and try again.",
     rateLimited: "Too many requests. Please wait a moment and try again.",
@@ -277,7 +279,7 @@ const ur: Dictionary = {
     paste: "لنک پیسٹ کریں",
     fetch: "ویڈیو حاصل کریں",
     analyzing: "تجزیہ ہو رہا ہے…",
-    hint: "یوٹیوب، فیس بک، انسٹاگرام، ٹک ٹاک، ایکس، پنٹرسٹ، ریڈٹ، ویمیو اور ڈیلی موشن کے لنکس معاون ہیں۔",
+    hint: "یوٹیوب، فیس بک، انسٹاگرام، ٹک ٹاک، ایکس، پنٹرسٹ، ریڈٹ، ویمیو یا ڈیلی موشن کا لنک دیں — یا کسی بھی براہِ راست ویڈیو/آڈیو فائل کا لنک ڈاؤن لوڈ کریں۔",
     pasteHint: "براؤزر نے کلپ بورڈ تک رسائی روک دی۔ خانے پر کلک کریں اور Ctrl+V دبائیں، یا دیر تک دبا کر پیسٹ کریں۔",
     disclaimer:
       "الٹرا ڈاؤن لوڈ پرو کبھی بھی ڈی آر ایم، لاگ اِن، نجی مواد یا پلیٹ فارم کے تحفظات کو نظرانداز نہیں کرتا۔ محدود پلیٹ فارمز پر ڈاؤن لوڈ بٹن کے بجائے وضاحت دی جاتی ہے۔",
@@ -369,6 +371,8 @@ const ur: Dictionary = {
   errors: {
     invalidUrl: "درست http یا https لنک درج کریں۔",
     unsupported: "یہ لنک کسی معاون پلیٹ فارم کا نہیں۔",
+    notMedia:
+      "یہ لنک ویب صفحہ کھولتا ہے، ویڈیو فائل نہیں۔ براہِ راست ویڈیو یا آڈیو لنک پیسٹ کریں جو .mp4، .webm، .mov یا .mp3 پر ختم ہو۔",
     fetchFailed: "یہ لنک پڑھا نہیں جا سکا۔ یو آر ایل جانچ کر دوبارہ کوشش کریں۔",
     network: "نیٹ ورک خرابی۔ اپنا کنکشن جانچ کر دوبارہ کوشش کریں۔",
     rateLimited: "بہت زیادہ درخواستیں۔ براہِ کرم تھوڑا انتظار کریں۔",

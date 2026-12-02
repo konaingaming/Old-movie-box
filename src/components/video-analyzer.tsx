@@ -100,6 +100,8 @@ export function VideoAnalyzer({
         return dict.errors.invalidUrl;
       case "unsupported":
         return dict.errors.unsupported;
+      case "notMedia":
+        return dict.errors.notMedia;
       case "rateLimited":
         return dict.errors.rateLimited;
       default:
