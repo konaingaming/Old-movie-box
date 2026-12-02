@@ -340,45 +340,6 @@ export function VideoAnalyzer({
         <p className="mt-3 px-1 text-center text-xs text-muted-foreground sm:text-start">
           {dict.hero.hint}
         </p>
-        {access && (
-          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border/60 bg-background/40 px-3 py-2">
-            {access.unlocked ? (
-              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary">
-                <ShieldCheck className="h-3.5 w-3.5" />
-                {dict.access.unlimited}
-                {access.expiresAt && (
-                  <span className="font-normal text-muted-foreground">
-                    · {dict.access.expires}{" "}
-                    {new Date(access.expiresAt).toLocaleDateString(locale === "ur" ? "ur-PK" : "en-PK", {
-                      day: "numeric",
-                      month: "short",
-                    })}
-                  </span>
-                )}
-              </span>
-            ) : (
-              <span className="flex min-w-0 flex-1 items-center gap-2">
-                <span className="text-xs text-muted-foreground">
-                  <span className="font-bold text-foreground">{access.used}</span> {dict.access.of}{" "}
-                  {access.limit} {dict.access.usageLabel.toLowerCase()}
-                </span>
-                <span className="h-1.5 min-w-16 flex-1 overflow-hidden rounded-full bg-secondary">
-                  <span
-                    className={`block h-full rounded-full ${limitReached ? "bg-destructive" : "bg-primary"}`}
-                    style={{ width: `${Math.min(100, (access.used / access.limit) * 100)}%` }}
-                  />
-                </span>
-              </span>
-            )}
-            <button
-              type="button"
-              onClick={() => setPaywallOpen(true)}
-              className="shrink-0 rounded-md border border-primary/30 bg-primary/10 px-2.5 py-1 text-[11px] font-semibold text-primary transition-colors hover:bg-primary/20"
-            >
-              {access.unlocked ? dict.access.viewPlans : dict.access.upgrade}
-            </button>
-          </div>
-        )}
         {pasteHint && (
           <p
             role="status"
