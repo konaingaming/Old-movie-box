@@ -1,0 +1,446 @@
+"use client";
+
+import { useState } from "react";
+import Image from "next/image";
+import { Check, CheckCircle2, Copy, Loader2, QrCode, Send, Ticket } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { ACCESS_PLANS, formatPkr, type AccessPlan } from "@/lib/plans";
+import type { AccessStatus } from "@/lib/access";
+import type { Dictionary, Locale } from "@/lib/i18n";
+
+const TILL_ID = "98388088";
+
+export function AccessPurchase({
+  dict,
+  locale,
+  initialPlan,
+  initialStatus,
+}: {
+  dict: Dictionary;
+  locale: Locale;
+  initialPlan?: string;
+  initialStatus: AccessStatus;
+}) {
+  const [plan, setPlan] = useState<AccessPlan>(
+    ACCESS_PLANS.find((item) => item.id === initialPlan) ??
+      ACCESS_PLANS.find((item) => item.popular) ??
+      ACCESS_PLANS[0],
+  );
+  const [status, setStatus] = useState<AccessStatus>(initialStatus);
+
+  return (
+    <div className="space-y-12">
+      <StatusBanner dict={dict} locale={locale} status={status} />
+
+      <section>
+        <h2 className="text-2xl font-extrabold tracking-tight sm:text-3xl">
+          {dict.access.choosePlan}
+        </h2>
+        <div className="mt-5 grid gap-4 sm:grid-cols-3">
+          {ACCESS_PLANS.map((item) => {
+            const active = item.id === plan.id;
+            return (
+              <div
+                key={item.id}
+                className={`relative flex flex-col rounded-3xl border p-5 transition-colors ${
+                  active
+                    ? "border-primary/60 bg-primary/5 shadow-[0_0_40px_-18px_var(--primary)]"
+                    : "border-border/70 bg-card/50"
+                }`}
+              >
+                {item.popular && (
+                  <span className="absolute -top-2.5 start-5 rounded-full bg-primary px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-primary-foreground">
+                    {dict.access.popular}
+                  </span>
+                )}
+                <h3 className="text-sm font-bold">{item.name[locale]}</h3>
+                <p className="mt-1 min-h-9 text-xs leading-relaxed text-muted-foreground">
+                  {item.tagline[locale]}
+                </p>
+                <p className="mt-3 flex items-baseline gap-1.5">
+                  <span className="text-3xl font-extrabold tracking-tight tabular-nums">
+                    {formatPkr(item.price)}
+                  </span>
+                  <span className="text-xs text-muted-foreground">
+                    / {item.durationDays} {item.durationDays === 1 ? dict.access.day : dict.access.days}
+                  </span>
+                </p>
+                <ul className="mt-4 flex-1 space-y-2">
+                  {item.features[locale].map((feature) => (
+                    <li key={feature} className="flex items-start gap-2 text-xs text-muted-foreground">
+                      <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" />
+                      <span>{feature}</span>
+                    </li>
+                  ))}
+                </ul>
+                <Button
+                  type="button"
+                  onClick={() => setPlan(item)}
+                  variant={active ? "default" : "outline"}
+                  className="mt-5 w-full"
+                >
+                  {active ? dict.access.selected : dict.access.choosePlan}
+                </Button>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      <section id="pay" className="scroll-mt-24">
+        <h2 className="text-2xl font-extrabold tracking-tight sm:text-3xl">{dict.access.payTitle}</h2>
+        <p className="mt-2 max-w-xl text-sm text-muted-foreground">{dict.access.paySubtitle}</p>
+        <div className="mt-5 grid gap-6 rounded-3xl border border-primary/30 bg-gradient-to-br from-primary/10 via-card/60 to-card/40 p-5 sm:p-7 md:grid-cols-[auto_1fr]">
+          <PaymentQr dict={dict} />
+          <div className="flex flex-col justify-center">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-bold text-primary">
+                <QrCode className="h-3.5 w-3.5" />
+                {plan.name[locale]}
+              </span>
+              <span className="rounded-full bg-background/70 px-3 py-1 text-xs font-semibold tabular-nums">
+                {formatPkr(plan.price)}
+              </span>
+            </div>
+            <ol className="mt-4 space-y-2 text-sm text-muted-foreground">
+              {[dict.advertise.paymentStep1, dict.advertise.paymentStep2, dict.access.requestSubtitle].map(
+                (step, index) => (
+                  <li key={step} className="flex items-start gap-2.5">
+                    <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary/15 text-[11px] font-bold text-primary">
+                      {index + 1}
+                    </span>
+                    <span className="leading-relaxed">{step}</span>
+                  </li>
+                ),
+              )}
+            </ol>
+            <p className="mt-3 rounded-xl border border-dashed border-border/80 bg-background/50 p-3 text-xs leading-relaxed text-muted-foreground">
+              {dict.advertise.paymentNote}
+            </p>
+          </div>
+        </div>
+
+        <div className="mt-6 grid gap-6 lg:grid-cols-2">
+          <PaymentRequestForm dict={dict} plan={plan} locale={locale} />
+          <RedeemForm
+            dict={dict}
+            onUnlocked={(next) => setStatus(next)}
+          />
+        </div>
+      </section>
+    </div>
+  );
+}
+
+function StatusBanner({
+  dict,
+  locale,
+  status,
+}: {
+  dict: Dictionary;
+  locale: Locale;
+  status: AccessStatus;
+}) {
+  if (status.unlocked) {
+    return (
+      <div className="flex items-center gap-3 rounded-2xl border border-primary/30 bg-primary/5 p-4">
+        <CheckCircle2 className="h-5 w-5 shrink-0 text-primary" />
+        <div>
+          <p className="text-sm font-bold text-primary">{dict.access.unlimited}</p>
+          {status.expiresAt && (
+            <p className="text-xs text-muted-foreground">
+              {dict.access.expires}{" "}
+              {new Date(status.expiresAt).toLocaleDateString(locale === "ur" ? "ur-PK" : "en-PK", {
+                day: "numeric",
+                month: "long",
+                year: "numeric",
+              })}
+            </p>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="rounded-2xl border border-border/70 bg-card/50 p-4">
+      <div className="flex items-center justify-between gap-3 text-sm">
+        <span className="font-semibold">
+          {status.used} {dict.access.of} {status.limit} {dict.access.usageLabel.toLowerCase()}
+        </span>
+        <span className="text-xs text-muted-foreground">
+          {status.remaining} {dict.access.freeLeft}
+        </span>
+      </div>
+      <div className="mt-2 h-2 overflow-hidden rounded-full bg-secondary">
+        <div
+          className={`h-full rounded-full ${status.remaining === 0 ? "bg-destructive" : "bg-primary"}`}
+          style={{ width: `${Math.min(100, (status.used / status.limit) * 100)}%` }}
+        />
+      </div>
+    </div>
+  );
+}
+
+function PaymentQr({ dict }: { dict: Dictionary }) {
+  const [copied, setCopied] = useState(false);
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(TILL_ID);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      setCopied(false);
+    }
+  }
+
+  return (
+    <div className="mx-auto w-full max-w-[260px]">
+      <div className="overflow-hidden rounded-2xl border border-border/70 bg-white p-2 shadow-lg">
+        <Image
+          src="/payments/jazzcash-qr.jpg"
+          alt="JazzCash and Raast payment QR for SHAGUFTA Shop"
+          width={460}
+          height={618}
+          className="h-auto w-full rounded-xl object-contain"
+        />
+      </div>
+      <div className="mt-3 rounded-xl border border-border/70 bg-background/70 p-2.5">
+        <p className="text-[11px] uppercase tracking-wider text-muted-foreground">
+          {dict.advertise.paymentTill} · {dict.advertise.paymentShop}
+        </p>
+        <div className="mt-1 flex items-center justify-between gap-2">
+          <span className="font-mono text-base font-bold tracking-[0.15em]">{TILL_ID}</span>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={copy}
+            className="h-7 gap-1 px-2 text-[11px]"
+          >
+            {copied ? <Check className="h-3.5 w-3.5 text-primary" /> : <Copy className="h-3.5 w-3.5" />}
+            {copied ? dict.advertise.paymentCopied : dict.advertise.paymentCopy}
+          </Button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function PaymentRequestForm({
+  dict,
+  plan,
+  locale,
+}: {
+  dict: Dictionary;
+  plan: AccessPlan;
+  locale: Locale;
+}) {
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [txn, setTxn] = useState("");
+  const [note, setNote] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [sent, setSent] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function submit(event: React.FormEvent) {
+    event.preventDefault();
+    setError(null);
+    if (!name.trim() || !email.trim() || !txn.trim()) {
+      setError(dict.access.required);
+      return;
+    }
+    setLoading(true);
+    try {
+      const res = await fetch("/api/access/request", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name, email, plan: plan.id, txn, message: note }),
+      });
+      if (!res.ok) {
+        setError(dict.access.error);
+        return;
+      }
+      setSent(true);
+      setName("");
+      setEmail("");
+      setTxn("");
+      setNote("");
+    } catch {
+      setError(dict.access.error);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  if (sent) {
+    return (
+      <div className="rounded-3xl border border-primary/30 bg-primary/5 p-8 text-center">
+        <CheckCircle2 className="mx-auto h-10 w-10 text-primary" />
+        <p className="mt-4 text-sm font-medium">{dict.access.sent}</p>
+        <Button variant="outline" className="mt-5" onClick={() => setSent(false)}>
+          {dict.access.send}
+        </Button>
+      </div>
+    );
+  }
+
+  return (
+    <form onSubmit={submit} className="rounded-3xl border border-border/70 bg-card/60 p-5 sm:p-6">
+      <h3 className="flex items-center gap-2 text-sm font-bold">
+        <Send className="h-4 w-4 text-primary" />
+        {dict.access.requestTitle}
+      </h3>
+      <p className="mt-1 text-xs text-muted-foreground">{dict.access.requestSubtitle}</p>
+      <div className="mt-4 grid gap-3 sm:grid-cols-2">
+        <div className="space-y-1.5">
+          <Label htmlFor="pay-name">{dict.contact.name}</Label>
+          <Input
+            id="pay-name"
+            value={name}
+            onChange={(event) => setName(event.target.value)}
+            autoComplete="name"
+            maxLength={120}
+            className="h-11"
+          />
+        </div>
+        <div className="space-y-1.5">
+          <Label htmlFor="pay-email">{dict.contact.email}</Label>
+          <Input
+            id="pay-email"
+            type="email"
+            inputMode="email"
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
+            autoComplete="email"
+            maxLength={200}
+            className="h-11"
+          />
+        </div>
+        <div className="space-y-1.5 sm:col-span-2">
+          <Label htmlFor="pay-txn">{dict.access.txn}</Label>
+          <Input
+            id="pay-txn"
+            value={txn}
+            onChange={(event) => setTxn(event.target.value)}
+            placeholder="e.g. 1234567890123"
+            maxLength={80}
+            className="h-11 font-mono"
+          />
+        </div>
+        <div className="space-y-1.5 sm:col-span-2">
+          <Label htmlFor="pay-note">{dict.access.note}</Label>
+          <Textarea
+            id="pay-note"
+            value={note}
+            onChange={(event) => setNote(event.target.value)}
+            rows={3}
+            maxLength={1000}
+          />
+        </div>
+      </div>
+      <div className="mt-3 flex items-center justify-between gap-3">
+        <p className="text-[11px] text-muted-foreground">
+          {plan.name[locale]} · {formatPkr(plan.price)}
+        </p>
+        <Button type="submit" disabled={loading} className="gap-2 font-bold">
+          {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
+          {loading ? dict.access.sending : dict.access.send}
+        </Button>
+      </div>
+      {error && (
+        <p role="alert" className="mt-2 text-sm text-destructive">
+          {error}
+        </p>
+      )}
+    </form>
+  );
+}
+
+function RedeemForm({
+  dict,
+  onUnlocked,
+}: {
+  dict: Dictionary;
+  onUnlocked: (status: AccessStatus) => void;
+}) {
+  const [code, setCode] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [message, setMessage] = useState<{ tone: "ok" | "error"; text: string } | null>(null);
+
+  async function submit(event: React.FormEvent) {
+    event.preventDefault();
+    if (!code.trim()) return;
+    setLoading(true);
+    setMessage(null);
+    try {
+      const res = await fetch("/api/access/redeem", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code }),
+      });
+      const data = (await res.json()) as { ok?: boolean; status?: AccessStatus; error?: string };
+      if (res.ok && data.ok && data.status) {
+        onUnlocked(data.status);
+        setMessage({ tone: "ok", text: dict.access.redeemSuccess });
+        setCode("");
+        return;
+      }
+      const text =
+        data.error === "used"
+          ? dict.access.redeemUsed
+          : data.error === "inactive"
+            ? dict.access.redeemInactive
+            : data.error === "invalid"
+              ? dict.access.redeemInvalid
+              : dict.access.redeemError;
+      setMessage({ tone: "error", text });
+    } catch {
+      setMessage({ tone: "error", text: dict.access.redeemError });
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  return (
+    <form onSubmit={submit} className="rounded-3xl border border-border/70 bg-card/60 p-5 sm:p-6">
+      <h3 className="flex items-center gap-2 text-sm font-bold">
+        <Ticket className="h-4 w-4 text-primary" />
+        {dict.access.redeemTitle}
+      </h3>
+      <p className="mt-1 text-xs text-muted-foreground">{dict.access.redeemSubtitle}</p>
+      <div className="mt-4 flex gap-2">
+        <Input
+          value={code}
+          onChange={(event) => {
+            setCode(event.target.value.toUpperCase());
+            if (message) setMessage(null);
+          }}
+          placeholder={dict.access.redeemPlaceholder}
+          autoComplete="off"
+          spellCheck={false}
+          maxLength={40}
+          aria-label={dict.access.redeemTitle}
+          className="h-11 font-mono tracking-wider"
+        />
+        <Button type="submit" disabled={loading || !code.trim()} className="h-11 shrink-0 gap-1.5">
+          {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
+          {loading ? dict.access.redeeming : dict.access.redeem}
+        </Button>
+      </div>
+      {message && (
+        <p
+          role="status"
+          className={`mt-2 text-sm ${message.tone === "ok" ? "text-primary" : "text-destructive"}`}
+        >
+          {message.text}
+        </p>
+      )}
+    </form>
+  );
+}

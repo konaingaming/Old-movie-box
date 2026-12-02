@@ -160,11 +160,49 @@ export const downloads = pgTable(
     url: text("url").notNull(),
     quality: text("quality").notNull().default("source"),
     format: text("format").notNull().default("mp4"),
+    visitorHash: text("visitor_hash"),
     createdAt: timestamp("created_at").defaultNow().notNull(),
   },
   (table) => [
     index("downloads_created_at_idx").on(table.createdAt),
     index("downloads_platform_idx").on(table.platformSlug),
+    index("downloads_visitor_idx").on(table.visitorHash),
+  ],
+);
+
+/* ------------------------------- Access -------------------------------- */
+
+export const accessCodes = pgTable(
+  "access_codes",
+  {
+    id: serial("id").primaryKey(),
+    code: text("code").notNull(),
+    planId: text("plan_id").notNull(),
+    durationDays: integer("duration_days").notNull().default(0),
+    maxUses: integer("max_uses").notNull().default(1),
+    uses: integer("uses").notNull().default(0),
+    active: boolean("active").notNull().default(true),
+    note: text("note"),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (table) => [uniqueIndex("access_codes_code_idx").on(table.code)],
+);
+
+export const accessGrants = pgTable(
+  "access_grants",
+  {
+    id: serial("id").primaryKey(),
+    visitorHash: text("visitor_hash").notNull(),
+    codeId: integer("code_id").references(() => accessCodes.id, {
+      onDelete: "set null",
+    }),
+    planId: text("plan_id").notNull(),
+    expiresAt: timestamp("expires_at"),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (table) => [
+    index("access_grants_visitor_idx").on(table.visitorHash),
+    index("access_grants_expires_idx").on(table.expiresAt),
   ],
 );
 
@@ -195,3 +233,5 @@ export type Platform = typeof platforms.$inferSelect;
 export type Advertisement = typeof advertisements.$inferSelect;
 export type SiteContent = typeof siteContent.$inferSelect;
 export type ContactMessage = typeof contactMessages.$inferSelect;
+export type AccessCode = typeof accessCodes.$inferSelect;
+export type AccessGrant = typeof accessGrants.$inferSelect;

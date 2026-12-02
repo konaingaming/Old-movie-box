@@ -8,12 +8,14 @@ import {
   MonitorSmartphone,
   FileText,
   Mail,
+  KeyRound,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const items = [
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard },
   { href: "/admin/ads", label: "Advertisements", icon: Megaphone },
+  { href: "/admin/access", label: "Access passes", icon: KeyRound },
   { href: "/admin/platforms", label: "Platforms", icon: MonitorSmartphone },
   { href: "/admin/content", label: "Content", icon: FileText },
   { href: "/admin/messages", label: "Messages", icon: Mail },

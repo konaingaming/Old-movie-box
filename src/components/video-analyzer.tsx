@@ -25,7 +25,9 @@ import { detectPlatform } from "@/lib/platforms";
 import { formatBytes, formatDuration } from "@/lib/format";
 import { addHistory } from "@/lib/history";
 import type { AnalyzeResult } from "@/lib/types";
+import type { AccessStatus } from "@/lib/access";
 import type { Dictionary } from "@/lib/i18n";
+import { PaywallDialog } from "@/components/paywall-dialog";
 
 const POLICY_STYLES: Record<
   string,
@@ -57,6 +59,8 @@ export function VideoAnalyzer({
   const [copied, setCopied] = useState(false);
   const [pasteHint, setPasteHint] = useState(false);
   const [imgError, setImgError] = useState(false);
+  const [access, setAccess] = useState<AccessStatus | null>(null);
+  const [paywallOpen, setPaywallOpen] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const resultRef = useRef<HTMLDivElement>(null);
 
@@ -65,6 +69,30 @@ export function VideoAnalyzer({
   useEffect(() => {
     setImgError(false);
   }, [result?.sourceUrl]);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/api/access")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!cancelled && data) setAccess(data as AccessStatus);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  async function refreshAccess() {
+    try {
+      const res = await fetch("/api/access");
+      if (res.ok) setAccess((await res.json()) as AccessStatus);
+    } catch {
+      // non-blocking
+    }
+  }
+
+  const limitReached = Boolean(access && !access.unlocked && access.remaining <= 0);
 
   function errorMessage(code?: string): string {
     switch (code) {
@@ -156,6 +184,10 @@ export function VideoAnalyzer({
     sizeBytes: number | null,
   ) {
     if (!result) return;
+    if (limitReached) {
+      setPaywallOpen(true);
+      return;
+    }
     setDownloadingId(formatId);
 
     const saveBlob = (blob: Blob, name: string) => {
@@ -183,6 +215,11 @@ export function VideoAnalyzer({
         anchor.remove();
       } else {
         const res = await fetch(downloadUrl);
+        if (res.status === 402) {
+          setPaywallOpen(true);
+          await refreshAccess();
+          return;
+        }
         if (!res.ok) {
           const data = (await res.json().catch(() => null)) as { error?: string } | null;
           toast.error(data?.error ?? dict.result.downloadFailed);
@@ -203,6 +240,7 @@ export function VideoAnalyzer({
         status: "downloaded",
       });
       toast.success(`${dict.result.downloadStarted} · ${quality}`);
+      await refreshAccess();
     } catch {
       toast.error(dict.result.downloadFailed);
     } finally {
@@ -302,6 +340,45 @@ export function VideoAnalyzer({
         <p className="mt-3 px-1 text-center text-xs text-muted-foreground sm:text-start">
           {dict.hero.hint}
         </p>
+        {access && (
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border/60 bg-background/40 px-3 py-2">
+            {access.unlocked ? (
+              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary">
+                <ShieldCheck className="h-3.5 w-3.5" />
+                {dict.access.unlimited}
+                {access.expiresAt && (
+                  <span className="font-normal text-muted-foreground">
+                    · {dict.access.expires}{" "}
+                    {new Date(access.expiresAt).toLocaleDateString(locale === "ur" ? "ur-PK" : "en-PK", {
+                      day: "numeric",
+                      month: "short",
+                    })}
+                  </span>
+                )}
+              </span>
+            ) : (
+              <span className="flex min-w-0 flex-1 items-center gap-2">
+                <span className="text-xs text-muted-foreground">
+                  <span className="font-bold text-foreground">{access.used}</span> {dict.access.of}{" "}
+                  {access.limit} {dict.access.usageLabel.toLowerCase()}
+                </span>
+                <span className="h-1.5 min-w-16 flex-1 overflow-hidden rounded-full bg-secondary">
+                  <span
+                    className={`block h-full rounded-full ${limitReached ? "bg-destructive" : "bg-primary"}`}
+                    style={{ width: `${Math.min(100, (access.used / access.limit) * 100)}%` }}
+                  />
+                </span>
+              </span>
+            )}
+            <button
+              type="button"
+              onClick={() => setPaywallOpen(true)}
+              className="shrink-0 rounded-md border border-primary/30 bg-primary/10 px-2.5 py-1 text-[11px] font-semibold text-primary transition-colors hover:bg-primary/20"
+            >
+              {access.unlocked ? dict.access.viewPlans : dict.access.upgrade}
+            </button>
+          </div>
+        )}
         {pasteHint && (
           <p
             role="status"
@@ -493,6 +570,18 @@ export function VideoAnalyzer({
           </div>
         </div>
       )}
+
+      <PaywallDialog
+        open={paywallOpen}
+        onOpenChange={setPaywallOpen}
+        dict={dict}
+        locale={locale}
+        status={access}
+        onUnlocked={(next) => {
+          setAccess(next);
+          window.setTimeout(() => setPaywallOpen(false), 1200);
+        }}
+      />
     </div>
   );
 }

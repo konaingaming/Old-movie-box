@@ -3,6 +3,8 @@ import { db } from "@/lib/db";
 import { downloads } from "@/lib/schema";
 import { verifyDownload } from "@/lib/signing";
 import { isPublicHttpUrl } from "@/lib/resolver";
+import { currentVisitorHash } from "@/lib/analytics";
+import { getAccessStatus } from "@/lib/access";
 
 export const runtime = "nodejs";
 
@@ -24,6 +26,20 @@ export async function GET(request: Request) {
     return NextResponse.json(
       { error: "This download link expired. Analyze the video again." },
       { status: 410 },
+    );
+  }
+
+  const visitorHash = await currentVisitorHash();
+  const access = await getAccessStatus(visitorHash);
+  if (!access.unlocked && access.remaining <= 0) {
+    return NextResponse.json(
+      {
+        error: "paywall",
+        code: "paywall",
+        used: access.used,
+        limit: access.limit,
+      },
+      { status: 402 },
     );
   }
 
@@ -103,6 +119,7 @@ export async function GET(request: Request) {
       url: payload.u.slice(0, 2000),
       quality: payload.q,
       format: payload.f,
+      visitorHash,
     });
   } catch {
     // never block a download because analytics failed
