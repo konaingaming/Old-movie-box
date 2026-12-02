@@ -31,6 +31,7 @@ export async function POST(request: Request) {
   const website = text(body.website, 300);
   const planId = text(body.plan, 60);
   const budget = text(body.budget, 60);
+  const txn = text(body.txn, 80);
   const details = text(body.message, 3000);
 
   if (!name || !email || !company || !details) {
@@ -47,6 +48,7 @@ export async function POST(request: Request) {
     `Placement: ${plan ? `${plan.name.en} ($${plan.price}/mo)` : planId || "Not selected"}`,
     website ? `Website: ${website}` : null,
     budget ? `Budget: ${budget}` : null,
+    txn ? `Transaction ID: ${txn}` : null,
     "",
     details,
   ].filter((line): line is string => line !== null);

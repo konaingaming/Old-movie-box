@@ -31,6 +31,7 @@ export function AdvertiseForm({
   const [website, setWebsite] = useState("");
   const [plan, setPlan] = useState(defaultPlan ?? "");
   const [budget, setBudget] = useState("");
+  const [txn, setTxn] = useState("");
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
   const [sent, setSent] = useState(false);
@@ -48,7 +49,7 @@ export function AdvertiseForm({
       const res = await fetch("/api/advertise", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, email, company, website, plan, budget, message }),
+        body: JSON.stringify({ name, email, company, website, plan, budget, txn, message }),
       });
       if (!res.ok) {
         setError(dict.advertise.error);
@@ -61,6 +62,7 @@ export function AdvertiseForm({
       setWebsite("");
       setPlan("");
       setBudget("");
+      setTxn("");
       setMessage("");
     } catch {
       setError(dict.advertise.error);
@@ -158,6 +160,17 @@ export function AdvertiseForm({
             onChange={(e) => setBudget(e.target.value)}
             maxLength={60}
             className="h-11"
+          />
+        </div>
+        <div className="space-y-1.5 sm:col-span-2">
+          <Label htmlFor="ad-txn">{dict.advertise.txn}</Label>
+          <Input
+            id="ad-txn"
+            value={txn}
+            onChange={(e) => setTxn(e.target.value)}
+            placeholder="e.g. 1234567890123"
+            maxLength={80}
+            className="h-11 font-mono"
           />
         </div>
       </div>

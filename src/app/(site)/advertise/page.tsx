@@ -6,6 +6,7 @@ import { getDictionary } from "@/lib/i18n";
 import { getSiteContent } from "@/lib/ads";
 import { AD_PLANS } from "@/lib/ad-plans";
 import { AdvertiseForm } from "@/components/advertise-form";
+import { PaymentCard } from "@/components/payment-card";
 
 export const metadata: Metadata = {
   title: "Advertise With Us",
@@ -95,7 +96,7 @@ export default async function AdvertisePage({
                 ))}
               </ul>
               <Link
-                href={`/advertise?plan=${plan.id}#inquiry`}
+                href={`/advertise?plan=${plan.id}#payment`}
                 className={`mt-5 inline-flex h-9 items-center justify-center gap-1.5 rounded-md px-3 text-xs font-semibold transition-colors ${
                   plan.popular
                     ? "bg-primary text-primary-foreground hover:bg-primary/90"
@@ -125,6 +126,10 @@ export default async function AdvertisePage({
           <Mail className="h-3.5 w-3.5" />
           {dict.advertise.customCta}
         </a>
+      </div>
+
+      <div id="payment" className="mt-14 scroll-mt-24">
+        <PaymentCard dict={dict} />
       </div>
 
       <div id="inquiry" className="mt-14 scroll-mt-24">
