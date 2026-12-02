@@ -33,6 +33,19 @@ async function fetchJson<T>(url: string, init?: RequestInit, timeout = 9000): Pr
   return (await res.json()) as T;
 }
 
+async function fetchText(url: string, timeout = 9000): Promise<string> {
+  const res = await fetch(url, {
+    headers: {
+      "User-Agent": UA,
+      Accept: "application/dash+xml,text/xml,*/*;q=0.8",
+    },
+    cache: "no-store",
+    signal: AbortSignal.timeout(timeout),
+  });
+  if (!res.ok) throw new Error(`Upstream responded ${res.status}`);
+  return await res.text();
+}
+
 async function fetchSize(url: string): Promise<number | null> {
   try {
     const res = await fetch(url, {
@@ -80,6 +93,11 @@ function baseName(url: string): string {
   } catch {
     return "video";
   }
+}
+
+function qualityRank(quality: string): number {
+  const match = /(\d{3,4})p/.exec(quality);
+  return match ? Number(match[1]) : 0;
 }
 
 function makeFormat(
@@ -253,14 +271,60 @@ async function resolveReddit(url: string): Promise<Partial<AnalyzeResult>> {
       : null);
 
   const formats: VideoFormat[] = [];
+  const safeTitle =
+    (post.title ?? "reddit-video").replace(/[^\w\s-]/g, "").slice(0, 60).trim() ||
+    "reddit-video";
+
   if (mp4) {
-    const size = await fetchSize(mp4);
-    const quality = rv?.height ? `${rv.height}p` : "Source";
-    const filename = `${(post.title ?? "reddit-video")
-      .replace(/[^\w\s-]/g, "")
-      .slice(0, 60)
-      .trim() || "reddit-video"}.mp4`;
-    formats.push(makeFormat(mp4, quality, "mp4", size, "reddit", filename));
+    // Reddit publishes a DASH manifest with several quality levels for hosted videos.
+    try {
+      const dashId = new URL(mp4).pathname.split("/").filter(Boolean)[0];
+      if (dashId) {
+        const manifest = await fetchText(
+          `https://v.redd.it/${dashId}/DASHPlaylist.mpd`,
+        );
+        const candidates: { height: number; url: string }[] = [];
+        const seen = new Set<string>();
+        for (const rep of manifest.matchAll(
+          /<Representation\b[^>]*\bheight="(\d+)"[^>]*>([\s\S]*?)<\/Representation>/g,
+        )) {
+          const height = Number(rep[1]);
+          const base = /<BaseURL>([^<]+)<\/BaseURL>/.exec(rep[2])?.[1];
+          if (!height || !base) continue;
+          const abs = new URL(base.trim(), `https://v.redd.it/${dashId}/`).toString();
+          if (seen.has(abs)) continue;
+          seen.add(abs);
+          candidates.push({ height, url: abs });
+        }
+        candidates.sort((a, b) => b.height - a.height);
+        const withSizes = await Promise.all(
+          candidates.slice(0, 6).map(async (candidate) => ({
+            ...candidate,
+            size: await fetchSize(candidate.url),
+          })),
+        );
+        for (const candidate of withSizes) {
+          formats.push(
+            makeFormat(
+              candidate.url,
+              `${candidate.height}p`,
+              "mp4",
+              candidate.size,
+              "reddit",
+              `${safeTitle}-${candidate.height}p.mp4`,
+            ),
+          );
+        }
+      }
+    } catch {
+      // fall back to the single URL below
+    }
+
+    if (formats.length === 0) {
+      const size = await fetchSize(mp4);
+      const quality = rv?.height ? `${rv.height}p` : "Source";
+      formats.push(makeFormat(mp4, quality, "mp4", size, "reddit", `${safeTitle}.mp4`));
+    }
   }
 
   return {
@@ -404,7 +468,9 @@ export async function analyzeUrl(
     meta = {};
   }
 
-  let formats: VideoFormat[] = meta.formats ?? [];
+  let formats: VideoFormat[] = [...(meta.formats ?? [])].sort(
+    (a, b) => qualityRank(b.quality) - qualityRank(a.quality),
+  );
 
   if (policy !== "permitted" && policy !== "authorized_only") {
     formats = [];

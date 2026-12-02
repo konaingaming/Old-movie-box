@@ -41,20 +41,45 @@ export async function GET(request: Request) {
   }
 
   const range = request.headers.get("range");
-  let upstream: Response;
-  try {
-    upstream = await fetch(payload.u, {
-      headers: {
-        "User-Agent": UA,
-        ...(range ? { Range: range } : {}),
-      },
-      redirect: "follow",
-    });
-  } catch {
+
+  const referers: Record<string, string> = {
+    reddit: "https://www.reddit.com/",
+    vimeo: "https://vimeo.com/",
+  };
+  const referer = referers[payload.p] ?? `${target.protocol}//${target.host}/`;
+  const mediaUrl = payload.u;
+
+  async function fetchUpstream(withRange: string | null): Promise<Response | null> {
+    try {
+      return await fetch(mediaUrl, {
+        headers: {
+          "User-Agent": UA,
+          Accept: "video/*,audio/*,application/octet-stream,*/*;q=0.8",
+          "Accept-Language": "en-US,en;q=0.9",
+          Referer: referer,
+          ...(withRange ? { Range: withRange } : {}),
+        },
+        redirect: "follow",
+      });
+    } catch {
+      return null;
+    }
+  }
+
+  let upstream = await fetchUpstream(range);
+  if (!upstream) {
     return NextResponse.json(
       { error: "The source server did not respond. Try again." },
       { status: 502 },
     );
+  }
+
+  // Some hosts reject the first attempt; retry with a plain ranged GET.
+  if (!upstream.ok && upstream.status !== 206) {
+    const retry = await fetchUpstream(range ?? "bytes=0-");
+    if (retry && (retry.ok || retry.status === 206)) {
+      upstream = retry;
+    }
   }
 
   if (!upstream.ok && upstream.status !== 206) {

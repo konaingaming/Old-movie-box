@@ -55,6 +55,7 @@ export function VideoAnalyzer({
   const [result, setResult] = useState<AnalyzeResult | null>(null);
   const [downloadingId, setDownloadingId] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  const [pasteHint, setPasteHint] = useState(false);
   const [imgError, setImgError] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const resultRef = useRef<HTMLDivElement>(null);
@@ -131,44 +132,82 @@ export function VideoAnalyzer({
   }
 
   async function pasteLink() {
+    setPasteHint(false);
+    inputRef.current?.focus();
     try {
-      const text = await navigator.clipboard.readText();
+      const text = (await navigator.clipboard.readText()).trim();
       if (text) {
-        setUrl(text.trim());
+        setUrl(text);
         setError(null);
-        inputRef.current?.focus();
+        setPasteHint(false);
       } else {
-        toast.message(dict.hero.paste);
+        setPasteHint(true);
       }
     } catch {
-      toast.error(
-        locale === "ur"
-          ? "کلپ بورڈ تک رسائی نہیں۔ لنک دستی طور پر پیسٹ کریں۔"
-          : "Clipboard access was blocked. Paste the link manually.",
-      );
-      inputRef.current?.focus();
+      setPasteHint(true);
     }
   }
 
-  function startDownload(formatId: string, downloadUrl: string) {
+  async function startDownload(
+    formatId: string,
+    downloadUrl: string,
+    quality: string,
+    filename: string,
+    sizeBytes: number | null,
+  ) {
     if (!result) return;
     setDownloadingId(formatId);
-    const anchor = document.createElement("a");
-    anchor.href = downloadUrl;
-    anchor.rel = "noopener";
-    document.body.appendChild(anchor);
-    anchor.click();
-    anchor.remove();
-    addHistory({
-      title: result.title,
-      platform: result.platform.slug,
-      platformName: result.platform.name,
-      thumbnail: result.thumbnail,
-      url: result.sourceUrl,
-      status: "downloaded",
-    });
-    toast.success(locale === "ur" ? "ڈاؤن لوڈ شروع ہو گیا" : "Download started");
-    window.setTimeout(() => setDownloadingId(null), 2500);
+
+    const saveBlob = (blob: Blob, name: string) => {
+      const objectUrl = URL.createObjectURL(blob);
+      const anchor = document.createElement("a");
+      anchor.href = objectUrl;
+      anchor.download = name;
+      anchor.rel = "noopener";
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+      window.setTimeout(() => URL.revokeObjectURL(objectUrl), 60_000);
+    };
+
+    try {
+      // Very large files stream straight from the source to avoid using device memory.
+      if (sizeBytes && sizeBytes > 250 * 1024 * 1024) {
+        toast.message(dict.result.downloadTooLarge);
+        const anchor = document.createElement("a");
+        anchor.href = downloadUrl;
+        anchor.target = "_blank";
+        anchor.rel = "noopener";
+        document.body.appendChild(anchor);
+        anchor.click();
+        anchor.remove();
+      } else {
+        const res = await fetch(downloadUrl);
+        if (!res.ok) {
+          const data = (await res.json().catch(() => null)) as { error?: string } | null;
+          toast.error(data?.error ?? dict.result.downloadFailed);
+          return;
+        }
+        const disposition = res.headers.get("content-disposition") ?? "";
+        const headerName = /filename="?([^";]+)"?/i.exec(disposition)?.[1];
+        const blob = await res.blob();
+        saveBlob(blob, headerName ? decodeURIComponent(headerName) : filename);
+      }
+
+      addHistory({
+        title: result.title,
+        platform: result.platform.slug,
+        platformName: result.platform.name,
+        thumbnail: result.thumbnail,
+        url: result.sourceUrl,
+        status: "downloaded",
+      });
+      toast.success(`${dict.result.downloadStarted} · ${quality}`);
+    } catch {
+      toast.error(dict.result.downloadFailed);
+    } finally {
+      setDownloadingId(null);
+    }
   }
 
   async function copyLink() {
@@ -220,7 +259,9 @@ export function VideoAnalyzer({
               onChange={(event) => {
                 setUrl(event.target.value);
                 if (error) setError(null);
+                if (pasteHint) setPasteHint(false);
               }}
+              onPaste={() => setPasteHint(false)}
               placeholder={dict.hero.placeholder}
               type="url"
               inputMode="url"
@@ -261,6 +302,15 @@ export function VideoAnalyzer({
         <p className="mt-3 px-1 text-center text-xs text-muted-foreground sm:text-start">
           {dict.hero.hint}
         </p>
+        {pasteHint && (
+          <p
+            role="status"
+            className="mt-2 flex items-start gap-2 rounded-xl border border-amber-500/30 bg-amber-500/10 p-2.5 text-xs text-amber-600 dark:text-amber-400"
+          >
+            <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+            {dict.hero.pasteHint}
+          </p>
+        )}
       </div>
 
       {error && (
@@ -404,7 +454,15 @@ export function VideoAnalyzer({
                     </div>
                     <Button
                       size="sm"
-                      onClick={() => startDownload(format.id, format.downloadUrl)}
+                      onClick={() =>
+                        startDownload(
+                          format.id,
+                          format.downloadUrl,
+                          format.quality,
+                          `${result.title.slice(0, 80)}.${format.format}`,
+                          format.sizeBytes,
+                        )
+                      }
                       disabled={downloadingId === format.id}
                       className="shrink-0 gap-1.5"
                     >

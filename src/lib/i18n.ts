@@ -27,6 +27,7 @@ const en = {
     fetch: "Fetch video",
     analyzing: "Analyzing…",
     hint: "Works with YouTube, Facebook, Instagram, TikTok, X, Pinterest, Reddit, Vimeo and Dailymotion links.",
+    pasteHint: "Your browser blocked clipboard access. Click the field and press Ctrl+V (⌘V on Mac), or long-press to paste.",
     disclaimer:
       "ULTRA DOWNLOAD PRO never bypasses DRM, logins, private content or platform protections. Restricted platforms show an explanation instead of a download button.",
   },
@@ -54,6 +55,10 @@ const en = {
     reset: "Try another link",
     unknownSize: "Size unavailable",
     noFormats: "No downloadable formats are offered for this link.",
+    downloadStarted: "Download started",
+    downloadFailed: "The download could not start. Please try again.",
+    downloadTooLarge: "This file is large, so it is opening in a new tab to save.",
+    qualityLevels: "Available quality levels",
     source: "Source",
   },
   how: {
@@ -208,6 +213,7 @@ const ur: Dictionary = {
     fetch: "ویڈیو حاصل کریں",
     analyzing: "تجزیہ ہو رہا ہے…",
     hint: "یوٹیوب، فیس بک، انسٹاگرام، ٹک ٹاک، ایکس، پنٹرسٹ، ریڈٹ، ویمیو اور ڈیلی موشن کے لنکس معاون ہیں۔",
+    pasteHint: "براؤزر نے کلپ بورڈ تک رسائی روک دی۔ خانے پر کلک کریں اور Ctrl+V دبائیں، یا دیر تک دبا کر پیسٹ کریں۔",
     disclaimer:
       "الٹرا ڈاؤن لوڈ پرو کبھی بھی ڈی آر ایم، لاگ اِن، نجی مواد یا پلیٹ فارم کے تحفظات کو نظرانداز نہیں کرتا۔ محدود پلیٹ فارمز پر ڈاؤن لوڈ بٹن کے بجائے وضاحت دی جاتی ہے۔",
   },
@@ -235,6 +241,10 @@ const ur: Dictionary = {
     reset: "دوسرا لنک آزمائیں",
     unknownSize: "حجم دستیاب نہیں",
     noFormats: "اس لنک کے لیے کوئی ڈاؤن لوڈ فارمیٹ دستیاب نہیں۔",
+    downloadStarted: "ڈاؤن لوڈ شروع ہو گیا",
+    downloadFailed: "ڈاؤن لوڈ شروع نہیں ہو سکا۔ دوبارہ کوشش کریں۔",
+    downloadTooLarge: "فائل بڑی ہے، اس لیے نیو ٹیب میں کھل رہی ہے۔",
+    qualityLevels: "دستیاب کوالٹی لیولز",
     source: "اصل",
   },
   how: {
