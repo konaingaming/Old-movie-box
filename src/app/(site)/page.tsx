@@ -16,6 +16,7 @@ import { getActiveAds, getPlatformRows, getSiteContent, platformFallbackRows } f
 import { getPublicStats } from "@/lib/stats";
 import { PLATFORMS, type DownloadPolicy } from "@/lib/platforms";
 import { AnalyzerTabs } from "@/components/analyzer-tabs";
+import { ExampleLinks } from "@/components/example-links";
 import { HistoryPanel } from "@/components/history-panel";
 import { PlatformBadge, PlatformIcon } from "@/components/platform-icon";
 import { AdSlot } from "@/components/ad-slot";
@@ -99,6 +100,8 @@ export default async function HomePage() {
             <AnalyzerTabs dict={dict} locale={locale} />
           </div>
 
+          <ExampleLinks dict={dict} />
+
           {stats && (
             <div className="mx-auto mt-6 grid max-w-2xl grid-cols-3 gap-2 sm:gap-3">
               {[
@@ -147,6 +150,60 @@ export default async function HomePage() {
       </section>
 
       <AdSlot position="homepage_banner" locale={locale} className="mx-auto max-w-6xl px-4 pb-4" />
+
+      {/* What works */}
+      <section className="py-10">
+        <div className="mx-auto max-w-6xl px-4">
+          <SectionHeading title={dict.sources.title} subtitle={dict.sources.subtitle} />
+          <div className="mt-8 grid gap-4 md:grid-cols-2">
+            {[
+              {
+                key: "works",
+                rows: enabled.filter((row) => row.downloadPolicy !== "restricted"),
+                tone: "border-primary/30 bg-primary/5",
+                badge: "border-primary/30 bg-primary/10 text-primary",
+                desc: dict.sources.worksDesc,
+              },
+              {
+                key: "player",
+                rows: enabled.filter((row) => row.downloadPolicy === "restricted"),
+                tone: "border-border/70 bg-card/50",
+                badge: "border-amber-500/30 bg-amber-500/10 text-amber-500",
+                desc: dict.sources.playerDesc,
+              },
+            ].map((group) => (
+              <div key={group.key} className={`rounded-3xl border p-5 ${group.tone}`}>
+                <h3 className="text-sm font-bold">
+                  {group.key === "works" ? dict.sources.works : dict.sources.player}
+                </h3>
+                <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{group.desc}</p>
+                <div className="mt-4 flex flex-wrap gap-2">
+                  {group.rows.map((row) => (
+                    <span
+                      key={row.slug}
+                      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold ${group.badge}`}
+                    >
+                      <span style={{ color: row.brandColor }}>
+                        <PlatformIcon slug={row.slug} className="h-3.5 w-3.5" />
+                      </span>
+                      {row.name}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+          <div className="mt-6 text-center">
+            <Link
+              href="/pricing"
+              className="inline-flex h-10 items-center gap-2 rounded-xl border border-primary/30 bg-primary/10 px-4 text-sm font-semibold text-primary transition-colors hover:bg-primary/20"
+            >
+              <Zap className="h-4 w-4" />
+              {dict.sources.cta}
+            </Link>
+          </div>
+        </div>
+      </section>
 
       {/* Platforms */}
       <section id="platforms" className="scroll-mt-24 border-y border-border/50 bg-card/20 py-14">

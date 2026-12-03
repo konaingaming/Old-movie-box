@@ -524,6 +524,211 @@ async function resolveVimeo(url: string): Promise<Partial<AnalyzeResult>> {
   }
 }
 
+async function resolveWikimedia(rawUrl: string): Promise<Partial<AnalyzeResult>> {
+  let url: URL;
+  try {
+    url = new URL(rawUrl);
+  } catch {
+    return { formats: [], notice: "This link is not a valid Wikimedia Commons URL." };
+  }
+
+  let title = "";
+  if (url.hostname.endsWith("upload.wikimedia.org")) {
+    const parts = url.pathname.split("/").filter(Boolean);
+    title = parts[parts.length - 1] ? `File:${decodeURIComponent(parts[parts.length - 1])}` : "";
+  } else {
+    const match = url.pathname.match(/\/wiki\/(File:[^/?#]+)/i);
+    title = match ? decodeURIComponent(match[1]) : "";
+  }
+
+  if (!title) {
+    return {
+      formats: [],
+      notice:
+        "Open a file page on Wikimedia Commons (starting with File:) to fetch its downloadable versions.",
+    };
+  }
+
+  type VideoInfo = {
+    url?: string;
+    size?: number;
+    width?: number;
+    height?: number;
+    duration?: number;
+    mime?: string;
+    derivatives?: { src?: string; width?: number; height?: number; type?: string }[];
+  };
+  type CommonsResponse = {
+    query?: {
+      pages?: Record<
+        string,
+        { title?: string; missing?: string; videoinfo?: VideoInfo[]; imageinfo?: VideoInfo[] }
+      >;
+    };
+  };
+
+  const endpoint =
+    `https://commons.wikimedia.org/w/api.php?action=query&format=json&prop=videoinfo` +
+    `&viprop=url%7Csize%7Cmime%7Cderivatives%7Cextmetadata&titles=${encodeURIComponent(title)}`;
+
+  let info: VideoInfo | undefined;
+  let pageTitle: string | undefined;
+  try {
+    const data = await fetchJson<CommonsResponse>(endpoint);
+    const page = Object.values(data.query?.pages ?? {})[0];
+    pageTitle = page?.title;
+    info = page?.videoinfo?.[0] ?? page?.imageinfo?.[0];
+  } catch {
+    return { formats: [], notice: "Wikimedia Commons did not return this file. It may not exist." };
+  }
+
+  if (!info) {
+    return { formats: [], notice: "This Wikimedia Commons file was not found or is not a media file." };
+  }
+
+  const base = (pageTitle ?? title).replace(/^File:/i, "").replace(/\.[a-z0-9]{2,5}$/i, "");
+  const safeTitle = base.replace(/[^\w\s-]/g, "").slice(0, 60).trim() || "wikimedia-media";
+  const formats: VideoFormat[] = [];
+
+  const derivatives = [...(info.derivatives ?? [])]
+    .filter((item) => item.src && /\.(webm|ogv|ogg|mp4|mov|m4a|mp3|opus|wav)(\?|$)/i.test(item.src))
+    .sort((a, b) => (b.height ?? 0) - (a.height ?? 0))
+    .slice(0, 5);
+
+  const derivativeFormats = await Promise.all(
+    derivatives.map(async (item) => {
+      const src = item.src!;
+      const ext = extOf(src, "webm");
+      const quality = item.height ? `${item.height}p` : "Transcode";
+      return makeFormat(
+        src,
+        quality,
+        ext,
+        await fetchSize(src),
+        "wikimedia",
+        `${safeTitle}-${quality}.${ext}`,
+      );
+    }),
+  );
+  formats.push(...derivativeFormats);
+
+  if (info.url) {
+    const ext = extOf(info.url, "bin");
+    const quality = info.height ? `${info.height}p` : "Original";
+    formats.push(
+      makeFormat(
+        info.url,
+        quality,
+        ext,
+        info.size ?? null,
+        "wikimedia",
+        `${safeTitle}-original.${ext}`,
+      ),
+    );
+  }
+
+  return {
+    title: base || "Wikimedia Commons media",
+    author: null,
+    thumbnail: null,
+    durationSeconds: info.duration ? Math.round(info.duration) : null,
+    formats,
+    notice: formats.length === 0 ? "No downloadable versions were listed for this file." : null,
+  };
+}
+
+const ARCHIVE_MEDIA_EXT = /\.(mp4|webm|ogv|mkv|avi|mov|m4v|mp3|m4a|ogg|oga|opus|wav|flac)$/i;
+
+async function resolveArchive(rawUrl: string): Promise<Partial<AnalyzeResult>> {
+  let url: URL;
+  try {
+    url = new URL(rawUrl);
+  } catch {
+    return { formats: [], notice: "This link is not a valid Internet Archive URL." };
+  }
+
+  const segments = url.pathname.split("/").filter(Boolean);
+  const detailsIndex = segments.findIndex((part) => part === "details" || part === "download");
+  const identifier = detailsIndex >= 0 ? segments[detailsIndex + 1] : segments[0];
+  if (!identifier) {
+    return { formats: [], notice: "This Internet Archive link does not contain an item ID." };
+  }
+
+  type ArchiveFile = {
+    name?: string;
+    size?: string;
+    format?: string;
+    title?: string;
+    length?: string;
+    height?: string;
+  };
+  type ArchiveMeta = {
+    metadata?: { title?: string; creator?: string | string[]; description?: string | string[] };
+    files?: ArchiveFile[];
+  };
+
+  let meta: ArchiveMeta;
+  try {
+    meta = await fetchJson<ArchiveMeta>(
+      `https://archive.org/metadata/${encodeURIComponent(identifier)}`,
+      undefined,
+      12000,
+    );
+  } catch {
+    return {
+      formats: [],
+      notice: "Internet Archive did not return this item. It may be private or removed.",
+    };
+  }
+
+  const files = meta.files ?? [];
+  const mediaFiles = files
+    .filter((file) => file.name && ARCHIVE_MEDIA_EXT.test(file.name) && file.name !== "__ia_thumb.jpg")
+    .map((file) => ({
+      name: file.name!,
+      size: Number(file.size ?? "0") || null,
+      height: Number(file.height ?? "0") || null,
+      length: Number(file.length ?? "0") || null,
+      ext: file.name!.match(/\.([a-z0-9]{2,5})$/i)?.[1]?.toLowerCase() ?? "mp4",
+    }))
+    .sort((a, b) => (b.size ?? 0) - (a.size ?? 0));
+
+  const rawTitle = meta.metadata?.title;
+  const titleText = Array.isArray(rawTitle) ? rawTitle[0] : rawTitle;
+  const safeTitle = (titleText ?? identifier)
+    .replace(/[^\w\s-]/g, "")
+    .slice(0, 60)
+    .trim() || identifier;
+  const creator = meta.metadata?.creator;
+  const authorText = Array.isArray(creator) ? creator[0] : creator;
+
+  const seen = new Set<string>();
+  const formats: VideoFormat[] = [];
+  for (const file of mediaFiles) {
+    if (formats.length >= 6) break;
+    const ext = file.ext;
+    if (seen.has(ext)) continue;
+    seen.add(ext);
+    const downloadUrl = `https://archive.org/download/${encodeURIComponent(identifier)}/${encodeURIComponent(file.name)}`;
+    const quality = file.height ? `${file.height}p` : ext.toUpperCase();
+    formats.push(
+      makeFormat(downloadUrl, quality, ext, file.size, "archive", `${safeTitle}.${ext}`),
+    );
+  }
+
+  return {
+    title: titleText ?? `Internet Archive item ${identifier}`,
+    author: authorText ?? null,
+    thumbnail: `https://archive.org/services/img/${encodeURIComponent(identifier)}`,
+    durationSeconds: mediaFiles.find((file) => file.length)?.length ?? null,
+    formats,
+    notice:
+      formats.length === 0
+        ? "This item does not expose any downloadable video or audio files."
+        : null,
+  };
+}
+
 function mapOEmbed(data: OEmbed): Partial<AnalyzeResult> {
   return {
     title:
@@ -624,6 +829,10 @@ export async function analyzeUrl(
       meta = await resolveReddit(url.toString());
     } else if (platform.slug === "youtube") {
       meta = await resolveYouTube(url.toString());
+    } else if (platform.slug === "wikimedia") {
+      meta = await resolveWikimedia(url.toString());
+    } else if (platform.slug === "archive") {
+      meta = await resolveArchive(url.toString());
     } else if (platform.slug === "vimeo") {
       meta = await resolveVimeo(url.toString());
       if (platform.oembed && (!meta.title || !meta.thumbnail)) {

@@ -64,6 +64,8 @@ export async function GET(request: Request) {
   const referers: Record<string, string> = {
     reddit: "https://www.reddit.com/",
     vimeo: "https://vimeo.com/",
+    wikimedia: "https://commons.wikimedia.org/",
+    archive: "https://archive.org/",
   };
   const referer = referers[payload.p] ?? `${target.protocol}//${target.host}/`;
   const mediaUrl = payload.u;

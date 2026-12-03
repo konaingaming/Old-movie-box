@@ -176,9 +176,9 @@ export function VideoAnalyzer({
     }
   }
 
-  async function analyze(event?: React.FormEvent) {
+  async function analyze(event?: React.FormEvent, overrideUrl?: string) {
     event?.preventDefault();
-    const value = url.trim();
+    const value = (overrideUrl ?? url).trim();
     if (!value) {
       setError(dict.errors.invalidUrl);
       inputRef.current?.focus();
@@ -227,6 +227,22 @@ export function VideoAnalyzer({
       setLoading(false);
     }
   }
+
+  useEffect(() => {
+    function onTry(event: Event) {
+      const detail = (event as CustomEvent<{ url?: string }>).detail;
+      const value = detail?.url?.trim();
+      if (!value) return;
+      setUrl(value);
+      setError(null);
+      setPasteHint(false);
+      void analyze(undefined, value);
+    }
+    window.addEventListener("udp-try-url", onTry);
+    return () => window.removeEventListener("udp-try-url", onTry);
+    // analyze is stable for this purpose; the listener re-registers on each render otherwise
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   async function pasteLink() {
     setPasteHint(false);

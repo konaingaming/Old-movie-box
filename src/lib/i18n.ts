@@ -97,6 +97,23 @@ const en = {
     visitors: "visitors",
     live: "Live totals",
   },
+  examples: {
+    title: "Try a link that downloads right now",
+    note: "These links open with a real download button — no sign-in needed.",
+    wikimedia: "Wikimedia video",
+    archive: "Archive film",
+    direct: "Direct MP4",
+  },
+  sources: {
+    title: "What you can download here",
+    subtitle:
+      "Real file downloads work on sources that allow it. The biggest social platforms show their official player instead, because their terms forbid third-party downloads.",
+    works: "Downloads work",
+    player: "Official player only",
+    worksDesc: "Direct files and freely licensed media are fetched straight from the source server.",
+    playerDesc: "We show the title, thumbnail and official embedded player so you can watch and use the platform's own tools.",
+    cta: "See download passes",
+  },
   how: {
     title: "How it works",
     subtitle: "Three steps, no account needed.",
@@ -381,6 +398,23 @@ const ur: Dictionary = {
     downloads: "ڈاؤن لوڈز مکمل",
     visitors: "وزٹرز",
     live: "لائیو اعداد",
+  },
+  examples: {
+    title: "ابھی ڈاؤن لوڈ ہونے والا لنک آزمائیں",
+    note: "یہ لنکس اصل ڈاؤن لوڈ بٹن کے ساتھ کھلتے ہیں — سائن ان کی ضرورت نہیں۔",
+    wikimedia: "وکی میڈیا ویڈیو",
+    archive: "آرکائیو فلم",
+    direct: "براہِ راست MP4",
+  },
+  sources: {
+    title: "یہاں کیا ڈاؤن لوڈ ہو سکتا ہے",
+    subtitle:
+      "اصل فائل ڈاؤن لوڈ صرف اُن ذرائع پر کام کرتا ہے جو اجازت دیتے ہیں۔ بڑے سوشل پلیٹ فارمز پر ہم اُن کا سرکاری پلیئر دکھاتے ہیں، کیونکہ اُن کی شرائط تیسرے فریق کے ڈاؤن لوڈ کی اجازت نہیں دیتیں۔",
+    works: "ڈاؤن لوڈ دستیاب",
+    player: "صرف سرکاری پلیئر",
+    worksDesc: "براہِ راست فائلیں اور آزاد لائسنس کا میڈیا سیدھا ذریعہ سرور سے حاصل ہوتا ہے۔",
+    playerDesc: "ہم عنوان، تھمب نیل اور سرکاری ایمبیڈ پلیئر دکھاتے ہیں تاکہ آپ دیکھ سکیں اور پلیٹ فارم کے اپنے ٹولز استعمال کر سکیں۔",
+    cta: "ڈاؤن لوڈ پاسز دیکھیں",
   },
   how: {
     title: "طریقہ کار",

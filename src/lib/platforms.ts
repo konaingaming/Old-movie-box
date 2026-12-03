@@ -8,6 +8,8 @@ export type PlatformSlug =
   | "reddit"
   | "vimeo"
   | "dailymotion"
+  | "wikimedia"
+  | "archive"
   | "direct";
 
 export type DownloadPolicy = "permitted" | "restricted" | "authorized_only";
@@ -128,10 +130,29 @@ export const PLATFORMS: PlatformDef[] = [
       `https://www.dailymotion.com/services/oembed?format=json&url=${encodeURIComponent(url)}`,
     featured: true,
   },
+  {
+    slug: "wikimedia",
+    name: "Wikimedia Commons",
+    brandColor: "#006699",
+    policy: "permitted",
+    policyNote:
+      "Wikimedia Commons hosts freely licensed media. Original files and official transcodes are downloadable directly from Wikimedia's public servers.",
+    hosts: ["commons.wikimedia.org", "upload.wikimedia.org"],
+    featured: true,
+  },
+  {
+    slug: "archive",
+    name: "Internet Archive",
+    brandColor: "#000000",
+    policy: "authorized_only",
+    policyNote:
+      "Internet Archive items expose their files through a public metadata API. Only download items you have the rights to use.",
+    hosts: ["archive.org", "www.archive.org"],
+    featured: true,
+  },
 ];
 
-export const DIRECT_PLATFORM: PlatformDef = {
-  slug: "direct",
+export const DIRECT_PLATFORM: PlatformDef = {  slug: "direct",
   name: "Direct media link",
   brandColor: "#39ff14",
   policy: "permitted",
