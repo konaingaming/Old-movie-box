@@ -391,7 +391,17 @@ export function VideoAnalyzer({
         <div ref={resultRef} className="mt-5 animate-fade-up overflow-hidden rounded-3xl border border-border/70 bg-card/70">
           <div className="grid gap-0 md:grid-cols-[minmax(0,320px)_1fr]">
             <div className="relative aspect-video w-full overflow-hidden bg-secondary md:aspect-auto md:min-h-[220px]">
-              {result.thumbnail && !imgError ? (
+              {result.embedUrl ? (
+                <iframe
+                  src={result.embedUrl}
+                  title={result.title}
+                  className="h-full w-full"
+                  loading="lazy"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                  referrerPolicy="strict-origin-when-cross-origin"
+                  allowFullScreen
+                />
+              ) : result.thumbnail && !imgError ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
                   src={result.thumbnail}
@@ -409,13 +419,15 @@ export function VideoAnalyzer({
                   />
                 </div>
               )}
-              <span className="absolute start-3 top-3 inline-flex items-center gap-1.5 rounded-full border border-border/70 bg-background/85 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider backdrop-blur">
-                <span
-                  className="h-2 w-2 rounded-full"
-                  style={{ backgroundColor: result.platform.brandColor }}
-                />
-                {result.platform.name}
-              </span>
+              {!result.embedUrl && (
+                <span className="absolute start-3 top-3 inline-flex items-center gap-1.5 rounded-full border border-border/70 bg-background/85 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider backdrop-blur">
+                  <span
+                    className="h-2 w-2 rounded-full"
+                    style={{ backgroundColor: result.platform.brandColor }}
+                  />
+                  {result.platform.name}
+                </span>
+              )}
             </div>
 
             <div className="flex flex-col p-4 sm:p-5">

@@ -536,6 +536,61 @@ function mapOEmbed(data: OEmbed): Partial<AnalyzeResult> {
   };
 }
 
+function youtubeVideoId(raw: string): string | null {
+  let url: URL;
+  try {
+    url = new URL(raw);
+  } catch {
+    return null;
+  }
+  const host = url.hostname.replace(/^www\./, "").toLowerCase();
+  let id: string | null = null;
+  if (host === "youtu.be") {
+    id = url.pathname.split("/").filter(Boolean)[0] ?? null;
+  } else if (url.pathname === "/watch") {
+    id = url.searchParams.get("v");
+  } else {
+    id = url.pathname.match(/^\/(?:shorts|embed|live|v)\/([A-Za-z0-9_-]+)/)?.[1] ?? null;
+  }
+  return id && /^[A-Za-z0-9_-]{11}$/.test(id) ? id : null;
+}
+
+/**
+ * YouTube is handled with the official embedded player only. We read public
+ * metadata through YouTube's oEmbed endpoint and never extract media streams.
+ */
+async function resolveYouTube(rawUrl: string): Promise<Partial<AnalyzeResult>> {
+  const id = youtubeVideoId(rawUrl);
+  if (!id) {
+    return {
+      formats: [],
+      embedUrl: null,
+      notice: "This YouTube link does not contain a valid video ID.",
+    };
+  }
+
+  const embedUrl = `https://www.youtube-nocookie.com/embed/${id}`;
+  let meta: Partial<AnalyzeResult> = {};
+  try {
+    const data = await fetchJson<OEmbed>(
+      `https://www.youtube.com/oembed?format=json&url=${encodeURIComponent(
+        `https://www.youtube.com/watch?v=${id}`,
+      )}`,
+    );
+    meta = mapOEmbed(data);
+  } catch {
+    // Metadata is optional; the official player still renders for public videos.
+  }
+
+  return {
+    ...meta,
+    thumbnail: meta.thumbnail ?? `https://i.ytimg.com/vi/${id}/hqdefault.jpg`,
+    formats: [],
+    embedUrl,
+  };
+}
+
+
 export interface PolicyOverride {
   policy?: string;
   policyNote?: string | null;
@@ -567,6 +622,8 @@ export async function analyzeUrl(
       meta = await resolveDirect(url.toString(), platform);
     } else if (platform.slug === "reddit") {
       meta = await resolveReddit(url.toString());
+    } else if (platform.slug === "youtube") {
+      meta = await resolveYouTube(url.toString());
     } else if (platform.slug === "vimeo") {
       meta = await resolveVimeo(url.toString());
       if (platform.oembed && (!meta.title || !meta.thumbnail)) {
@@ -618,5 +675,6 @@ export async function analyzeUrl(
     sourceUrl: url.toString(),
     formats,
     notice,
+    embedUrl: meta.embedUrl ?? null,
   };
 }

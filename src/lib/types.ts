@@ -23,6 +23,7 @@ export interface AnalyzeResult {
   sourceUrl: string;
   formats: VideoFormat[];
   notice: string | null;
+  embedUrl?: string | null;
 }
 
 export interface ApiError {
