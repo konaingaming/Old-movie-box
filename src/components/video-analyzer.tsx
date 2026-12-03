@@ -577,6 +577,35 @@ export function VideoAnalyzer({
                 </div>
               )}
 
+              {result.formats[0] && (
+                <Button
+                  size="lg"
+                  onClick={() =>
+                    startDownload(
+                      result.formats[0].id,
+                      result.formats[0].downloadUrl,
+                      result.formats[0].quality,
+                      `${result.title.slice(0, 80)}.${result.formats[0].format}`,
+                      result.formats[0].sizeBytes,
+                    )
+                  }
+                  disabled={downloadingId === result.formats[0].id}
+                  className="mt-4 w-full gap-2 rounded-xl text-base font-bold shadow-[0_0_34px_-14px_var(--brand)]"
+                >
+                  {downloadingId === result.formats[0].id ? (
+                    <Loader2 className="h-5 w-5 animate-spin" />
+                  ) : (
+                    <Download className="h-5 w-5" />
+                  )}
+                  {downloadingId === result.formats[0].id
+                    ? dict.result.starting
+                    : dict.result.downloadBest}
+                  <span className="rounded-md bg-primary-foreground/20 px-1.5 py-0.5 text-[11px] font-bold uppercase tracking-wide">
+                    {result.formats[0].quality}
+                  </span>
+                </Button>
+              )}
+
               <div className="mt-4 flex flex-wrap gap-2">
                 <Button variant="outline" size="sm" onClick={copyLink} className="gap-1.5">
                   {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}

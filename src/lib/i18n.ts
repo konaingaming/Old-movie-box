@@ -73,6 +73,7 @@ const en = {
     directCopied: "Download link copied",
     watchHere: "Watch here",
     bestQuality: "Best quality",
+    downloadBest: "Download best quality",
   },
   analyzer: {
     single: "Single link",
@@ -375,6 +376,7 @@ const ur: Dictionary = {
     directCopied: "ڈاؤن لوڈ لنک کاپی ہو گیا",
     watchHere: "یہیں دیکھیں",
     bestQuality: "بہترین کوالٹی",
+    downloadBest: "بہترین کوالٹی ڈاؤن لوڈ کریں",
   },
   analyzer: {
     single: "ایک لنک",
