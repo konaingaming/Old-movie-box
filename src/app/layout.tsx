@@ -41,6 +41,15 @@ export const metadata: Metadata = {
   ],
   applicationName: "ULTRA DOWNLOAD PRO",
   authors: [{ name: "ULTRA DOWNLOAD PRO" }],
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "black-translucent",
+    title: "ULTRA DOWNLOAD",
+  },
+  icons: {
+    icon: "/pwa-icon/192",
+    apple: "/pwa-icon/192",
+  },
   openGraph: {
     type: "website",
     url: siteUrl,

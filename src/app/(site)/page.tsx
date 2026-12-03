@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
+  Activity,
   ChevronDown,
   Download,
   Link2,
@@ -12,8 +13,9 @@ import {
 import { getLocale } from "@/lib/locale";
 import { getDictionary } from "@/lib/i18n";
 import { getActiveAds, getPlatformRows, getSiteContent, platformFallbackRows } from "@/lib/ads";
+import { getPublicStats } from "@/lib/stats";
 import { PLATFORMS, type DownloadPolicy } from "@/lib/platforms";
-import { VideoAnalyzer } from "@/components/video-analyzer";
+import { AnalyzerTabs } from "@/components/analyzer-tabs";
 import { HistoryPanel } from "@/components/history-panel";
 import { PlatformBadge, PlatformIcon } from "@/components/platform-icon";
 import { AdSlot } from "@/components/ad-slot";
@@ -42,6 +44,7 @@ export default async function HomePage() {
   const rows = (await getPlatformRows()) ?? platformFallbackRows();
   const enabled = rows.filter((row) => row.enabled);
   const sponsored = await getActiveAds("sponsored_card").catch(() => []);
+  const stats = await getPublicStats().catch(() => null);
 
   const title1 = locale === "en" ? content.hero_title_1 : dict.hero.title1;
   const title2 = locale === "en" ? content.hero_title_2 : dict.hero.title2;
@@ -93,8 +96,30 @@ export default async function HomePage() {
           </div>
 
           <div className="mt-8">
-            <VideoAnalyzer dict={dict} locale={locale} />
+            <AnalyzerTabs dict={dict} locale={locale} />
           </div>
+
+          {stats && (
+            <div className="mx-auto mt-6 grid max-w-2xl grid-cols-3 gap-2 sm:gap-3">
+              {[
+                { label: dict.stats.links, value: stats.submissions },
+                { label: dict.stats.downloads, value: stats.downloads },
+                { label: dict.stats.visitors, value: stats.visitors },
+              ].map((stat) => (
+                <div
+                  key={stat.label}
+                  className="rounded-2xl border border-border/70 bg-card/50 px-2 py-3 text-center"
+                >
+                  <p className="text-lg font-extrabold tabular-nums text-primary sm:text-xl">
+                    {stat.value.toLocaleString(locale === "ur" ? "ur-PK" : "en-PK")}
+                  </p>
+                  <p className="mt-0.5 text-[10px] font-medium uppercase tracking-wide text-muted-foreground sm:text-[11px]">
+                    {stat.label}
+                  </p>
+                </div>
+              ))}
+            </div>
+          )}
 
           <div className="mx-auto mt-7 flex max-w-4xl flex-wrap items-center justify-center gap-2">
             {enabled.map((row) => (

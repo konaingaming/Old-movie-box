@@ -8,9 +8,12 @@ import {
   Copy,
   Download,
   ExternalLink,
+  ImageDown,
   Info,
+  Link2,
   Loader2,
   RotateCcw,
+  Share2,
   ShieldAlert,
   ShieldCheck,
   Sparkles,
@@ -24,10 +27,41 @@ import { PlatformBadge } from "@/components/platform-icon";
 import { detectPlatform } from "@/lib/platforms";
 import { formatBytes, formatDuration } from "@/lib/format";
 import { addHistory } from "@/lib/history";
-import type { AnalyzeResult } from "@/lib/types";
+import type { AnalyzeResult, VideoFormat } from "@/lib/types";
 import type { AccessStatus } from "@/lib/access";
 import type { Dictionary } from "@/lib/i18n";
 import { PaywallDialog } from "@/components/paywall-dialog";
+
+const THUMB_HOSTS = [
+  "i.ytimg.com",
+  "img.youtube.com",
+  "preview.redd.it",
+  "external-preview.redd.it",
+  "i.redd.it",
+  "i.vimeocdn.com",
+];
+
+function canFetchThumbnail(url: string | null): boolean {
+  if (!url) return false;
+  try {
+    const host = new URL(url).hostname.toLowerCase();
+    return THUMB_HOSTS.some((allowed) => host === allowed || host.endsWith(`.${allowed}`));
+  } catch {
+    return false;
+  }
+}
+
+function saveBlob(blob: Blob, name: string) {
+  const objectUrl = URL.createObjectURL(blob);
+  const anchor = document.createElement("a");
+  anchor.href = objectUrl;
+  anchor.download = name;
+  anchor.rel = "noopener";
+  document.body.appendChild(anchor);
+  anchor.click();
+  anchor.remove();
+  window.setTimeout(() => URL.revokeObjectURL(objectUrl), 60_000);
+}
 
 const POLICY_STYLES: Record<
   string,
@@ -61,6 +95,8 @@ export function VideoAnalyzer({
   const [imgError, setImgError] = useState(false);
   const [access, setAccess] = useState<AccessStatus | null>(null);
   const [paywallOpen, setPaywallOpen] = useState(false);
+  const [thumbBusy, setThumbBusy] = useState(false);
+  const [sharing, setSharing] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const resultRef = useRef<HTMLDivElement>(null);
 
@@ -69,6 +105,27 @@ export function VideoAnalyzer({
   useEffect(() => {
     setImgError(false);
   }, [result?.sourceUrl]);
+
+  useEffect(() => {
+    function onPaste(event: ClipboardEvent) {
+      const active = document.activeElement;
+      if (
+        active instanceof HTMLElement &&
+        (active.tagName === "INPUT" || active.tagName === "TEXTAREA")
+      ) {
+        return;
+      }
+      const text = event.clipboardData?.getData("text")?.trim();
+      if (!text || !/^https?:\/\//i.test(text)) return;
+      event.preventDefault();
+      setUrl(text);
+      setError(null);
+      setPasteHint(false);
+      inputRef.current?.focus();
+    }
+    window.addEventListener("paste", onPaste);
+    return () => window.removeEventListener("paste", onPaste);
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -202,18 +259,6 @@ export function VideoAnalyzer({
     }
     setDownloadingId(formatId);
 
-    const saveBlob = (blob: Blob, name: string) => {
-      const objectUrl = URL.createObjectURL(blob);
-      const anchor = document.createElement("a");
-      anchor.href = objectUrl;
-      anchor.download = name;
-      anchor.rel = "noopener";
-      document.body.appendChild(anchor);
-      anchor.click();
-      anchor.remove();
-      window.setTimeout(() => URL.revokeObjectURL(objectUrl), 60_000);
-    };
-
     try {
       // Very large files stream straight from the source to avoid using device memory.
       if (sizeBytes && sizeBytes > 250 * 1024 * 1024) {
@@ -270,6 +315,57 @@ export function VideoAnalyzer({
       setCopied(true);
       toast.success(dict.result.copied);
       window.setTimeout(() => setCopied(false), 1800);
+    } catch {
+      toast.error(dict.errors.network);
+    }
+  }
+
+  async function shareResult() {
+    if (!result) return;
+    setSharing(true);
+    try {
+      if (typeof navigator.share === "function") {
+        await navigator.share({ title: result.title, url: result.sourceUrl });
+      } else {
+        await navigator.clipboard.writeText(result.sourceUrl);
+        toast.success(dict.result.shared);
+      }
+    } catch {
+      // The user dismissed the share sheet; nothing to report.
+    } finally {
+      setSharing(false);
+    }
+  }
+
+  async function downloadThumbnail() {
+    if (!result?.thumbnail) return;
+    setThumbBusy(true);
+    try {
+      const res = await fetch(
+        `/api/thumbnail?url=${encodeURIComponent(result.thumbnail)}&name=${encodeURIComponent(
+          (result.title || "thumbnail").slice(0, 60),
+        )}`,
+      );
+      if (!res.ok) {
+        toast.error(dict.result.thumbnailFailed);
+        return;
+      }
+      const blob = await res.blob();
+      const ext = blob.type.split("/")[1]?.replace("jpeg", "jpg") || "jpg";
+      saveBlob(blob, `${(result.title || "thumbnail").replace(/[^\w\s-]/g, "").slice(0, 60).trim() || "thumbnail"}.${ext}`);
+      toast.success(dict.result.thumbnailStarted);
+    } catch {
+      toast.error(dict.result.thumbnailFailed);
+    } finally {
+      setThumbBusy(false);
+    }
+  }
+
+  async function copyDirectLink(format: VideoFormat) {
+    try {
+      const absolute = new URL(format.downloadUrl, window.location.origin).toString();
+      await navigator.clipboard.writeText(absolute);
+      toast.success(dict.result.directCopied);
     } catch {
       toast.error(dict.errors.network);
     }
@@ -470,6 +566,36 @@ export function VideoAnalyzer({
                   {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
                   {copied ? dict.result.copied : dict.result.copy}
                 </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={shareResult}
+                  disabled={sharing}
+                  className="gap-1.5"
+                >
+                  {sharing ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  ) : (
+                    <Share2 className="h-3.5 w-3.5" />
+                  )}
+                  {dict.result.share}
+                </Button>
+                {canFetchThumbnail(result.thumbnail) && (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={downloadThumbnail}
+                    disabled={thumbBusy}
+                    className="gap-1.5"
+                  >
+                    {thumbBusy ? (
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    ) : (
+                      <ImageDown className="h-3.5 w-3.5" />
+                    )}
+                    {dict.result.thumbnail}
+                  </Button>
+                )}
                 <Button variant="outline" size="sm" asChild className="gap-1.5">
                   <a href={result.sourceUrl} target="_blank" rel="noopener noreferrer">
                     <ExternalLink className="h-3.5 w-3.5" />
@@ -517,29 +643,40 @@ export function VideoAnalyzer({
                         </p>
                       </div>
                     </div>
-                    <Button
-                      size="sm"
-                      onClick={() =>
-                        startDownload(
-                          format.id,
-                          format.downloadUrl,
-                          format.quality,
-                          `${result.title.slice(0, 80)}.${format.format}`,
-                          format.sizeBytes,
-                        )
-                      }
-                      disabled={downloadingId === format.id}
-                      className="shrink-0 gap-1.5"
-                    >
-                      {downloadingId === format.id ? (
-                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                      ) : (
-                        <Download className="h-3.5 w-3.5" />
-                      )}
-                      <span className="hidden sm:inline">
-                        {downloadingId === format.id ? dict.result.starting : dict.result.download}
-                      </span>
-                    </Button>
+                    <div className="flex shrink-0 items-center gap-1">
+                      <Button
+                        variant="ghost"
+                        size="icon-sm"
+                        onClick={() => copyDirectLink(format)}
+                        aria-label={dict.result.copyDirect}
+                        title={dict.result.copyDirect}
+                      >
+                        <Link2 className="h-3.5 w-3.5" />
+                      </Button>
+                      <Button
+                        size="sm"
+                        onClick={() =>
+                          startDownload(
+                            format.id,
+                            format.downloadUrl,
+                            format.quality,
+                            `${result.title.slice(0, 80)}.${format.format}`,
+                            format.sizeBytes,
+                          )
+                        }
+                        disabled={downloadingId === format.id}
+                        className="gap-1.5"
+                      >
+                        {downloadingId === format.id ? (
+                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                        ) : (
+                          <Download className="h-3.5 w-3.5" />
+                        )}
+                        <span className="hidden sm:inline">
+                          {downloadingId === format.id ? dict.result.starting : dict.result.download}
+                        </span>
+                      </Button>
+                    </div>
                   </div>
                 ))}
               </div>

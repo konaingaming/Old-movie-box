@@ -6,6 +6,7 @@ import { Logo } from "./logo";
 import { ThemeToggle } from "./theme-toggle";
 import { LanguageToggle } from "./language-toggle";
 import { MobileNav, type NavItem } from "./mobile-nav";
+import { InstallApp } from "./install-app";
 import { AdSlot } from "./ad-slot";
 
 export async function SiteHeader({
@@ -46,6 +47,7 @@ export async function SiteHeader({
 
           <div className="flex items-center gap-2">
             <LanguageToggle locale={locale} label={dict.lang.switch} />
+            <InstallApp label={dict.nav.install} />
             <ThemeToggle labels={dict.theme} />
             <ButtonLink admin={admin} signedIn={Boolean(user)} dict={dict} />
             <MobileNav

@@ -9,8 +9,7 @@ import {
 import { getPlatformRows, platformFallbackRows } from "./ads";
 
 export interface PlatformStat {
-  slug: string;
-  name: string;
+  slug: string;  name: string;
   color: string;
   submissions: number;
   downloads: number;
@@ -197,5 +196,25 @@ export async function getDashboardStats(): Promise<DashboardStats> {
     monthly,
     platforms,
     recent,
+  };
+}
+
+export interface PublicStats {
+  visitors: number;
+  downloads: number;
+  submissions: number;
+}
+
+export async function getPublicStats(): Promise<PublicStats> {
+  const [visitorRow] = await db
+    .select({ n: countDistinct(visits.visitorHash) })
+    .from(visits);
+  const [downloadRow] = await db.select({ n: count() }).from(downloads);
+  const [submissionRow] = await db.select({ n: count() }).from(linkSubmissions);
+
+  return {
+    visitors: Number(visitorRow?.n ?? 0),
+    downloads: Number(downloadRow?.n ?? 0),
+    submissions: Number(submissionRow?.n ?? 0),
   };
 }
