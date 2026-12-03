@@ -75,7 +75,12 @@ export function VideoAnalyzer({
     fetch("/api/access")
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
-        if (!cancelled && data) setAccess(data as AccessStatus);
+        if (cancelled || !data) return;
+        const next = data as AccessStatus;
+        setAccess(next);
+        if (!next.unlocked && next.remaining <= 0) {
+          setPaywallOpen(true);
+        }
       })
       .catch(() => {});
     return () => {
@@ -83,13 +88,18 @@ export function VideoAnalyzer({
     };
   }, []);
 
-  async function refreshAccess() {
+  async function refreshAccess(): Promise<AccessStatus | null> {
     try {
       const res = await fetch("/api/access");
-      if (res.ok) setAccess((await res.json()) as AccessStatus);
+      if (res.ok) {
+        const next = (await res.json()) as AccessStatus;
+        setAccess(next);
+        return next;
+      }
     } catch {
       // non-blocking
     }
+    return null;
   }
 
   const limitReached = Boolean(access && !access.unlocked && access.remaining <= 0);
@@ -242,7 +252,10 @@ export function VideoAnalyzer({
         status: "downloaded",
       });
       toast.success(`${dict.result.downloadStarted} · ${quality}`);
-      await refreshAccess();
+      const next = await refreshAccess();
+      if (next && !next.unlocked && next.remaining <= 0) {
+        setPaywallOpen(true);
+      }
     } catch {
       toast.error(dict.result.downloadFailed);
     } finally {

@@ -51,6 +51,7 @@ export async function SiteHeader({
             <MobileNav
               items={navItems}
               locale={locale}
+              dict={dict}
               footerHref={admin ? "/admin" : "/auth/sign-in"}
               footerLabel={admin ? dict.nav.admin : dict.nav.signIn}
             />

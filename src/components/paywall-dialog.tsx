@@ -26,6 +26,7 @@ export function PaywallDialog({
   locale,
   status,
   onUnlocked,
+  mode = "limit",
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -33,7 +34,11 @@ export function PaywallDialog({
   locale: Locale;
   status: AccessStatus | null;
   onUnlocked: (status: AccessStatus) => void;
+  mode?: "limit" | "purchase";
 }) {
+  const badge = mode === "purchase" ? dict.nav.payment : dict.access.limitReached;
+  const title = mode === "purchase" ? dict.access.payTitle : dict.access.title;
+  const subtitle = mode === "purchase" ? dict.access.paySubtitle : dict.access.subtitle;
   const [plan, setPlan] = useState<AccessPlan>(
     ACCESS_PLANS.find((item) => item.popular) ?? ACCESS_PLANS[0],
   );
@@ -99,10 +104,10 @@ export function PaywallDialog({
         <DialogHeader>
           <span className="inline-flex w-fit items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-primary">
             <Sparkles className="h-3 w-3" />
-            {dict.access.limitReached}
+            {badge}
           </span>
-          <DialogTitle className="mt-2 text-xl">{dict.access.title}</DialogTitle>
-          <DialogDescription>{dict.access.subtitle}</DialogDescription>
+          <DialogTitle className="mt-2 text-xl">{title}</DialogTitle>
+          <DialogDescription>{subtitle}</DialogDescription>
         </DialogHeader>
 
         <div className="space-y-5">
