@@ -186,11 +186,25 @@ export function AccessPurchase({
             <p className="mt-3 rounded-xl border border-dashed border-border/80 bg-background/50 p-3 text-xs leading-relaxed text-muted-foreground">
               {dict.advertise.paymentNote}
             </p>
+            {status.accountCode && (
+              <div className="mt-3 rounded-xl border border-border/70 bg-background/60 p-3">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                  {dict.access.accountCodeLabel}
+                </p>
+                <p className="mt-1 font-mono text-lg font-extrabold tracking-[0.18em] text-primary">
+                  {status.accountCode}
+                </p>
+                <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">
+                  {dict.access.accountCodeHint}
+                </p>
+              </div>
+            )}
             <a
               href={whatsappLink(
                 paymentWhatsappMessage({
                   planName: plan.name[locale],
                   amount: formatPkr(plan.price),
+                  accountCode: status.accountCode,
                 }),
               )}
               target="_blank"

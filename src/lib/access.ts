@@ -12,6 +12,7 @@ import {
 import { FREE_DOWNLOAD_LIMIT, accessPlanById, formatPkr } from "./plans";
 import { notifyTelegram, paymentAlert } from "./notify";
 import { actionUrl } from "./action-token";
+import { ensureAccountCode } from "./account-code";
 
 export const PASS_COOKIE = "udp_pass";
 const PASS_MAX_AGE = 60 * 60 * 24 * 400;
@@ -25,6 +26,7 @@ export interface AccessStatus {
   planName: string | null;
   expiresAt: string | null;
   code: string | null;
+  accountCode: string | null;
 }
 
 export function newGrantToken(): string {
@@ -119,7 +121,11 @@ async function attachGrantToUser(grantId: number, userId: string): Promise<void>
   }
 }
 
-export function toStatus(grant: AccessGrant | null, used: number): AccessStatus {
+export function toStatus(
+  grant: AccessGrant | null,
+  used: number,
+  accountCode: string | null = null,
+): AccessStatus {
   const plan = grant ? accessPlanById(grant.planId) : undefined;
   return {
     used,
@@ -130,6 +136,7 @@ export function toStatus(grant: AccessGrant | null, used: number): AccessStatus 
     planName: plan ? plan.name.en : grant ? grant.planId : null,
     expiresAt: grant?.expiresAt ? grant.expiresAt.toISOString() : null,
     code: grant?.displayCode ?? null,
+    accountCode,
   };
 }
 
@@ -138,11 +145,12 @@ export async function getAccessStatus(
   token?: string | null,
   userId?: string | null,
 ): Promise<AccessStatus> {
-  const [used, grant] = await Promise.all([
+  const [used, grant, accountCode] = await Promise.all([
     countDownloads(visitorHash),
     resolveActiveGrant(visitorHash, token, userId),
+    userId ? ensureAccountCode(userId) : Promise.resolve(null),
   ]);
-  return toStatus(grant, used);
+  return toStatus(grant, used, accountCode);
 }
 
 export async function readPassToken(): Promise<string | null> {

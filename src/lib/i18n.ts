@@ -286,7 +286,12 @@ const en = {
     codeHint: "Keep this code. It is your record of the pass on this account.",
     whatsappCta: "Send payment proof on WhatsApp",
     whatsappHint:
-      "Opens WhatsApp with your plan and amount filled in. Attach the payment screenshot there and send it.",
+      "Opens WhatsApp with your plan, amount and your account code filled in. Attach the payment screenshot there and send it.",
+    accountCodeLabel: "Your account code",
+    accountCodeHint:
+      "Send this code with your payment on WhatsApp so we can find your account. It is unique to you.",
+    accountCodeCopy: "Copy code",
+    accountCodeCopied: "Copied",
   },
   contact: {
     title: "Contact us",
@@ -592,7 +597,12 @@ const ur: Dictionary = {
     codeHint: "یہ کوڈ سنبھالیں۔ یہ اس اکاؤنٹ پر آپ کے پاس کا ریکارڈ ہے۔",
     whatsappCta: "واٹس ایپ پر ادائیگی کی تصویر بھیجیں",
     whatsappHint:
-      "واٹس ایپ کھل جائے گا جس میں آپ کا پلان اور رقم لکھی ہوگی۔ وہاں ادائیگی کا اسکرین شاٹ منسلک کر کے بھیجیں۔",
+      "واٹس ایپ کھل جائے گا جس میں آپ کا پلان، رقم اور اکاؤنٹ کوڈ لکھا ہوگا۔ وہاں ادائیگی کا اسکرین شاٹ منسلک کر کے بھیجیں۔",
+    accountCodeLabel: "آپ کا اکاؤنٹ کوڈ",
+    accountCodeHint:
+      "ادائیگی کے ساتھ یہ کوڈ واٹس ایپ پر بھیجیں تاکہ ہم آپ کا اکاؤنٹ ڈھونڈ سکیں۔ یہ صرف آپ کا ہے۔",
+    accountCodeCopy: "کوڈ کاپی کریں",
+    accountCodeCopied: "کاپی ہو گیا",
   },
   contact: {
     title: "ہم سے رابطہ",

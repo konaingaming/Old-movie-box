@@ -47,6 +47,9 @@ export function PaywallDialog({
   const [redeeming, setRedeeming] = useState(false);
   const [message, setMessage] = useState<{ tone: "ok" | "error"; text: string } | null>(null);
   const [copied, setCopied] = useState(false);
+  const [codeCopied, setCodeCopied] = useState(false);
+
+  const accountCode = status?.accountCode ?? null;
 
   useEffect(() => {
     if (!open) {
@@ -62,6 +65,17 @@ export function PaywallDialog({
       setTimeout(() => setCopied(false), 2000);
     } catch {
       setCopied(false);
+    }
+  }
+
+  async function copyAccountCode() {
+    if (!accountCode) return;
+    try {
+      await navigator.clipboard.writeText(accountCode);
+      setCodeCopied(true);
+      setTimeout(() => setCodeCopied(false), 2000);
+    } catch {
+      setCodeCopied(false);
     }
   }
 
@@ -187,11 +201,41 @@ export function PaywallDialog({
           </div>
 
           <div className="rounded-2xl border border-primary/30 bg-primary/5 p-3">
+            {accountCode && (
+              <div className="mb-3 rounded-xl border border-border/70 bg-background/60 p-2.5">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                  {dict.access.accountCodeLabel}
+                </p>
+                <div className="mt-1 flex items-center justify-between gap-2">
+                  <span className="font-mono text-base font-extrabold tracking-[0.18em] text-primary">
+                    {accountCode}
+                  </span>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={copyAccountCode}
+                    className="h-7 gap-1 px-2 text-[11px]"
+                  >
+                    {codeCopied ? (
+                      <Check className="h-3 w-3 text-primary" />
+                    ) : (
+                      <Copy className="h-3 w-3" />
+                    )}
+                    {codeCopied ? dict.access.accountCodeCopied : dict.access.accountCodeCopy}
+                  </Button>
+                </div>
+                <p className="mt-1 text-[10px] leading-relaxed text-muted-foreground">
+                  {dict.access.accountCodeHint}
+                </p>
+              </div>
+            )}
             <a
               href={whatsappLink(
                 paymentWhatsappMessage({
                   planName: plan.name[locale],
                   amount: formatPkr(plan.price),
+                  accountCode,
                 }),
               )}
               target="_blank"

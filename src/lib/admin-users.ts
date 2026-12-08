@@ -2,6 +2,7 @@ import { and, desc, eq, gt, inArray, isNull, or, sql } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { accessGrants, downloads, paymentRequests, user } from "@/lib/schema";
 import { accessPlanById } from "@/lib/plans";
+import { ensureAccountCode } from "@/lib/account-code";
 
 export interface AdminUserPass {
   planId: string;
@@ -25,6 +26,7 @@ export interface AdminUser {
   email: string;
   role: string;
   image: string | null;
+  accountCode: string | null;
   createdAt: string;
   downloads: number;
   pass: AdminUserPass | null;
@@ -35,6 +37,16 @@ export async function loadAdminUsers(): Promise<AdminUser[]> {
   const rows = await db.select().from(user).orderBy(desc(user.createdAt)).limit(300);
   const ids = rows.map((row) => row.id);
   const emails = rows.map((row) => row.email);
+
+  const codeByUser = new Map<string, string | null>();
+  await Promise.all(
+    rows.map(async (row) => {
+      codeByUser.set(
+        row.id,
+        row.accountCode ?? (row.role === "admin" ? null : await ensureAccountCode(row.id)),
+      );
+    }),
+  );
 
   const grants = ids.length
     ? await db
@@ -103,6 +115,7 @@ export async function loadAdminUsers(): Promise<AdminUser[]> {
       email: row.email,
       role: row.role,
       image: row.image,
+      accountCode: row.accountCode ?? codeByUser.get(row.id) ?? null,
       createdAt: row.createdAt.toISOString(),
       downloads: grant ? downByVisitor.get(grant.visitorHash) ?? 0 : 0,
       pass: grant

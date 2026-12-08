@@ -74,7 +74,10 @@ export function UsersManager({
     const q = query.trim().toLowerCase();
     if (!q) return users;
     return users.filter(
-      (row) => row.name.toLowerCase().includes(q) || row.email.toLowerCase().includes(q),
+      (row) =>
+        row.name.toLowerCase().includes(q) ||
+        row.email.toLowerCase().includes(q) ||
+        (row.accountCode ? row.accountCode.toLowerCase().includes(q) : false),
     );
   }, [users, query]);
 
@@ -155,7 +158,7 @@ export function UsersManager({
           <Input
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Search by name or email"
+            placeholder="Search by name, email or account code"
             className="h-9 ps-8"
             aria-label="Search users"
           />
@@ -226,6 +229,21 @@ export function UsersManager({
                             )}
                           </p>
                           <p className="truncate text-[11px] text-muted-foreground">{row.email}</p>
+                          {row.accountCode && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                navigator.clipboard.writeText(row.accountCode ?? "").then(
+                                  () => toast.success("Account code copied"),
+                                  () => toast.error("Could not copy code"),
+                                );
+                              }}
+                              className="mt-0.5 inline-flex items-center gap-1 font-mono text-[10px] font-bold tracking-wider text-primary hover:underline"
+                              title="Copy account code"
+                            >
+                              {row.accountCode}
+                            </button>
+                          )}
                         </div>
                       </div>
                     </td>

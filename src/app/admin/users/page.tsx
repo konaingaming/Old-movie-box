@@ -17,8 +17,9 @@ export default async function AdminUsersPage() {
       <div>
         <h1 className="text-2xl font-extrabold tracking-tight">Users &amp; accounts</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Every signed-up account, their pass status and payments. Grant or revoke a pass or change
-          the account role here.
+          Every signed-up account with its unique account code, pass status and payments. Paste the
+          code the buyer sent on WhatsApp to find their account, then grant or revoke a pass or change
+          the account role.
         </p>
       </div>
       <UsersManager initial={users} plans={ACCESS_PLANS} currentUserId={admin.id} />
