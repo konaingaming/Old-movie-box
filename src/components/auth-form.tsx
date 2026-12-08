@@ -33,7 +33,7 @@ export function AuthForm({
   );
 
   const isSignUp = mode === "sign-up";
-  const target = redirectTo?.startsWith("/") ? redirectTo : "/admin";
+  const target = redirectTo?.startsWith("/") ? redirectTo : "/pricing";
 
   async function submit(event: React.FormEvent) {
     event.preventDefault();
@@ -58,6 +58,11 @@ export function AuthForm({
         ? await authClient.signUp.email({ name: name.trim(), email: email.trim(), password })
         : await authClient.signIn.email({ email: email.trim(), password });
       if (result.error) {
+        const raw = (result.error.message ?? "").toLowerCase();
+        if (isSignUp && (raw.includes("already") || raw.includes("exist"))) {
+          setError("An account with this email already exists. Sign in with your password instead.");
+          return;
+        }
         setError(result.error.message ?? "Authentication failed. Check your details.");
         return;
       }
@@ -74,15 +79,15 @@ export function AuthForm({
     <div>
       <div className="flex items-center gap-2 text-primary">
         <ShieldCheck className="h-5 w-5" />
-        <span className="text-[11px] font-bold uppercase tracking-[0.18em]">Admin access</span>
+        <span className="text-[11px] font-bold uppercase tracking-[0.18em]">Your account</span>
       </div>
       <h1 className="mt-3 text-2xl font-extrabold tracking-tight">
-        {isSignUp ? "Create operator account" : "Sign in to your dashboard"}
+        {isSignUp ? "Create your account" : "Welcome back"}
       </h1>
       <p className="mt-1.5 text-sm text-muted-foreground">
         {isSignUp
-          ? "New accounts start without admin rights. An existing admin must promote you."
-          : "Use your operator email and password to manage the site."}
+          ? "Your account is saved on our servers. Sign in with the same email and password any time — even months later — and you get the same account, pass and history."
+          : "Sign in with the email and password you used before to return to the same account."}
       </p>
 
       {googleEnabled && (

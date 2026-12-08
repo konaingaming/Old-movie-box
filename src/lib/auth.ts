@@ -2,6 +2,7 @@ import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { db } from "./db";
 import * as schema from "./schema";
+import { ensureAccountCode } from "./account-code";
 
 const isProduction = process.env.NODE_ENV === "production";
 
@@ -33,6 +34,24 @@ export const auth = betterAuth({
         required: false,
         defaultValue: "user",
         input: false,
+      },
+      accountCode: {
+        type: "string",
+        required: false,
+        input: false,
+      },
+    },
+  },
+  session: {
+    expiresIn: 60 * 60 * 24 * 365,
+    updateAge: 60 * 60 * 24 * 7,
+  },
+  databaseHooks: {
+    user: {
+      create: {
+        after: async (created) => {
+          if (created?.id) await ensureAccountCode(created.id);
+        },
       },
     },
   },
