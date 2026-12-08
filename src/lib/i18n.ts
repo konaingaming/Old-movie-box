@@ -284,6 +284,9 @@ const en = {
     codeCopy: "Copy code",
     codeCopied: "Copied",
     codeHint: "Keep this code. It is your record of the pass on this account.",
+    whatsappCta: "Send payment proof on WhatsApp",
+    whatsappHint:
+      "Opens WhatsApp with your plan and amount filled in. Attach the payment screenshot there and send it.",
   },
   contact: {
     title: "Contact us",
@@ -587,6 +590,9 @@ const ur: Dictionary = {
     codeCopy: "کوڈ کاپی کریں",
     codeCopied: "کاپی ہو گیا",
     codeHint: "یہ کوڈ سنبھالیں۔ یہ اس اکاؤنٹ پر آپ کے پاس کا ریکارڈ ہے۔",
+    whatsappCta: "واٹس ایپ پر ادائیگی کی تصویر بھیجیں",
+    whatsappHint:
+      "واٹس ایپ کھل جائے گا جس میں آپ کا پلان اور رقم لکھی ہوگی۔ وہاں ادائیگی کا اسکرین شاٹ منسلک کر کے بھیجیں۔",
   },
   contact: {
     title: "ہم سے رابطہ",

@@ -16,10 +16,10 @@ export function paymentWhatsappMessage({
   txn?: string;
 }): string {
   const lines = [
-    "Hello ULTRA DOWNLOAD PRO!",
-    `I have sent the payment for the ${planName} pass (${amount}).`,
-    txn ? `Transaction ID: ${txn}` : "Transaction ID: (writing in chat)",
-    "I am attaching my payment screenshot here.",
+    "بھائی میں نے payment send کر دی ہے۔",
+    `Plan: ${planName} (${amount})`,
+    txn ? `Transaction ID: ${txn}` : "Transaction ID: (chat mein bhej raha hoon)",
+    "Payment screenshot attach kar raha hoon — please pass unlock kar dein.",
   ];
   return lines.join("\n");
 }

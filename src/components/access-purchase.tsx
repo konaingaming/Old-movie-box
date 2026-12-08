@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Check, CheckCircle2, Copy, Loader2, LogOut, QrCode, RefreshCw, Send, ShieldCheck, Ticket } from "lucide-react";
+import { Check, CheckCircle2, Copy, Loader2, LogOut, MessageCircle, QrCode, RefreshCw, Send, ShieldCheck, Ticket } from "lucide-react";
+import { paymentWhatsappMessage, whatsappLink } from "@/lib/whatsapp";
 import { GoogleSignInButton } from "@/components/google-sign-in";
 import { authClient } from "@/lib/auth-client";
 import { toast } from "sonner";
@@ -184,6 +185,23 @@ export function AccessPurchase({
             </ol>
             <p className="mt-3 rounded-xl border border-dashed border-border/80 bg-background/50 p-3 text-xs leading-relaxed text-muted-foreground">
               {dict.advertise.paymentNote}
+            </p>
+            <a
+              href={whatsappLink(
+                paymentWhatsappMessage({
+                  planName: plan.name[locale],
+                  amount: formatPkr(plan.price),
+                }),
+              )}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl bg-[#25D366] px-4 py-3 text-sm font-bold text-black transition-opacity hover:opacity-90"
+            >
+              <MessageCircle className="h-4 w-4" />
+              {dict.access.whatsappCta}
+            </a>
+            <p className="mt-2 text-[11px] leading-relaxed text-muted-foreground">
+              {dict.access.whatsappHint}
             </p>
           </div>
         </div>
