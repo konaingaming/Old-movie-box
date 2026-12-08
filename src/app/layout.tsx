@@ -26,17 +26,16 @@ const siteUrl = process.env.BETTER_AUTH_URL ?? "https://ultradownload.pro";
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "ULTRA DOWNLOAD PRO — All-in-One Video Downloader",
+    default: "ULTRA DOWNLOAD PRO — Media Platform Guide",
     template: "%s | ULTRA DOWNLOAD PRO",
   },
   description:
-    "Analyze video links from YouTube, Facebook, Instagram, TikTok, X, Pinterest, Reddit, Vimeo and Dailymotion. Download authorized content in available qualities, with a privacy-first ad system.",
+    "A clear, transparent guide to major media platforms: what each one allows, what it does not, and where to watch and download free or public-domain content legally.",
   keywords: [
-    "video downloader",
-    "all in one video downloader",
-    "reddit video downloader",
-    "vimeo downloader",
-    "authorized video download",
+    "media platform guide",
+    "legal downloads",
+    "public domain films",
+    "free media",
     "ULTRA DOWNLOAD PRO",
   ],
   applicationName: "ULTRA DOWNLOAD PRO",
@@ -54,14 +53,14 @@ export const metadata: Metadata = {
     type: "website",
     url: siteUrl,
     siteName: "ULTRA DOWNLOAD PRO",
-    title: "ULTRA DOWNLOAD PRO — All-in-One Video Downloader",
+    title: "ULTRA DOWNLOAD PRO — Media Platform Guide",
     description:
-      "Paste a link, inspect public metadata and download only content the platform and creator allow.",
+      "Learn what each platform allows and where to watch and download free or public-domain media legally.",
   },
   twitter: {
     card: "summary_large_image",
     title: "ULTRA DOWNLOAD PRO",
-    description: "All-in-one authorized video downloader with a premium interface.",
+    description: "A clear guide to media platforms and legal, free downloads — with a premium interface.",
   },
   robots: { index: true, follow: true },
 };
@@ -87,6 +86,7 @@ export default async function RootLayout({
       dir={localeDir(locale)}
       suppressHydrationWarning
       className="dark"
+      data-scroll-behavior="smooth"
     >
       <body
         className={`${geistSans.variable} ${geistMono.variable} ${notoArabic.variable} antialiased`}

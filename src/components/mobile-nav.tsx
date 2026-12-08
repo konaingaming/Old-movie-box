@@ -15,7 +15,7 @@ import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/logo";
 import { PaywallDialog } from "@/components/paywall-dialog";
 import type { AccessStatus } from "@/lib/access";
-import type { Dictionary } from "@/lib/i18n";
+import { getDictionary, type Dictionary } from "@/lib/i18n";
 
 export interface NavItem {
   href: string;
@@ -37,6 +37,7 @@ export function MobileNav({
 }) {
   const [paymentOpen, setPaymentOpen] = useState(false);
   const [status, setStatus] = useState<AccessStatus | null>(null);
+  const t = dict ?? getDictionary(locale);
 
   function openPayment() {
     setPaymentOpen(true);
@@ -90,7 +91,7 @@ export function MobileNav({
                 className="flex w-full items-center gap-2 rounded-lg border border-primary/30 bg-primary/10 px-3 py-3 text-sm font-semibold text-primary transition-colors hover:bg-primary/15"
               >
                 <CreditCard className="h-4 w-4" />
-                {dict.nav.payment}
+                {t.nav.payment}
               </button>
             </SheetClose>
           </div>
@@ -105,7 +106,7 @@ export function MobileNav({
       <PaywallDialog
         open={paymentOpen}
         onOpenChange={setPaymentOpen}
-        dict={dict}
+        dict={t}
         locale={locale}
         status={status}
         mode="purchase"

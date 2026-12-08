@@ -44,10 +44,10 @@ export async function getPlatformOverrides() {
 }
 
 export const DEFAULT_CONTENT: Record<string, string> = {
-  hero_title_1: "Download smarter.",
+  hero_title_1: "Know your platforms.",
   hero_title_2: "Stay on the right side.",
   hero_subtitle:
-    "Paste a video link to fetch title, thumbnail and available formats. Downloads are offered only when the platform and creator allow it.",
+    "A clear guide to the major media platforms: what each one allows, what it does not, and where you can legally watch and download free content.",
   footer_note: "Download only content you own or have permission to use.",
   contact_email: "support@ultradownload.pro",
 };

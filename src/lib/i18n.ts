@@ -21,11 +21,11 @@ const en = {
     install: "Install app",
   },
   hero: {
-    badge: "All-in-one authorized media tool",
-    title1: "Download smarter.",
+    badge: "Clear, transparent media guide",
+    title1: "Know your platforms.",
     title2: "Stay on the right side.",
     subtitle:
-      "Paste a video link to fetch title, thumbnail and available formats. Downloads are offered only when the platform and creator allow it.",
+      "A clear guide to the major media platforms: what each one allows, what it does not, and where you can legally watch and download free content.",
     placeholder: "Paste a video link from a supported platform…",
     paste: "Paste link",
     fetch: "Fetch video",
@@ -332,11 +332,11 @@ const ur: Dictionary = {
     install: "ایپ انسٹال کریں",
   },
   hero: {
-    badge: "مجاز میڈیا کے لیے آل اِن ون ٹول",
-    title1: "سمارٹ ڈاؤن لوڈ کریں۔",
+    badge: "پلیٹ فارمز کی واضح اور شفاف گائیڈ",
+    title1: "اپنے پلیٹ فارمز کو جانیں۔",
     title2: "قواعد کے مطابق رہیں۔",
     subtitle:
-      "ویڈیو لنک پیسٹ کریں اور عنوان، تھمب نیل اور دستیاب فارمیٹس دیکھیں۔ ڈاؤن لوڈ صرف اُس وقت دستیاب ہوگا جب پلیٹ فارم اور تخلیق کار اجازت دیں۔",
+      "بڑے میڈیا پلیٹ فارمز کی واضح گائیڈ: کون کیا اجازت دیتا ہے، کیا نہیں، اور کہاں سے مفت مواد قانونی طور پر دیکھ اور ڈاؤن لوڈ کر سکتے ہیں۔",
     placeholder: "معاون پلیٹ فارم کا ویڈیو لنک پیسٹ کریں…",
     paste: "لنک پیسٹ کریں",
     fetch: "ویڈیو حاصل کریں",

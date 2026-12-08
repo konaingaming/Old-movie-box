@@ -2,10 +2,10 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "ULTRA DOWNLOAD PRO — All-in-One Video Downloader",
+    name: "ULTRA DOWNLOAD PRO — Media Platform Guide",
     short_name: "ULTRA DOWNLOAD",
     description:
-      "Analyze video links, download authorized media and keep track of your history. Mobile-first, bilingual and free to use.",
+      "A clear guide to major media platforms and legal, free downloads. Mobile-first, bilingual and free to use.",
     start_url: "/",
     scope: "/",
     display: "standalone",
@@ -35,9 +35,9 @@ export default function manifest(): MetadataRoute.Manifest {
     ],
     shortcuts: [
       {
-        name: "Analyze a link",
-        short_name: "Analyze",
-        url: "/#top",
+        name: "Browse platforms",
+        short_name: "Platforms",
+        url: "/#platforms",
       },
       {
         name: "Download passes",

@@ -1,11 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
-  Activity,
   ChevronDown,
-  Download,
-  Link2,
-  ScanSearch,
   ShieldCheck,
   Sparkles,
   Zap,
@@ -13,11 +9,7 @@ import {
 import { getLocale } from "@/lib/locale";
 import { getDictionary } from "@/lib/i18n";
 import { getActiveAds, getPlatformRows, getSiteContent, platformFallbackRows } from "@/lib/ads";
-import { getPublicStats } from "@/lib/stats";
 import { PLATFORMS, type DownloadPolicy } from "@/lib/platforms";
-import { AnalyzerTabs } from "@/components/analyzer-tabs";
-import { ExampleLinks } from "@/components/example-links";
-import { HistoryPanel } from "@/components/history-panel";
 import { PlatformBadge, PlatformIcon } from "@/components/platform-icon";
 import { AdSlot } from "@/components/ad-slot";
 import { AdCard } from "@/components/ad-card";
@@ -25,9 +17,9 @@ import { AdCard } from "@/components/ad-card";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "All-in-One Video Downloader",
+  title: "ULTRA DOWNLOAD PRO — Media Tools & Platform Guide",
   description:
-    "Paste a video link and inspect available formats. Download authorized content from Reddit, Vimeo and direct links, with transparent platform policies.",
+    "Explore supported media platforms, their download policies and legal sources. A clear, transparent guide to what can and cannot be downloaded.",
   alternates: { canonical: "/" },
 };
 
@@ -45,17 +37,10 @@ export default async function HomePage() {
   const rows = (await getPlatformRows()) ?? platformFallbackRows();
   const enabled = rows.filter((row) => row.enabled);
   const sponsored = await getActiveAds("sponsored_card").catch(() => []);
-  const stats = await getPublicStats().catch(() => null);
 
   const title1 = locale === "en" ? content.hero_title_1 : dict.hero.title1;
   const title2 = locale === "en" ? content.hero_title_2 : dict.hero.title2;
   const subtitle = locale === "en" ? content.hero_subtitle : dict.hero.subtitle;
-
-  const steps = [
-    { icon: Link2, ...dict.how.step1 },
-    { icon: ScanSearch, ...dict.how.step2 },
-    { icon: Download, ...dict.how.step3 },
-  ];
 
   const faqs = [1, 2, 3, 4, 5, 6].map((i) => ({
     q: dict.faq[`q${i}` as keyof typeof dict.faq] as string,
@@ -96,33 +81,21 @@ export default async function HomePage() {
             </p>
           </div>
 
-          <div className="mt-8">
-            <AnalyzerTabs dict={dict} locale={locale} />
+          <div className="mx-auto mt-8 flex max-w-2xl flex-col items-center gap-3 sm:flex-row sm:justify-center">
+            <Link
+              href="#platforms"
+              className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-primary px-6 text-sm font-bold text-primary-foreground transition-transform hover:scale-[1.02] sm:w-auto"
+            >
+              <Zap className="h-4 w-4" />
+              {locale === "ur" ? "پلیٹ فارمز دیکھیں" : "Explore platforms"}
+            </Link>
+            <Link
+              href="/pricing"
+              className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-primary/30 bg-primary/10 px-6 text-sm font-semibold text-primary transition-colors hover:bg-primary/20 sm:w-auto"
+            >
+              {dict.sources.cta}
+            </Link>
           </div>
-
-          <ExampleLinks dict={dict} />
-
-          {stats && (
-            <div className="mx-auto mt-6 grid max-w-2xl grid-cols-3 gap-2 sm:gap-3">
-              {[
-                { label: dict.stats.links, value: stats.submissions },
-                { label: dict.stats.downloads, value: stats.downloads },
-                { label: dict.stats.visitors, value: stats.visitors },
-              ].map((stat) => (
-                <div
-                  key={stat.label}
-                  className="rounded-2xl border border-border/70 bg-card/50 px-2 py-3 text-center"
-                >
-                  <p className="text-lg font-extrabold tabular-nums text-primary sm:text-xl">
-                    {stat.value.toLocaleString(locale === "ur" ? "ur-PK" : "en-PK")}
-                  </p>
-                  <p className="mt-0.5 text-[10px] font-medium uppercase tracking-wide text-muted-foreground sm:text-[11px]">
-                    {stat.label}
-                  </p>
-                </div>
-              ))}
-            </div>
-          )}
 
           <div className="mx-auto mt-7 flex max-w-4xl flex-wrap items-center justify-center gap-2">
             {enabled.map((row) => (
@@ -237,30 +210,6 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* How it works */}
-      <section id="how" className="scroll-mt-24 py-14">
-        <div className="mx-auto max-w-6xl px-4">
-          <SectionHeading title={dict.how.title} subtitle={dict.how.subtitle} />
-          <div className="mt-8 grid gap-4 md:grid-cols-3">
-            {steps.map((step, index) => (
-              <div
-                key={step.title}
-                className="relative overflow-hidden rounded-2xl border border-border/70 bg-card/50 p-5"
-              >
-                <span className="pointer-events-none absolute -end-2 -top-6 text-7xl font-black text-primary/5">
-                  {index + 1}
-                </span>
-                <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-primary/30 bg-primary/10 text-primary">
-                  <step.icon className="h-5 w-5" />
-                </span>
-                <h3 className="mt-4 text-base font-bold">{step.title}</h3>
-                <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{step.desc}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
       <div className="mx-auto max-w-6xl space-y-4 px-4">
         <AdSlot position="between_content" locale={locale} />
         <AdSlot position="video" locale={locale} />
@@ -317,31 +266,24 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* History */}
-      <section id="history" className="scroll-mt-24 py-14">
-        <div className="mx-auto max-w-3xl px-4">
-          <HistoryPanel dict={dict} locale={locale} />
-        </div>
-      </section>
-
       {/* Closing CTA */}
       <section className="pb-16">
         <div className="mx-auto max-w-6xl px-4">
           <div className="relative overflow-hidden rounded-3xl border border-primary/25 bg-[radial-gradient(circle_at_20%_20%,color-mix(in_srgb,var(--brand)_18%,transparent),transparent_60%)] p-8 text-center sm:p-12">
             <h2 className="text-2xl font-extrabold tracking-tight sm:text-3xl">
-              {locale === "ur" ? "ابھی ایک لنک آزمائیں" : "Ready to try a link?"}
+              {locale === "ur" ? "ہمارے پلیٹ فارمز کے بارے میں جانیں" : "Know your platforms"}
             </h2>
             <p className="mx-auto mt-2 max-w-xl text-sm text-muted-foreground">
               {locale === "ur"
-                ? "اوپر والے خانے میں کوئی ویڈیو لنک پیسٹ کریں اور دستیاب فارمیٹس دیکھیں۔"
-                : "Paste a video link above and see exactly which formats the platform allows."}
+                ? "دیکھیں کہ کون سے پلیٹ فارمز پر کیا جائز ہے، اور قانونی ذرائع سے کہاں سے ڈاؤن لوڈ کریں۔"
+                : "See which platforms allow what, and where to download legally from free and open sources."}
             </p>
             <Link
-              href="#top"
+              href="#platforms"
               className="mt-6 inline-flex h-11 items-center gap-2 rounded-xl bg-primary px-5 text-sm font-bold text-primary-foreground transition-transform hover:scale-[1.02]"
             >
-              <Download className="h-4 w-4" />
-              {dict.hero.fetch}
+              <Zap className="h-4 w-4" />
+              {locale === "ur" ? "پلیٹ فارمز دیکھیں" : "Explore platforms"}
             </Link>
           </div>
         </div>

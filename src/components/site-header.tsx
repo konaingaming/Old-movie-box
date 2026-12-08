@@ -21,9 +21,8 @@ export async function SiteHeader({
 
   const navItems: NavItem[] = [
     { href: "/#platforms", label: dict.nav.platforms },
-    { href: "/#how", label: dict.nav.how },
     { href: "/#faq", label: dict.nav.faq },
-    { href: "/#history", label: dict.nav.history },
+    { href: "/pricing", label: dict.nav.pricing },
     { href: "/advertise", label: dict.nav.advertise },
   ];
 
