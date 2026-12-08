@@ -9,12 +9,14 @@ import {
   FileText,
   Mail,
   KeyRound,
+  Users,
   Wallet,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const items = [
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard },
+  { href: "/admin/users", label: "Users & accounts", icon: Users },
   { href: "/admin/ads", label: "Advertisements", icon: Megaphone },
   { href: "/admin/payments", label: "Payments", icon: Wallet },
   { href: "/admin/access", label: "Access passes", icon: KeyRound },
