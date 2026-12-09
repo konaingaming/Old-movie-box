@@ -16,10 +16,10 @@ export const ACCESS_PLANS: AccessPlan[] = [
     price: 150,
     durationDays: 1,
     name: { en: "Day Pass", ur: "ایک دن کا پاس" },
-    tagline: { en: "24 hours of unlimited downloads.", ur: "24 گھنٹے بغیر حد ڈاؤن لوڈ۔" },
+    tagline: { en: "24 hours of unlimited films and downloads.", ur: "24 گھنٹے بغیر حد فلمیں اور ڈاؤن لوڈ۔" },
     features: {
-      en: ["Unlimited downloads for 24 hours", "Every available quality level", "Works on all your devices"],
-      ur: ["24 گھنٹے بغیر حد ڈاؤن لوڈ", "ہر دستیاب کوالٹی", "آپ کے تمام آلات پر"],
+      en: ["Unlimited films for 24 hours", "Unlimited downloads", "Works on all your devices"],
+      ur: ["24 گھنٹے بغیر حد فلمیں", "بغیر حد ڈاؤن لوڈ", "آپ کے تمام آلات پر"],
     },
   },
   {
@@ -28,10 +28,10 @@ export const ACCESS_PLANS: AccessPlan[] = [
     durationDays: 7,
     popular: true,
     name: { en: "Week Pass", ur: "ایک ہفتے کا پاس" },
-    tagline: { en: "Seven days, no limits.", ur: "سات دن، کوئی حد نہیں۔" },
+    tagline: { en: "Seven days of unlimited films and downloads.", ur: "سات دن بغیر حد فلمیں اور ڈاؤن لوڈ۔" },
     features: {
-      en: ["Unlimited downloads for 7 days", "Every available quality level", "Priority support"],
-      ur: ["7 دن بغیر حد ڈاؤن لوڈ", "ہر دستیاب کوالٹی", "ترجیحی معاونت"],
+      en: ["Unlimited films for 7 days", "Unlimited downloads", "Priority support"],
+      ur: ["7 دن بغیر حد فلمیں", "بغیر حد ڈاؤن لوڈ", "ترجیحی معاونت"],
     },
   },
   {
@@ -39,10 +39,10 @@ export const ACCESS_PLANS: AccessPlan[] = [
     price: 1200,
     durationDays: 30,
     name: { en: "Month Pass", ur: "ایک ماہ کا پاس" },
-    tagline: { en: "Best value for regular use.", ur: "باقاعدہ استعمال کے لیے بہترین۔" },
+    tagline: { en: "Best value for regular watching.", ur: "باقاعدہ دیکھنے کے لیے بہترین۔" },
     features: {
-      en: ["Unlimited downloads for 30 days", "Every available quality level", "Priority support"],
-      ur: ["30 دن بغیر حد ڈاؤن لوڈ", "ہر دستیاب کوالٹی", "ترجیحی معاونت"],
+      en: ["Unlimited films for 30 days", "Unlimited downloads", "Priority support"],
+      ur: ["30 دن بغیر حد فلمیں", "بغیر حد ڈاؤن لوڈ", "ترجیحی معاونت"],
     },
   },
 ];

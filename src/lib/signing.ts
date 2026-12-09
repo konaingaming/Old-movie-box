@@ -1,7 +1,13 @@
 import { createHmac, timingSafeEqual } from "crypto";
 
-const secret =
-  process.env.BETTER_AUTH_SECRET ?? process.env.DATABASE_URL ?? "udp-dev-secret";
+function resolveSecret(): string {
+  const value = process.env.BETTER_AUTH_SECRET ?? process.env.DATABASE_URL;
+  if (value) return value;
+  if (process.env.NODE_ENV === "production") {
+    throw new Error("BETTER_AUTH_SECRET must be set");
+  }
+  return "udp-dev-secret";
+}
 
 export interface DownloadPayload {
   u: string;
@@ -18,14 +24,14 @@ function b64url(input: Buffer | string) {
 
 export function signDownload(payload: DownloadPayload): string {
   const body = b64url(JSON.stringify(payload));
-  const sig = createHmac("sha256", secret).update(body).digest("base64url");
+  const sig = createHmac("sha256", resolveSecret()).update(body).digest("base64url");
   return `${body}.${sig}`;
 }
 
 export function verifyDownload(token: string): DownloadPayload | null {
   const [body, sig] = token.split(".");
   if (!body || !sig) return null;
-  const expected = createHmac("sha256", secret).update(body).digest("base64url");
+  const expected = createHmac("sha256", resolveSecret()).update(body).digest("base64url");
   const a = Buffer.from(sig);
   const b = Buffer.from(expected);
   if (a.length !== b.length || !timingSafeEqual(a, b)) return null;

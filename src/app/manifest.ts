@@ -2,17 +2,17 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "ULTRA DOWNLOAD PRO — Media Platform Guide",
+    name: "ULTRA DOWNLOAD PRO — Free Films & Media Guide",
     short_name: "ULTRA DOWNLOAD",
     description:
-      "A clear guide to major media platforms and legal, free downloads. Mobile-first, bilingual and free to use.",
+      "Stream free public-domain and Creative Commons films, plus a clear guide to media platforms and legal downloads. Bilingual and mobile-first.",
     start_url: "/",
     scope: "/",
     display: "standalone",
     orientation: "portrait",
     background_color: "#040704",
     theme_color: "#040704",
-    categories: ["utilities", "entertainment", "productivity"],
+    categories: ["entertainment", "utilities", "productivity"],
     icons: [
       {
         src: "/pwa-icon/192",
@@ -34,6 +34,11 @@ export default function manifest(): MetadataRoute.Manifest {
       },
     ],
     shortcuts: [
+      {
+        name: "Watch free films",
+        short_name: "Films",
+        url: "/films",
+      },
       {
         name: "Browse platforms",
         short_name: "Platforms",

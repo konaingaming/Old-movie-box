@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import {
   ChevronDown,
+  Film,
   ShieldCheck,
   Sparkles,
   Zap,
@@ -83,11 +84,11 @@ export default async function HomePage() {
 
           <div className="mx-auto mt-8 flex max-w-2xl flex-col items-center gap-3 sm:flex-row sm:justify-center">
             <Link
-              href="#platforms"
+              href="/films"
               className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-primary px-6 text-sm font-bold text-primary-foreground transition-transform hover:scale-[1.02] sm:w-auto"
             >
-              <Zap className="h-4 w-4" />
-              {locale === "ur" ? "پلیٹ فارمز دیکھیں" : "Explore platforms"}
+              <Film className="h-4 w-4" />
+              {locale === "ur" ? "مفت فلمیں دیکھیں" : "Watch free films"}
             </Link>
             <Link
               href="/pricing"
@@ -123,6 +124,33 @@ export default async function HomePage() {
       </section>
 
       <AdSlot position="homepage_banner" locale={locale} className="mx-auto max-w-6xl px-4 pb-4" />
+
+      {/* Films */}
+      <section className="py-10">
+        <div className="mx-auto max-w-6xl px-4">
+          <div className="relative overflow-hidden rounded-3xl border border-primary/25 bg-[radial-gradient(circle_at_80%_20%,color-mix(in_srgb,var(--brand)_18%,transparent),transparent_55%)] p-6 sm:p-10">
+            <div className="max-w-xl">
+              <span className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-primary">
+                <Film className="h-3.5 w-3.5" />
+                {dict.films.badge}
+              </span>
+              <h2 className="mt-4 text-2xl font-extrabold tracking-tight sm:text-3xl">
+                {dict.films.browseTitle}
+              </h2>
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                {dict.films.browseSubtitle}
+              </p>
+              <Link
+                href="/films"
+                className="mt-5 inline-flex h-11 items-center gap-2 rounded-xl bg-primary px-5 text-sm font-bold text-primary-foreground transition-transform hover:scale-[1.02]"
+              >
+                <Film className="h-4 w-4" />
+                {locale === "ur" ? "فلمیں دیکھیں" : "Browse films"}
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
 
       {/* What works */}
       <section className="py-10">

@@ -1,14 +1,19 @@
 import { createHmac, timingSafeEqual } from "crypto";
 
-const secret =
-  process.env.PAYMENT_WEBHOOK_SECRET ??
-  process.env.BETTER_AUTH_SECRET ??
-  "udp-action-dev";
+function resolveSecret(): string {
+  const value =
+    process.env.PAYMENT_WEBHOOK_SECRET ?? process.env.BETTER_AUTH_SECRET;
+  if (value) return value;
+  if (process.env.NODE_ENV === "production") {
+    throw new Error("PAYMENT_WEBHOOK_SECRET or BETTER_AUTH_SECRET must be set");
+  }
+  return "udp-action-dev";
+}
 
 const TTL_MS = 1000 * 60 * 60 * 24 * 7;
 
 function sign(value: string): string {
-  return createHmac("sha256", secret).update(value).digest("base64url");
+  return createHmac("sha256", resolveSecret()).update(value).digest("base64url");
 }
 
 export function createActionToken(requestId: number): string {

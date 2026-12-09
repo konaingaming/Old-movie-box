@@ -17,6 +17,27 @@ function safeFilename(name: string): string {
   return (cleaned || "video.mp4").slice(0, 120);
 }
 
+// Hosts that each supported platform is allowed to stream from. Anything else
+// must pass the public-URL check, so a leaked signing key still cannot turn
+// this proxy into an SSRF tool against internal addresses.
+const TRUSTED_HOSTS: Record<string, string[]> = {
+  archive: ["archive.org", ".archive.org"],
+  wikimedia: ["upload.wikimedia.org", ".wikimedia.org", "commons.wikimedia.org"],
+  reddit: ["v.redd.it", ".redd.it", ".redditmedia.com", ".reddit.com"],
+  vimeo: [".vimeo.com", ".vimeocdn.com"],
+};
+
+function hostAllowed(platform: string, hostname: string): boolean {
+  const host = hostname.toLowerCase();
+  const patterns = TRUSTED_HOSTS[platform];
+  if (!patterns) return false;
+  return patterns.some((pattern) =>
+    pattern.startsWith(".")
+      ? host === pattern.slice(1) || host.endsWith(pattern)
+      : host === pattern,
+  );
+}
+
 export async function GET(request: Request) {
   const token = new URL(request.url).searchParams.get("token");
   if (!token) {
@@ -55,7 +76,10 @@ export async function GET(request: Request) {
   if (target.protocol !== "https:" && target.protocol !== "http:") {
     return NextResponse.json({ error: "Invalid media URL" }, { status: 400 });
   }
-  if (payload.p === "direct" && !(await isPublicHttpUrl(payload.u))) {
+  if (
+    !hostAllowed(payload.p, target.hostname) &&
+    !(await isPublicHttpUrl(payload.u))
+  ) {
     return NextResponse.json({ error: "Unsafe media URL" }, { status: 400 });
   }
 

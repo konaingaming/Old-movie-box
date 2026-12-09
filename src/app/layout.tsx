@@ -26,16 +26,17 @@ const siteUrl = process.env.BETTER_AUTH_URL ?? "https://ultradownload.pro";
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "ULTRA DOWNLOAD PRO — Media Platform Guide",
+    default: "ULTRA DOWNLOAD PRO — Free Films & Media Guide",
     template: "%s | ULTRA DOWNLOAD PRO",
   },
   description:
-    "A clear, transparent guide to major media platforms: what each one allows, what it does not, and where to watch and download free or public-domain content legally.",
+    "Stream hand-picked public-domain and Creative Commons films for free, and explore a clear guide to major media platforms and legal downloads.",
   keywords: [
+    "free films",
+    "public domain movies",
+    "creative commons films",
     "media platform guide",
     "legal downloads",
-    "public domain films",
-    "free media",
     "ULTRA DOWNLOAD PRO",
   ],
   applicationName: "ULTRA DOWNLOAD PRO",

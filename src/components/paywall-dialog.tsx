@@ -35,11 +35,26 @@ export function PaywallDialog({
   locale: Locale;
   status: AccessStatus | null;
   onUnlocked: (status: AccessStatus) => void;
-  mode?: "limit" | "purchase";
+  mode?: "limit" | "purchase" | "expired";
 }) {
-  const badge = mode === "purchase" ? dict.nav.payment : dict.access.limitReached;
-  const title = mode === "purchase" ? dict.access.payTitle : dict.access.title;
-  const subtitle = mode === "purchase" ? dict.access.paySubtitle : dict.access.subtitle;
+  const badge =
+    mode === "purchase"
+      ? dict.nav.payment
+      : mode === "expired"
+        ? dict.access.renew
+        : dict.access.limitReached;
+  const title =
+    mode === "purchase"
+      ? dict.access.payTitle
+      : mode === "expired"
+        ? dict.access.expiredTitle
+        : dict.access.title;
+  const subtitle =
+    mode === "purchase"
+      ? dict.access.paySubtitle
+      : mode === "expired"
+        ? dict.access.expiredSubtitle
+        : dict.access.subtitle;
   const [plan, setPlan] = useState<AccessPlan>(
     ACCESS_PLANS.find((item) => item.popular) ?? ACCESS_PLANS[0],
   );

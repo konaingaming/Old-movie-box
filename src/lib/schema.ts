@@ -175,6 +175,26 @@ export const downloads = pgTable(
   ],
 );
 
+/* -------------------------------- Films -------------------------------- */
+
+export const filmWatches = pgTable(
+  "film_watches",
+  {
+    id: serial("id").primaryKey(),
+    visitorHash: text("visitor_hash").notNull(),
+    userId: text("user_id"),
+    filmId: text("film_id").notNull(),
+    filmTitle: text("film_title"),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (table) => [
+    uniqueIndex("film_watches_visitor_film_idx").on(table.visitorHash, table.filmId),
+    index("film_watches_visitor_idx").on(table.visitorHash),
+    index("film_watches_user_idx").on(table.userId),
+    index("film_watches_created_idx").on(table.createdAt),
+  ],
+);
+
 /* ------------------------------- Access -------------------------------- */
 
 export const accessCodes = pgTable(

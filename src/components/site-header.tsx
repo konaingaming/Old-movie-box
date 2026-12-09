@@ -20,6 +20,7 @@ export async function SiteHeader({
   const user = admin ? null : await getCurrentUser();
 
   const navItems: NavItem[] = [
+    { href: "/films", label: dict.nav.films },
     { href: "/#platforms", label: dict.nav.platforms },
     { href: "/#faq", label: dict.nav.faq },
     { href: "/pricing", label: dict.nav.pricing },
