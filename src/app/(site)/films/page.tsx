@@ -87,7 +87,9 @@ export default async function FilmsPage({
             <FilmStatusPill dict={dict} locale={locale} status={status} />
           </div>
 
-          {!status.unlocked && (status.expired || status.remaining === 0) && (
+          {!status.unlocked &&
+            (status.expired ||
+              (status.remaining === 0 && status.dailyRemaining === 0)) && (
             <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-primary/30 bg-primary/10 px-4 py-3">
               <div>
                 <p className="text-sm font-bold">
@@ -232,6 +234,24 @@ function FilmStatusPill({
         {dict.access.expiredBadge}
         <Link href="/pricing" className="rounded-full bg-amber-500/20 px-2 py-0.5 underline-offset-2 hover:underline">
           {dict.access.renew}
+        </Link>
+      </span>
+    );
+  }
+
+  if (status.used >= status.limit) {
+    return (
+      <span className="inline-flex flex-wrap items-center gap-2 rounded-full border border-border/70 bg-card/60 px-3 py-1.5 text-xs font-semibold">
+        {status.dailyRemaining > 0 ? (
+          <>
+            <span className="text-primary">{status.dailyRemaining}</span>
+            {dict.films.dailyFree}
+          </>
+        ) : (
+          <span className="text-muted-foreground">{dict.films.dailyEmpty}</span>
+        )}
+        <Link href="/pricing" className="rounded-full bg-primary/15 px-2 py-0.5 text-primary underline-offset-2 hover:underline">
+          {dict.films.unlock}
         </Link>
       </span>
     );

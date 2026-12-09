@@ -52,7 +52,7 @@ export default async function FilmDetailPage({
     isFilmWatched(film.id, visitorHash, user?.id ?? null),
   ]);
 
-  const allowed = status.unlocked || status.remaining > 0 || watchedThis;
+  const allowed = status.canWatch || watchedThis;
   const duration = formatDuration(film.durationSeconds);
 
   return (

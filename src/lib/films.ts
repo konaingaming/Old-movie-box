@@ -1,4 +1,4 @@
-import { and, countDistinct, desc, eq, or } from "drizzle-orm";
+import { and, countDistinct, desc, eq, gte, or } from "drizzle-orm";
 import { db } from "./db";
 import { accessGrants, filmWatches } from "./schema";
 import { ensureAccountCode } from "./account-code";
@@ -6,6 +6,7 @@ import { readPassToken, resolveActiveGrant } from "./access";
 import { accessPlanById } from "./plans";
 
 export const FREE_FILM_LIMIT = 10;
+export const DAILY_FREE_FILMS = 3;
 export const FILMS_PER_PAGE = 24;
 
 const UA = "UltraDownloadPro/1.0 (+film catalogue; public-domain and Creative Commons only)";
@@ -41,6 +42,11 @@ export interface FilmStatus {
   planName: string | null;
   expiresAt: string | null;
   accountCode: string | null;
+  dailyUsed: number;
+  dailyLimit: number;
+  dailyRemaining: number;
+  canWatch: boolean;
+  nextResetAt: string;
 }
 
 export interface FilmSearchResult {
@@ -334,6 +340,26 @@ export async function countFilmWatches(visitorHash: string, userId: string | nul
   }
 }
 
+function startOfTodayUtc(now = new Date()): Date {
+  return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+}
+
+export async function countFilmWatchesToday(
+  visitorHash: string,
+  userId: string | null,
+  now = new Date(),
+): Promise<number> {
+  try {
+    const [row] = await db
+      .select({ total: countDistinct(filmWatches.filmId) })
+      .from(filmWatches)
+      .where(and(identityCondition(visitorHash, userId), gte(filmWatches.createdAt, startOfTodayUtc(now))));
+    return Number(row?.total ?? 0);
+  } catch {
+    return 0;
+  }
+}
+
 export async function isFilmWatched(
   filmId: string,
   visitorHash: string,
@@ -379,9 +405,11 @@ export async function getFilmStatus(
   token?: string | null,
   userId?: string | null,
 ): Promise<FilmStatus> {
-  const [grant, used, accountCode, latest] = await Promise.all([
+  const now = new Date();
+  const [grant, used, dailyUsed, accountCode, latest] = await Promise.all([
     resolveActiveGrant(visitorHash, token, userId),
     countFilmWatches(visitorHash, userId ?? null),
+    countFilmWatchesToday(visitorHash, userId ?? null, now),
     userId ? ensureAccountCode(userId) : Promise.resolve(null),
     getLatestGrant(visitorHash, userId ?? null),
   ]);
@@ -392,17 +420,28 @@ export async function getFilmStatus(
     latest.expiresAt.getTime() <= Date.now();
   const plan = latest ? accessPlanById(latest.planId) : undefined;
 
+  const unlocked = Boolean(grant);
+  const withinFirstFree = used < FREE_FILM_LIMIT;
+  const withinDailyFree = dailyUsed < DAILY_FREE_FILMS;
+  const canWatch = unlocked || withinFirstFree || withinDailyFree;
+  const nextReset = new Date(startOfTodayUtc(now).getTime() + 24 * 60 * 60 * 1000);
+
   return {
     used,
     limit: FREE_FILM_LIMIT,
     remaining: Math.max(0, FREE_FILM_LIMIT - used),
-    unlocked: Boolean(grant),
+    unlocked,
     expired,
     planName: grant
       ? accessPlanById(grant.planId)?.name.en ?? grant.planId
       : plan?.name.en ?? null,
     expiresAt: grant?.expiresAt ? grant.expiresAt.toISOString() : null,
     accountCode,
+    dailyUsed,
+    dailyLimit: DAILY_FREE_FILMS,
+    dailyRemaining: Math.max(0, DAILY_FREE_FILMS - dailyUsed),
+    canWatch,
+    nextResetAt: nextReset.toISOString(),
   };
 }
 
@@ -434,8 +473,13 @@ export async function recordFilmWatch(
   const alreadyWatched = await isFilmWatched(filmId, visitorHash, userId);
 
   if (!alreadyWatched && !grant) {
-    const used = await countFilmWatches(visitorHash, userId);
-    if (used >= FREE_FILM_LIMIT) {
+    const [used, dailyUsed] = await Promise.all([
+      countFilmWatches(visitorHash, userId),
+      countFilmWatchesToday(visitorHash, userId),
+    ]);
+    // Basic watching stays free: after the first 10 films, each day refills
+    // a small free allowance. Only premium gives truly unlimited access.
+    if (used >= FREE_FILM_LIMIT && dailyUsed >= DAILY_FREE_FILMS) {
       return { ok: false, error: "limit", status: await getFilmStatus(visitorHash, token, userId) };
     }
   }

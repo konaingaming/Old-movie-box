@@ -203,13 +203,29 @@ function StatusRibbon({
     );
   }
 
+  if (status.used >= status.limit) {
+    return (
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-border/70 bg-card/60 px-4 py-3 text-sm">
+        <span className="inline-flex items-center gap-2 font-semibold">
+          <ShieldCheck className="h-4 w-4 text-primary" />
+          {status.dailyRemaining > 0
+            ? `${status.dailyRemaining} ${dict.films.dailyFree}`
+            : dict.films.dailyEmpty}
+        </span>
+        <a href="/pricing" className="text-xs font-semibold text-primary hover:underline">
+          {dict.films.unlock}
+        </a>
+      </div>
+    );
+  }
+
   return (
     <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-border/70 bg-card/60 px-4 py-3 text-sm">
       <span className="inline-flex items-center gap-2 font-semibold">
         <ShieldCheck className="h-4 w-4 text-primary" />
         {status.used} {dict.films.of} {status.limit} {dict.films.watchesUsed}
       </span>
-      <span className={status.remaining === 0 ? "text-destructive" : "text-primary"}>
+      <span className="text-primary">
         {status.remaining} {dict.films.freeLeft}
       </span>
     </div>
