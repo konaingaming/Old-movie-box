@@ -5,16 +5,16 @@ import { getDictionary } from "@/lib/i18n";
 import { currentVisitorHash } from "@/lib/analytics";
 import { getAccessStatus, readPassToken } from "@/lib/access";
 import { getCurrentUser } from "@/lib/session";
-import { FREE_DOWNLOAD_LIMIT } from "@/lib/plans";
+import { FREE_FILM_LIMIT } from "@/lib/films";
 import { AccessPurchase } from "@/components/access-purchase";
 import { googleEnabled } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Download Passes & Pricing",
+  title: "Films & Download Passes — Pricing",
   description:
-    "Try ULTRA DOWNLOAD PRO with 10 free downloads, then pick a day, week or month pass for unlimited downloads. Pay with JazzCash or Raast.",
+    "Watch 10 films free, then pick a day, week or month pass for unlimited films and downloads. Pay with JazzCash, Raast or WhatsApp.",
 };
 
 export default async function PricingPage({
@@ -38,15 +38,20 @@ export default async function PricingPage({
           {dict.access.unlimited}
         </span>
         <h1 className="mt-4 text-3xl font-extrabold tracking-tight sm:text-4xl lg:text-5xl">
-          {dict.access.title}
+          {locale === "ur" ? "فلمیں اور ڈاؤن لوڈ پاس" : "Films & download passes"}
         </h1>
         <p className="mt-4 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
-          {dict.access.subtitle}
+          {locale === "ur"
+            ? "پہلی 10 فلمیں مفت دیکھیں، پھر دن، ہفتے یا مہینے کا پاس لیں — بغیر حد فلمیں اور ڈاؤن لوڈ۔ پاس ختم ہونے پر دوبارہ حاصل کریں۔"
+            : "Watch your first 10 films free, then pick a day, week or month pass for unlimited films and downloads. When the pass ends, renew it in one tap."}
         </p>
         <div className="mt-5 flex flex-wrap gap-2 text-xs">
           <span className="inline-flex items-center gap-1.5 rounded-full border border-border/70 bg-card/50 px-3 py-1.5 font-semibold">
             <Zap className="h-3.5 w-3.5 text-primary" />
-            {FREE_DOWNLOAD_LIMIT} {dict.access.freeLeft}
+            {FREE_FILM_LIMIT} {dict.films.freeLeft}
+          </span>
+          <span className="rounded-full border border-border/70 bg-card/50 px-3 py-1.5 text-muted-foreground">
+            {dict.access.unlimited}
           </span>
           <span className="rounded-full border border-border/70 bg-card/50 px-3 py-1.5 text-muted-foreground">
             JazzCash · Raast

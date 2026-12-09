@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Film, Play, Search, ShieldCheck, Sparkles } from "lucide-react";
+import { Film, Play, Search, ShieldCheck, Sparkles, Ticket } from "lucide-react";
 import { getLocale } from "@/lib/locale";
 import { getDictionary } from "@/lib/i18n";
 import { currentVisitorHash } from "@/lib/analytics";
@@ -86,6 +86,26 @@ export default async function FilmsPage({
           <div className="mt-5">
             <FilmStatusPill dict={dict} locale={locale} status={status} />
           </div>
+
+          {!status.unlocked && (status.expired || status.remaining === 0) && (
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-primary/30 bg-primary/10 px-4 py-3">
+              <div>
+                <p className="text-sm font-bold">
+                  {status.expired ? dict.films.renewTitle : dict.films.limitTitle}
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  {status.expired ? dict.films.renewDesc : dict.films.limitDesc}
+                </p>
+              </div>
+              <Link
+                href="/pricing"
+                className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-xl bg-primary px-4 text-sm font-bold text-primary-foreground transition-transform hover:scale-[1.02]"
+              >
+                <Ticket className="h-4 w-4" />
+                {status.expired ? dict.access.renew : dict.films.unlock}
+              </Link>
+            </div>
+          )}
         </div>
       </section>
 
