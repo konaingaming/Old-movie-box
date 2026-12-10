@@ -1,10 +1,11 @@
 import { randomBytes } from "crypto";
 import { cookies } from "next/headers";
-import { and, count, desc, eq, gt, isNull, or } from "drizzle-orm";
+import { and, count, desc, eq, gt, isNull, or, sql } from "drizzle-orm";
 import { db } from "./db";
 import {
   accessCodes,
   accessGrants,
+  codeRedemptions,
   downloads,
   paymentRequests,
   type AccessGrant,
@@ -258,41 +259,140 @@ export async function redeemCode(
   userId?: string | null,
 ): Promise<RedeemResult> {
   const code = rawCode.trim().toUpperCase().replace(/\s+/g, "");
-  if (!code || code.length < 4 || code.length > 40) return { ok: false, error: "invalid" };
+  const uid = userId ?? null;
+
+  async function log(source: string, result: string, planId: string | null) {
+    try {
+      await db.insert(codeRedemptions).values({
+        code: code.slice(0, 40) || "(empty)",
+        source,
+        result,
+        planId,
+        visitorHash,
+        userId: uid,
+      });
+    } catch {
+      // logging must never block a redemption
+    }
+  }
+
+  if (!code || code.length < 4 || code.length > 40) {
+    await log("access", "invalid", null);
+    return { ok: false, error: "invalid" };
+  }
+
+  // Compare ignoring dashes and any other separators so "udptyg6v4vp4xbh",
+  // "UDP TYG6 V4VP 4XBH" and "UDP-TYG6-V4VP-4XBH" all match the same code.
+  const compact = code.replace(/[^A-Z0-9]/g, "");
 
   try {
+    // 1) Admin-generated access code.
     const [row] = await db
       .select()
       .from(accessCodes)
-      .where(eq(accessCodes.code, code))
+      .where(
+        or(
+          eq(accessCodes.code, code),
+          sql`replace(replace(${accessCodes.code}, '-', ''), ' ', '') = ${compact}`,
+        ),
+      )
       .limit(1);
 
-    if (!row) return { ok: false, error: "invalid" };
-    if (!row.active) return { ok: false, error: "inactive" };
-    if (row.expiresAt instanceof Date && row.expiresAt.getTime() <= Date.now()) {
-      return { ok: false, error: "expired" };
+    if (row) {
+      if (!row.active) {
+        await log("access", "inactive", row.planId);
+        return { ok: false, error: "inactive" };
+      }
+      if (row.expiresAt instanceof Date && row.expiresAt.getTime() <= Date.now()) {
+        await log("access", "expired", row.planId);
+        return { ok: false, error: "expired" };
+      }
+      if (row.maxUses > 0 && row.uses >= row.maxUses) {
+        await log("access", "used", row.planId);
+        return { ok: false, error: "used" };
+      }
+
+      const grant = await grantAccess(
+        visitorHash,
+        row.planId,
+        row.durationDays,
+        row.id,
+        uid,
+      );
+
+      await db
+        .update(accessCodes)
+        .set({ uses: row.uses + 1 })
+        .where(eq(accessCodes.id, row.id));
+
+      await log("access", "ok", row.planId);
+      return {
+        ok: true,
+        status: await getAccessStatus(visitorHash, grant.token, uid),
+        grantToken: grant.token,
+        durationDays: row.durationDays,
+      };
     }
-    if (row.maxUses > 0 && row.uses >= row.maxUses) return { ok: false, error: "used" };
 
-    const grant = await grantAccess(
-      visitorHash,
-      row.planId,
-      row.durationDays,
-      row.id,
-      userId ?? null,
-    );
+    // 2) A code that is already registered inside the app — the unlock code
+    //    shown to a customer after they pay. These are stored on grants.
+    const [registered] = await db
+      .select()
+      .from(accessGrants)
+      .where(
+        or(
+          eq(accessGrants.displayCode, code),
+          sql`replace(replace(${accessGrants.displayCode}, '-', ''), ' ', '') = ${compact}`,
+        ),
+      )
+      .limit(1);
 
-    await db
-      .update(accessCodes)
-      .set({ uses: row.uses + 1 })
-      .where(eq(accessCodes.id, row.id));
+    if (registered) {
+      if (
+        registered.expiresAt instanceof Date &&
+        registered.expiresAt.getTime() <= Date.now()
+      ) {
+        await log("grant", "expired", registered.planId);
+        return { ok: false, error: "expired" };
+      }
 
-    return {
-      ok: true,
-      status: await getAccessStatus(visitorHash, grant.token, userId ?? null),
-      grantToken: grant.token,
-      durationDays: row.durationDays,
-    };
+      // If this visitor already has an active pass, don't stack extra days —
+      // just confirm access and report success.
+      const existing = uid
+        ? (await getActiveGrantByUser(uid)) ?? (await getActiveGrantByVisitor(visitorHash))
+        : await getActiveGrantByVisitor(visitorHash);
+
+      if (existing) {
+        await log("grant", "ok", registered.planId);
+        return {
+          ok: true,
+          status: await getAccessStatus(visitorHash, existing.token, uid),
+          grantToken: existing.token,
+          durationDays: 0,
+        };
+      }
+
+      const plan = accessPlanById(registered.planId);
+      const durationDays = plan?.durationDays ?? 0;
+      const grant = await grantAccess(
+        visitorHash,
+        registered.planId,
+        durationDays,
+        registered.codeId ?? null,
+        uid,
+      );
+
+      await log("grant", "ok", registered.planId);
+      return {
+        ok: true,
+        status: await getAccessStatus(visitorHash, grant.token, uid),
+        grantToken: grant.token,
+        durationDays,
+      };
+    }
+
+    await log("access", "invalid", null);
+    return { ok: false, error: "invalid" };
   } catch {
     return { ok: false, error: "failed" };
   }

@@ -241,6 +241,25 @@ export const accessGrants = pgTable(
   ],
 );
 
+export const codeRedemptions = pgTable(
+  "code_redemptions",
+  {
+    id: serial("id").primaryKey(),
+    code: text("code").notNull(),
+    source: text("source").notNull().default("access"),
+    result: text("result").notNull(),
+    planId: text("plan_id"),
+    visitorHash: text("visitor_hash").notNull(),
+    userId: text("user_id"),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (table) => [
+    index("code_redemptions_created_idx").on(table.createdAt),
+    index("code_redemptions_code_idx").on(table.code),
+    index("code_redemptions_result_idx").on(table.result),
+  ],
+);
+
 export const paymentRequests = pgTable(
   "payment_requests",
   {

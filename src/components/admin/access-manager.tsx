@@ -42,16 +42,29 @@ export interface AdminAccessGrant {
   id: number;
   visitorHash: string;
   planId: string;
+  displayCode: string | null;
   expiresAt: string | null;
+  createdAt: string;
+}
+
+export interface AdminCodeRedemption {
+  id: number;
+  code: string;
+  source: string;
+  result: string;
+  planId: string | null;
+  visitorHash: string;
   createdAt: string;
 }
 
 export function AccessManager({
   initialCodes,
   grants,
+  redemptions,
 }: {
   initialCodes: AdminAccessCode[];
   grants: AdminAccessGrant[];
+  redemptions: AdminCodeRedemption[];
 }) {
   const [codes, setCodes] = useState(initialCodes);
   const [planId, setPlanId] = useState(ACCESS_PLANS[0].id);
@@ -323,10 +336,11 @@ export function AccessManager({
           Devices with unlimited downloads right now.
         </p>
         <div className="mt-3 overflow-x-auto rounded-2xl border border-border/70">
-          <table className="w-full min-w-[520px] text-sm">
+          <table className="w-full min-w-[620px] text-sm">
             <thead className="bg-card/60 text-xs uppercase tracking-wider text-muted-foreground">
               <tr>
                 <th className="px-3 py-2 text-start font-semibold">Device</th>
+                <th className="px-3 py-2 text-start font-semibold">Unlock code</th>
                 <th className="px-3 py-2 text-start font-semibold">Pass</th>
                 <th className="px-3 py-2 text-start font-semibold">Expires</th>
                 <th className="px-3 py-2 text-start font-semibold">Started</th>
@@ -335,7 +349,7 @@ export function AccessManager({
             <tbody>
               {grants.length === 0 ? (
                 <tr>
-                  <td colSpan={4} className="px-3 py-8 text-center text-muted-foreground">
+                  <td colSpan={5} className="px-3 py-8 text-center text-muted-foreground">
                     No active passes yet.
                   </td>
                 </tr>
@@ -344,6 +358,9 @@ export function AccessManager({
                   <tr key={grant.id} className="border-t border-border/60">
                     <td className="px-3 py-2 font-mono text-[11px] text-muted-foreground">
                       {grant.visitorHash.slice(0, 12)}…
+                    </td>
+                    <td className="px-3 py-2 font-mono text-[11px] font-bold">
+                      {grant.displayCode ?? "—"}
                     </td>
                     <td className="px-3 py-2 text-xs">
                       {ACCESS_PLANS.find((plan) => plan.id === grant.planId)?.name.en ?? grant.planId}
@@ -367,6 +384,78 @@ export function AccessManager({
                     </td>
                   </tr>
                 ))
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div>
+        <h2 className="text-sm font-bold">Code entries</h2>
+        <p className="mt-1 text-xs text-muted-foreground">
+          Every code a customer typed, and what happened. Codes marked <span className="font-semibold text-primary">ok</span>{" "}
+          are registered in your website and unlocked access.
+        </p>
+        <div className="mt-3 overflow-x-auto rounded-2xl border border-border/70">
+          <table className="w-full min-w-[560px] text-sm">
+            <thead className="bg-card/60 text-xs uppercase tracking-wider text-muted-foreground">
+              <tr>
+                <th className="px-3 py-2 text-start font-semibold">Code entered</th>
+                <th className="px-3 py-2 text-start font-semibold">Result</th>
+                <th className="px-3 py-2 text-start font-semibold">Pass</th>
+                <th className="px-3 py-2 text-start font-semibold">Device</th>
+                <th className="px-3 py-2 text-start font-semibold">When</th>
+              </tr>
+            </thead>
+            <tbody>
+              {redemptions.length === 0 ? (
+                <tr>
+                  <td colSpan={5} className="px-3 py-8 text-center text-muted-foreground">
+                    No codes entered yet.
+                  </td>
+                </tr>
+              ) : (
+                redemptions.map((entry) => {
+                  const tone =
+                    entry.result === "ok"
+                      ? "bg-primary/15 text-primary"
+                      : entry.result === "invalid"
+                        ? "bg-destructive/15 text-destructive"
+                        : "bg-amber-500/15 text-amber-600 dark:text-amber-400";
+                  const label =
+                    entry.result === "ok"
+                      ? "ok · registered"
+                      : entry.result;
+                  return (
+                    <tr key={entry.id} className="border-t border-border/60">
+                      <td className="px-3 py-2 font-mono text-[11px] font-bold">{entry.code}</td>
+                      <td className="px-3 py-2">
+                        <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${tone}`}>
+                          {label}
+                        </span>
+                        {entry.source === "grant" && (
+                          <span className="ms-1 text-[10px] text-muted-foreground">shared code</span>
+                        )}
+                      </td>
+                      <td className="px-3 py-2 text-xs">
+                        {entry.planId
+                          ? (ACCESS_PLANS.find((plan) => plan.id === entry.planId)?.name.en ?? entry.planId)
+                          : "—"}
+                      </td>
+                      <td className="px-3 py-2 font-mono text-[11px] text-muted-foreground">
+                        {entry.visitorHash.slice(0, 12)}…
+                      </td>
+                      <td className="px-3 py-2 text-[11px] text-muted-foreground">
+                        {new Date(entry.createdAt).toLocaleString("en-PK", {
+                          day: "numeric",
+                          month: "short",
+                          hour: "2-digit",
+                          minute: "2-digit",
+                        })}
+                      </td>
+                    </tr>
+                  );
+                })
               )}
             </tbody>
           </table>

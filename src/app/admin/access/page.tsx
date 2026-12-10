@@ -1,12 +1,12 @@
 import { desc, gt, isNull, or } from "drizzle-orm";
 import { db } from "@/lib/db";
-import { accessCodes, accessGrants } from "@/lib/schema";
+import { accessCodes, accessGrants, codeRedemptions } from "@/lib/schema";
 import { AccessManager, type AdminAccessCode, type AdminAccessGrant } from "@/components/admin/access-manager";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminAccessPage() {
-  const [codeRows, grantRows] = await Promise.all([
+  const [codeRows, grantRows, redemptionRows] = await Promise.all([
     db.select().from(accessCodes).orderBy(desc(accessCodes.id)).limit(200),
     db
       .select()
@@ -14,6 +14,11 @@ export default async function AdminAccessPage() {
       .where(or(isNull(accessGrants.expiresAt), gt(accessGrants.expiresAt, new Date())))
       .orderBy(desc(accessGrants.createdAt))
       .limit(100),
+    db
+      .select()
+      .from(codeRedemptions)
+      .orderBy(desc(codeRedemptions.id))
+      .limit(50),
   ]);
 
   const initialCodes: AdminAccessCode[] = codeRows.map((row) => ({
@@ -33,7 +38,18 @@ export default async function AdminAccessPage() {
     id: row.id,
     visitorHash: row.visitorHash,
     planId: row.planId,
+    displayCode: row.displayCode ?? null,
     expiresAt: row.expiresAt ? row.expiresAt.toISOString() : null,
+    createdAt: row.createdAt.toISOString(),
+  }));
+
+  const redemptions = redemptionRows.map((row) => ({
+    id: row.id,
+    code: row.code,
+    source: row.source,
+    result: row.result,
+    planId: row.planId,
+    visitorHash: row.visitorHash,
     createdAt: row.createdAt.toISOString(),
   }));
 
@@ -43,10 +59,10 @@ export default async function AdminAccessPage() {
         <h1 className="text-2xl font-extrabold tracking-tight">Access passes</h1>
         <p className="mt-1 text-sm text-muted-foreground">
           Every visitor gets 10 free downloads. After that they need a pass — generate a code once their
-          payment is confirmed.
+          payment is confirmed. Every code a customer enters is recorded below.
         </p>
       </div>
-      <AccessManager initialCodes={initialCodes} grants={grants} />
+      <AccessManager initialCodes={initialCodes} grants={grants} redemptions={redemptions} />
     </div>
   );
 }
