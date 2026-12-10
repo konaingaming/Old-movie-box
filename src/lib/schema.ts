@@ -208,9 +208,13 @@ export const accessCodes = pgTable(
     uses: integer("uses").notNull().default(0),
     active: boolean("active").notNull().default(true),
     note: text("note"),
+    expiresAt: timestamp("expires_at"),
     createdAt: timestamp("created_at").defaultNow().notNull(),
   },
-  (table) => [uniqueIndex("access_codes_code_idx").on(table.code)],
+  (table) => [
+    uniqueIndex("access_codes_code_idx").on(table.code),
+    index("access_codes_expires_idx").on(table.expiresAt),
+  ],
 );
 
 export const accessGrants = pgTable(

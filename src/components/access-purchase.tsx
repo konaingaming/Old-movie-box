@@ -689,9 +689,11 @@ function RedeemForm({
           ? dict.access.redeemUsed
           : data.error === "inactive"
             ? dict.access.redeemInactive
-            : data.error === "invalid"
-              ? dict.access.redeemInvalid
-              : dict.access.redeemError;
+            : data.error === "expired"
+              ? dict.access.redeemExpired
+              : data.error === "invalid"
+                ? dict.access.redeemInvalid
+                : dict.access.redeemError;
       setMessage({ tone: "error", text });
     } catch {
       setMessage({ tone: "error", text: dict.access.redeemError });

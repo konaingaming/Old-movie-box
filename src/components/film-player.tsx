@@ -17,6 +17,7 @@ export function FilmPlayer({
   initialStatus,
   dict,
   locale,
+  premiumLocked = false,
 }: {
   film: { id: string; title: string };
   videoUrl: string | null;
@@ -24,6 +25,7 @@ export function FilmPlayer({
   initialStatus: FilmStatus;
   dict: Dictionary;
   locale: Locale;
+  premiumLocked?: boolean;
 }) {
   const router = useRouter();
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -31,7 +33,7 @@ export function FilmPlayer({
   const [status, setStatus] = useState<FilmStatus>(initialStatus);
   const [blocked, setBlocked] = useState(false);
   const [paywallOpen, setPaywallOpen] = useState(false);
-  const [mode, setMode] = useState<"limit" | "expired">("limit");
+  const [mode, setMode] = useState<"limit" | "expired" | "purchase">("limit");
   const [error, setError] = useState<string | null>(null);
 
   const canPlay = Boolean(videoUrl) && !blocked;
@@ -92,6 +94,22 @@ export function FilmPlayer({
   }
 
   const lockedMode: "limit" | "expired" = status.expired ? "expired" : "limit";
+  const lockTitle = premiumLocked
+    ? dict.films.premiumLocked
+    : lockedMode === "expired"
+      ? dict.films.renewTitle
+      : dict.films.limitTitle;
+  const lockDesc = premiumLocked
+    ? dict.films.premiumLockNote
+    : lockedMode === "expired"
+      ? dict.films.renewDesc
+      : dict.films.limitDesc;
+  const lockCta = premiumLocked
+    ? dict.films.premiumUnlockCta
+    : lockedMode === "expired"
+      ? dict.access.renew
+      : dict.films.unlock;
+  const openMode: "limit" | "expired" | "purchase" = premiumLocked ? "purchase" : lockedMode;
 
   if (!canPlay) {
     return (
@@ -100,23 +118,19 @@ export function FilmPlayer({
           <span className="flex h-14 w-14 items-center justify-center rounded-full border border-primary/40 bg-primary/10 text-primary">
             <Lock className="h-7 w-7" />
           </span>
-          <h2 className="text-lg font-extrabold text-white">
-            {lockedMode === "expired" ? dict.films.renewTitle : dict.films.limitTitle}
-          </h2>
-          <p className="max-w-md text-sm leading-relaxed text-white/70">
-            {lockedMode === "expired" ? dict.films.renewDesc : dict.films.limitDesc}
-          </p>
+          <h2 className="text-lg font-extrabold text-white">{lockTitle}</h2>
+          <p className="max-w-md text-sm leading-relaxed text-white/70">{lockDesc}</p>
           <div className="mt-1 flex flex-wrap items-center justify-center gap-2">
             <Button
               type="button"
               onClick={() => {
-                setMode(lockedMode);
+                setMode(openMode);
                 setPaywallOpen(true);
               }}
               className="gap-1.5 font-bold"
             >
               <Ticket className="h-4 w-4" />
-              {lockedMode === "expired" ? dict.access.renew : dict.films.unlock}
+              {lockCta}
             </Button>
             <Button asChild variant="outline" className="gap-1.5">
               <Link href="/pricing">{dict.access.viewPlans}</Link>
@@ -130,7 +144,7 @@ export function FilmPlayer({
           locale={locale}
           status={paywallStatus}
           onUnlocked={onUnlocked}
-          mode={mode === "expired" ? "expired" : "limit"}
+          mode={mode}
         />
       </div>
     );

@@ -7,6 +7,7 @@ import { getDictionary } from "@/lib/i18n";
 import { currentVisitorHash } from "@/lib/analytics";
 import { getCurrentUser } from "@/lib/session";
 import { getFilm, getFilmStatusFromCookies, isFilmWatched } from "@/lib/films";
+import { isPremiumFilm } from "@/lib/classics";
 import { FilmPlayer } from "@/components/film-player";
 
 export const dynamic = "force-dynamic";
@@ -52,7 +53,8 @@ export default async function FilmDetailPage({
     isFilmWatched(film.id, visitorHash, user?.id ?? null),
   ]);
 
-  const allowed = status.canWatch || watchedThis;
+  const premiumLocked = isPremiumFilm(film.id) && !status.unlocked;
+  const allowed = !premiumLocked && (status.canWatch || watchedThis);
   const duration = formatDuration(film.durationSeconds);
 
   return (
@@ -74,6 +76,7 @@ export default async function FilmDetailPage({
             initialStatus={status}
             dict={dict}
             locale={locale}
+            premiumLocked={premiumLocked}
           />
         </div>
 

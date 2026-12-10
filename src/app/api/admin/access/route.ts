@@ -21,7 +21,7 @@ export async function POST(request: Request) {
   const admin = await getAdminUser();
   if (!admin) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
-  let raw: { planId?: unknown; count?: unknown; maxUses?: unknown; note?: unknown };
+  let raw: { planId?: unknown; count?: unknown; maxUses?: unknown; note?: unknown; expiresInDays?: unknown };
   try {
     raw = await request.json();
   } catch {
@@ -35,6 +35,11 @@ export async function POST(request: Request) {
   const count = Math.min(Math.max(Number(raw.count) || 1, 1), 25);
   const maxUses = Math.min(Math.max(Number(raw.maxUses) || 1, 1), 1000);
   const note = typeof raw.note === "string" ? raw.note.trim().slice(0, 200) || null : null;
+  const expiresInDays = Number(raw.expiresInDays);
+  const expiresAt =
+    Number.isFinite(expiresInDays) && expiresInDays > 0
+      ? new Date(Date.now() + Math.min(expiresInDays, 3650) * 86_400_000)
+      : null;
 
   const values = Array.from({ length: count }, () => ({
     code: generateAccessCode(),
@@ -42,6 +47,7 @@ export async function POST(request: Request) {
     durationDays: plan.durationDays,
     maxUses,
     note,
+    expiresAt,
   }));
 
   try {

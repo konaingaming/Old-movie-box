@@ -28,7 +28,14 @@ export async function POST(request: Request) {
   const userId = await getCurrentUserId();
   const result = await redeemCode(code, visitorHash, userId);
   if (!result.ok) {
-    const status = result.error === "failed" ? 500 : result.error === "used" ? 409 : 400;
+    const status =
+      result.error === "failed"
+        ? 500
+        : result.error === "used"
+          ? 409
+          : result.error === "expired"
+            ? 410
+            : 400;
     return NextResponse.json({ error: result.error }, { status });
   }
 

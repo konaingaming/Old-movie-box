@@ -4,6 +4,7 @@ import { accessGrants, filmWatches } from "./schema";
 import { ensureAccountCode } from "./account-code";
 import { readPassToken, resolveActiveGrant } from "./access";
 import { accessPlanById } from "./plans";
+import { isPremiumFilm } from "./classics";
 
 export const FREE_FILM_LIMIT = 10;
 export const DAILY_FREE_FILMS = 3;
@@ -473,6 +474,10 @@ export async function recordFilmWatch(
   const alreadyWatched = await isFilmWatched(filmId, visitorHash, userId);
 
   if (!alreadyWatched && !grant) {
+    // Premium-collection films always require an active pass.
+    if (isPremiumFilm(filmId)) {
+      return { ok: false, error: "limit", status: await getFilmStatus(visitorHash, token, userId) };
+    }
     const [used, dailyUsed] = await Promise.all([
       countFilmWatches(visitorHash, userId),
       countFilmWatchesToday(visitorHash, userId),

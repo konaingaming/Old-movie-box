@@ -250,7 +250,7 @@ export async function grantAccess(
 
 export type RedeemResult =
   | { ok: true; status: AccessStatus; grantToken: string; durationDays: number }
-  | { ok: false; error: "invalid" | "used" | "inactive" | "failed" };
+  | { ok: false; error: "invalid" | "used" | "inactive" | "expired" | "failed" };
 
 export async function redeemCode(
   rawCode: string,
@@ -269,6 +269,9 @@ export async function redeemCode(
 
     if (!row) return { ok: false, error: "invalid" };
     if (!row.active) return { ok: false, error: "inactive" };
+    if (row.expiresAt instanceof Date && row.expiresAt.getTime() <= Date.now()) {
+      return { ok: false, error: "expired" };
+    }
     if (row.maxUses > 0 && row.uses >= row.maxUses) return { ok: false, error: "used" };
 
     const grant = await grantAccess(
