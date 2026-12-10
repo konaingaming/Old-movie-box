@@ -25,10 +25,10 @@ export default async function SiteLayout({
         dict={dict}
         contactEmail={content.contact_email ?? "support@ultradownload.pro"}
       />
-      {/* Monetag ad tag (zone 12466358). Public site only. */}
+      {/* Monetag ad tag (zone 12466817). Public site only. */}
       <Script
-        id="monetag-tag-12466358"
-        src="https://3nbf4.com/act/files/tag.min.js?z=12466358"
+        id="monetag-tag-12466817"
+        src="https://3nbf4.com/act/files/tag.min.js?z=12466817"
         strategy="afterInteractive"
         data-cfasync="false"
       />
