@@ -65,7 +65,7 @@ export const metadata: Metadata = {
   },
   robots: { index: true, follow: true },
   other: {
-    monetag: "54562c5e68b5a326c4812fab8929db97",
+    monetag: "05ef8d74d1ec1a9675d567cd6596b139",
   },
 };
 
