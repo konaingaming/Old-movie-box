@@ -1,4 +1,3 @@
-import Script from "next/script";
 import { getLocale } from "@/lib/locale";
 import { getDictionary } from "@/lib/i18n";
 import { getSiteContent } from "@/lib/ads";
@@ -25,11 +24,11 @@ export default async function SiteLayout({
         dict={dict}
         contactEmail={content.contact_email ?? "support@ultradownload.pro"}
       />
-      {/* Monetag ad tag (zone 12466817). Public site only. */}
-      <Script
-        id="monetag-tag-12466817"
+      {/* Monetag ad tag (zone 12466817). Rendered as a plain script so the
+          tag is present in the server HTML (needed for verification too). */}
+      <script
+        async
         src="https://3nbf4.com/act/files/tag.min.js?z=12466817"
-        strategy="afterInteractive"
         data-cfasync="false"
       />
     </div>
