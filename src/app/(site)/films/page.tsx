@@ -133,7 +133,7 @@ export default async function FilmsPage({
       )}
 
       {!query && (
-        <section className="mt-12 rounded-3xl border border-amber-500/30 bg-amber-500/[0.04] p-5 sm:p-7">
+        <section id="premium" className="mt-12 scroll-mt-24 rounded-3xl border border-amber-500/30 bg-amber-500/[0.04] p-5 sm:p-7">
           <FilmRail
             title={dict.films.premiumTitle}
             subtitle={dict.films.premiumSubtitle}

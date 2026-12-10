@@ -3,6 +3,7 @@ import Link from "next/link";
 import {
   ChevronDown,
   Film,
+  Lock,
   ShieldCheck,
   Sparkles,
   Zap,
@@ -95,6 +96,16 @@ export default async function HomePage() {
               className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-primary/30 bg-primary/10 px-6 text-sm font-semibold text-primary transition-colors hover:bg-primary/20 sm:w-auto"
             >
               {dict.sources.cta}
+            </Link>
+          </div>
+
+          <div className="mx-auto mt-3 flex max-w-2xl justify-center">
+            <Link
+              href="/films#premium"
+              className="inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-amber-500/40 bg-amber-500/10 px-5 text-sm font-semibold text-amber-500 transition-colors hover:bg-amber-500/20"
+            >
+              <Lock className="h-4 w-4" />
+              {locale === "ur" ? "پریمیم فلمیں دیکھیں" : "Watch premium films"}
             </Link>
           </div>
 
