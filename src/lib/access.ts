@@ -316,6 +316,7 @@ export async function createPaymentRequest(input: {
   planId: string;
   txnId: string;
   note: string | null;
+  proofImageId: string | null;
 }): Promise<RequestResult> {
   const plan = accessPlanById(input.planId);
   const txnId = normalizeTxn(input.txnId);
@@ -342,6 +343,7 @@ export async function createPaymentRequest(input: {
         durationDays: plan.durationDays,
         txnId,
         note: input.note,
+        proofImageId: input.proofImageId,
         status: "pending",
       })
       .returning();

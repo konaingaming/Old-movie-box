@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Check, CheckCircle2, Copy, Loader2, LogOut, MessageCircle, QrCode, RefreshCw, Send, ShieldCheck, Ticket } from "lucide-react";
+import { Check, CheckCircle2, Copy, ImagePlus, Loader2, LogOut, MessageCircle, QrCode, RefreshCw, Send, ShieldCheck, Ticket, UploadCloud } from "lucide-react";
 import { paymentWhatsappMessage, whatsappLink } from "@/lib/whatsapp";
 import { GoogleSignInButton } from "@/components/google-sign-in";
 import { authClient } from "@/lib/auth-client";
@@ -431,6 +431,42 @@ function PaymentRequestForm({
   const [pending, setPending] = useState<PendingRequest | null>(null);
   const [rejected, setRejected] = useState(false);
   const [checking, setChecking] = useState(false);
+  const [proofId, setProofId] = useState<string | null>(null);
+  const [proofPreview, setProofPreview] = useState<string | null>(null);
+  const [proofName, setProofName] = useState<string | null>(null);
+  const [uploading, setUploading] = useState(false);
+  const [proofError, setProofError] = useState<string | null>(null);
+
+  async function handleProofFile(file: File | null) {
+    if (!file) return;
+    setProofError(null);
+    if (!/^image\/(png|jpe?g|webp|gif|heic|heif)$/i.test(file.type)) {
+      setProofError(dict.access.proofType);
+      return;
+    }
+    if (file.size > 5_000_000) {
+      setProofError(dict.access.proofTooLarge);
+      return;
+    }
+    setUploading(true);
+    try {
+      const form = new FormData();
+      form.append("file", file);
+      const res = await fetch("/api/access/proof", { method: "POST", body: form });
+      const data = (await res.json()) as { ok?: boolean; proofId?: string; error?: string };
+      if (!res.ok || !data.proofId) {
+        setProofError(dict.access.proofUploadFailed);
+        return;
+      }
+      setProofId(data.proofId);
+      setProofName(file.name);
+      setProofPreview(URL.createObjectURL(file));
+    } catch {
+      setProofError(dict.access.proofUploadFailed);
+    } finally {
+      setUploading(false);
+    }
+  }
 
   const poll = useCallback(
     async (request: PendingRequest) => {
@@ -490,12 +526,16 @@ function PaymentRequestForm({
       setError(dict.access.required);
       return;
     }
+    if (!proofId) {
+      setError(dict.access.proofRequired);
+      return;
+    }
     setLoading(true);
     try {
       const res = await fetch("/api/access/request", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, email, plan: plan.id, txn, message: note }),
+        body: JSON.stringify({ name, email, plan: plan.id, txn, message: note, proofId }),
       });
       const data = (await res.json()) as {
         ok?: boolean;
@@ -506,6 +546,10 @@ function PaymentRequestForm({
 
       if (res.status === 409 || data.error === "duplicate") {
         setError(dict.access.requestDuplicate);
+        return;
+      }
+      if (data.error === "proof_required" || data.error === "proof_invalid") {
+        setError(dict.access.proofRequired);
         return;
       }
       if (!res.ok || !data.ok || !data.requestId || !data.claimToken) {
@@ -529,6 +573,9 @@ function PaymentRequestForm({
       setEmail("");
       setTxn("");
       setNote("");
+      setProofId(null);
+      setProofPreview(null);
+      setProofName(null);
     } catch {
       setError(dict.access.error);
     } finally {
@@ -627,6 +674,68 @@ function PaymentRequestForm({
           />
         </div>
         <div className="space-y-1.5 sm:col-span-2">
+          <Label htmlFor="pay-proof">{dict.access.proofTitle}</Label>
+          <p className="text-[11px] leading-relaxed text-muted-foreground">{dict.access.proofHint}</p>
+          <label
+            htmlFor="pay-proof"
+            className={`flex cursor-pointer items-center gap-3 rounded-xl border border-dashed p-3 transition-colors ${
+              proofId
+                ? "border-primary/50 bg-primary/5"
+                : "border-border/80 bg-background/50 hover:border-primary/40"
+            }`}
+          >
+            {proofPreview ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={proofPreview}
+                alt={dict.access.proofTitle}
+                className="h-16 w-16 shrink-0 rounded-lg border border-border/70 object-cover"
+              />
+            ) : (
+              <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-lg border border-border/70 bg-muted text-muted-foreground">
+                {uploading ? (
+                  <Loader2 className="h-5 w-5 animate-spin" />
+                ) : (
+                  <ImagePlus className="h-5 w-5" />
+                )}
+              </span>
+            )}
+            <span className="min-w-0 flex-1">
+              <span className="flex items-center gap-1.5 text-sm font-semibold">
+                <UploadCloud className="h-4 w-4 text-primary" />
+                {uploading
+                  ? dict.access.proofUploading
+                  : proofId
+                    ? dict.access.proofReady
+                    : dict.access.proofChoose}
+              </span>
+              <span className="mt-0.5 block truncate text-[11px] text-muted-foreground">
+                {proofName ?? (proofId ? "" : dict.access.proofHint)}
+              </span>
+              {proofId && (
+                <span className="mt-0.5 block text-[11px] font-semibold text-primary">
+                  {dict.access.proofChange}
+                </span>
+              )}
+            </span>
+            <input
+              id="pay-proof"
+              type="file"
+              accept="image/png,image/jpeg,image/webp,image/gif,image/heic,image/heif"
+              className="sr-only"
+              onChange={(event) => {
+                void handleProofFile(event.target.files?.[0] ?? null);
+                event.target.value = "";
+              }}
+            />
+          </label>
+          {proofError && (
+            <p role="alert" className="text-xs text-destructive">
+              {proofError}
+            </p>
+          )}
+        </div>
+        <div className="space-y-1.5 sm:col-span-2">
           <Label htmlFor="pay-note">{dict.access.note}</Label>
           <Textarea
             id="pay-note"
@@ -646,7 +755,7 @@ function PaymentRequestForm({
         <p className="text-[11px] text-muted-foreground">
           {plan.name[locale]} · {formatPkr(plan.price)}
         </p>
-        <Button type="submit" disabled={loading} className="gap-2 font-bold">
+        <Button type="submit" disabled={loading || uploading} className="gap-2 font-bold">
           {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
           {loading ? dict.access.sending : dict.access.send}
         </Button>

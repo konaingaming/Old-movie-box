@@ -1,4 +1,7 @@
 import { NextResponse } from "next/server";
+import { eq } from "drizzle-orm";
+import { db } from "@/lib/db";
+import { paymentProofs } from "@/lib/schema";
 import { currentVisitorHash, clientKey, rateLimit } from "@/lib/analytics";
 import { createPaymentRequest } from "@/lib/access";
 import { accessPlanById } from "@/lib/plans";
@@ -30,6 +33,7 @@ export async function POST(request: Request) {
   const planId = text(body.plan, 40);
   const txn = text(body.txn, 80);
   const note = text(body.message, 1000);
+  const proofId = text(body.proofId, 64);
 
   if (!name || !email || !txn) {
     return NextResponse.json({ error: "required" }, { status: 400 });
@@ -42,6 +46,18 @@ export async function POST(request: Request) {
   }
   if (txn.length < 4) {
     return NextResponse.json({ error: "txn" }, { status: 400 });
+  }
+  if (!proofId) {
+    return NextResponse.json({ error: "proof_required" }, { status: 400 });
+  }
+
+  const [proof] = await db
+    .select({ id: paymentProofs.id })
+    .from(paymentProofs)
+    .where(eq(paymentProofs.id, proofId))
+    .limit(1);
+  if (!proof) {
+    return NextResponse.json({ error: "proof_invalid" }, { status: 400 });
   }
 
   const visitorHash = await currentVisitorHash();
@@ -57,6 +73,7 @@ export async function POST(request: Request) {
     planId,
     txnId: txn,
     note: note || null,
+    proofImageId: proofId,
   });
 
   if (!result.ok) {

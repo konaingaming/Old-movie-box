@@ -255,6 +255,7 @@ export const paymentRequests = pgTable(
     durationDays: integer("duration_days").notNull(),
     txnId: text("txn_id").notNull(),
     note: text("note"),
+    proofImageId: text("proof_image_id"),
     status: text("status").notNull().default("pending"),
     grantId: integer("grant_id"),
     decidedBy: text("decided_by"),
@@ -271,6 +272,13 @@ export const paymentRequests = pgTable(
 );
 
 /* --------------------------- Content & contact -------------------------- */
+
+export const paymentProofs = pgTable("payment_proofs", {
+  id: text("id").primaryKey(),
+  mimeType: text("mime_type").notNull(),
+  data: text("data").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
 
 export const siteContent = pgTable("site_content", {
   key: text("key").primaryKey(),

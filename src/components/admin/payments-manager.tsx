@@ -1,9 +1,16 @@
 "use client";
 
 import { useState } from "react";
-import { Check, Loader2, RefreshCw, X } from "lucide-react";
+import { Check, ImageIcon, Loader2, RefreshCw, X } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -26,6 +33,7 @@ export interface AdminPayment {
   durationDays: number;
   txnId: string;
   note: string | null;
+  proofImageId?: string | null;
   status: string;
   code?: string | null;
   createdAt: string;
@@ -40,6 +48,16 @@ export function PaymentsManager({ initial }: { initial: AdminPayment[] }) {
   const [tab, setTab] = useState<Tab>("pending");
   const [busy, setBusy] = useState<number | null>(null);
   const [refreshing, setRefreshing] = useState(false);
+  const [proofOpen, setProofOpen] = useState<AdminPayment | null>(null);
+  const [viewed, setViewed] = useState<Set<number>>(new Set());
+
+  function openProof(row: AdminPayment) {
+    setProofOpen(row);
+    setViewed((prev) => new Set(prev).add(row.id));
+  }
+
+  const proofUrl = (row: AdminPayment) =>
+    row.proofImageId ? `/api/admin/payments/proof/${row.proofImageId}` : null;
 
   const isPending = (status: string) => status === "pending" || status === "approving";
   const visible = rows.filter((row) =>
@@ -127,13 +145,14 @@ export function PaymentsManager({ initial }: { initial: AdminPayment[] }) {
       </div>
 
       <div className="overflow-x-auto rounded-2xl border border-border/70">
-        <table className="w-full min-w-[760px] text-sm">
+        <table className="w-full min-w-[860px] text-sm">
           <thead className="bg-card/60 text-xs uppercase tracking-wider text-muted-foreground">
             <tr>
               <th className="px-3 py-2 text-start font-semibold">Customer</th>
               <th className="px-3 py-2 text-start font-semibold">Pass</th>
               <th className="px-3 py-2 text-start font-semibold">Amount</th>
               <th className="px-3 py-2 text-start font-semibold">Transaction</th>
+              <th className="px-3 py-2 text-start font-semibold">Proof</th>
               <th className="px-3 py-2 text-start font-semibold">Date</th>
               <th className="px-3 py-2 text-end font-semibold">Actions</th>
             </tr>
@@ -141,7 +160,7 @@ export function PaymentsManager({ initial }: { initial: AdminPayment[] }) {
           <tbody>
             {visible.length === 0 ? (
               <tr>
-                <td colSpan={6} className="px-3 py-10 text-center text-muted-foreground">
+                <td colSpan={7} className="px-3 py-10 text-center text-muted-foreground">
                   {tab === "pending"
                     ? "No payments waiting for review."
                     : `No ${tab} payments yet.`}
@@ -174,6 +193,28 @@ export function PaymentsManager({ initial }: { initial: AdminPayment[] }) {
                         </p>
                       )}
                     </td>
+                    <td className="px-3 py-2.5">
+                      {row.proofImageId ? (
+                        <button
+                          type="button"
+                          onClick={() => openProof(row)}
+                          className="group relative block h-14 w-14 overflow-hidden rounded-lg border border-border/70 bg-muted"
+                          aria-label="View payment screenshot"
+                        >
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            src={proofUrl(row) ?? undefined}
+                            alt="Payment screenshot"
+                            className="h-full w-full object-cover transition-transform group-hover:scale-105"
+                          />
+                          <span className="absolute inset-0 flex items-center justify-center bg-black/0 opacity-0 transition-opacity group-hover:bg-black/40 group-hover:opacity-100">
+                            <ImageIcon className="h-4 w-4 text-white" />
+                          </span>
+                        </button>
+                      ) : (
+                        <span className="text-[11px] text-muted-foreground">No image</span>
+                      )}
+                    </td>
                     <td className="px-3 py-2.5 text-[11px] text-muted-foreground">
                       {new Date(row.createdAt).toLocaleString("en-PK", {
                         day: "numeric",
@@ -191,7 +232,15 @@ export function PaymentsManager({ initial }: { initial: AdminPayment[] }) {
                                 <Button
                                   size="sm"
                                   className="h-7 gap-1 px-2.5 text-xs"
-                                  disabled={busy === row.id}
+                                  disabled={
+                                    busy === row.id ||
+                                    (Boolean(row.proofImageId) && !viewed.has(row.id))
+                                  }
+                                  title={
+                                    row.proofImageId && !viewed.has(row.id)
+                                      ? "Open the payment screenshot first"
+                                      : undefined
+                                  }
                                 >
                                   {busy === row.id ? (
                                     <Loader2 className="h-3 w-3 animate-spin" />
@@ -210,6 +259,16 @@ export function PaymentsManager({ initial }: { initial: AdminPayment[] }) {
                                     instantly.
                                   </AlertDialogDescription>
                                 </AlertDialogHeader>
+                                {row.proofImageId && (
+                                  <div className="overflow-hidden rounded-xl border border-border/70 bg-muted">
+                                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                                    <img
+                                      src={proofUrl(row) ?? undefined}
+                                      alt="Payment screenshot"
+                                      className="max-h-72 w-full object-contain"
+                                    />
+                                  </div>
+                                )}
                                 <AlertDialogFooter>
                                   <AlertDialogCancel>Cancel</AlertDialogCancel>
                                   <AlertDialogAction onClick={() => act(row.id, "approve")}>
@@ -249,6 +308,34 @@ export function PaymentsManager({ initial }: { initial: AdminPayment[] }) {
           </tbody>
         </table>
       </div>
+
+      <Dialog open={Boolean(proofOpen)} onOpenChange={(open) => !open && setProofOpen(null)}>
+        <DialogContent className="sm:max-w-lg">
+          <DialogHeader>
+            <DialogTitle>Payment screenshot</DialogTitle>
+            <DialogDescription>
+              {proofOpen
+                ? `${proofOpen.name} · ${formatPkr(proofOpen.amountPkr)} · TXN ${proofOpen.txnId}`
+                : ""}
+            </DialogDescription>
+          </DialogHeader>
+          {proofOpen && proofUrl(proofOpen) && (
+            <div className="overflow-hidden rounded-xl border border-border/70 bg-muted">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={proofUrl(proofOpen) ?? undefined}
+                alt="Payment screenshot"
+                className="max-h-[70vh] w-full object-contain"
+              />
+            </div>
+          )}
+          <div className="flex justify-end">
+            <Button variant="outline" onClick={() => setProofOpen(null)}>
+              Close
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

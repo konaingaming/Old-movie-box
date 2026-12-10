@@ -34,6 +34,7 @@ export default async function AdminPaymentsPage() {
     durationDays: row.durationDays,
     txnId: row.txnId,
     note: row.note,
+    proofImageId: row.proofImageId ?? null,
     status: row.status,
     code: row.grantId ? codeById.get(row.grantId) ?? null : null,
     createdAt: row.createdAt.toISOString(),
