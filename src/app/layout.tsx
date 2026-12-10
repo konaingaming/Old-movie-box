@@ -64,6 +64,9 @@ export const metadata: Metadata = {
     description: "A clear guide to media platforms and legal, free downloads — with a premium interface.",
   },
   robots: { index: true, follow: true },
+  other: {
+    monetag: "54562c5e68b5a326c4812fab8929db97",
+  },
 };
 
 export const viewport: Viewport = {
