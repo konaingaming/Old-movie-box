@@ -380,7 +380,7 @@ const en = {
     tabFree: "Free",
     famousTitle: "Famous films — free to watch",
     famousSubtitle: "The world's best-known classics, free and legal to stream right now.",
-    premiumTitle: "Premium collection",
+    premiumTitle: "Premium films",
     premiumSubtitle:
       "Our best restored films in one place — unlimited, ad-free and downloadable with a premium code.",
     premiumBadge: "Premium",
@@ -791,7 +791,7 @@ const ur: Dictionary = {
     tabFree: "مفت",
     famousTitle: "مشہور فلمیں — مفت دیکھیں",
     famousSubtitle: "دنیا کی سب سے مشہور کلاسک فلمیں، ابھی مفت اور قانونی طور پر اسٹریم کریں۔",
-    premiumTitle: "پریمیم مجموعہ",
+    premiumTitle: "پریمیم فلمیں",
     premiumSubtitle:
       "ہماری بہترین بحال شدہ فلمیں ایک جگہ — پریمیم کوڈ کے ساتھ بغیر حد، اشتہار کے بغیر اور ڈاؤن لوڈ کے ساتھ۔",
     premiumBadge: "پریمیم",

@@ -132,6 +132,42 @@ export default async function FilmsPage({
         </div>
       )}
 
+      {!query && (
+        <section className="mt-12 rounded-3xl border border-amber-500/30 bg-amber-500/[0.04] p-5 sm:p-7">
+          <FilmRail
+            title={dict.films.premiumTitle}
+            subtitle={dict.films.premiumSubtitle}
+            films={PREMIUM_FILMS}
+            locked={!status.unlocked}
+            dict={dict}
+          />
+
+          <div className="mt-6 rounded-2xl border border-amber-500/30 bg-background/40 p-4 sm:p-5">
+            <div className="flex items-start gap-2.5">
+              <Lock className="mt-0.5 h-4 w-4 shrink-0 text-amber-500" />
+              <div className="min-w-0 flex-1">
+                <p className="text-sm font-bold">{dict.films.premiumLocked}</p>
+                <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+                  {status.unlocked ? dict.films.unlockHint : dict.films.premiumLockNote}
+                </p>
+              </div>
+            </div>
+            <div className="mt-4">
+              <PremiumUnlock dict={dict} unlocked={status.unlocked} />
+            </div>
+            {!status.unlocked && (
+              <Link
+                href="/pricing#pay"
+                className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline"
+              >
+                <Ticket className="h-3.5 w-3.5" />
+                {dict.access.viewPlans}
+              </Link>
+            )}
+          </div>
+        </section>
+      )}
+
       <section className="mt-10">
         <div className="flex flex-wrap items-end justify-between gap-2">
           <div>
@@ -217,42 +253,6 @@ export default async function FilmsPage({
           {dict.films.streamNote}
         </p>
       </section>
-
-      {!query && (
-        <section className="mt-14 border-t border-border/60 pt-10">
-          <FilmRail
-            title={dict.films.premiumTitle}
-            subtitle={dict.films.premiumSubtitle}
-            films={PREMIUM_FILMS}
-            locked={!status.unlocked}
-            dict={dict}
-          />
-
-          <div className="mt-6 rounded-2xl border border-amber-500/30 bg-amber-500/5 p-4 sm:p-5">
-            <div className="flex items-start gap-2.5">
-              <Lock className="mt-0.5 h-4 w-4 shrink-0 text-amber-500" />
-              <div className="min-w-0 flex-1">
-                <p className="text-sm font-bold">{dict.films.premiumLocked}</p>
-                <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-                  {status.unlocked ? dict.films.unlockHint : dict.films.premiumLockNote}
-                </p>
-              </div>
-            </div>
-            <div className="mt-4">
-              <PremiumUnlock dict={dict} unlocked={status.unlocked} />
-            </div>
-            {!status.unlocked && (
-              <Link
-                href="/pricing#pay"
-                className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline"
-              >
-                <Ticket className="h-3.5 w-3.5" />
-                {dict.access.viewPlans}
-              </Link>
-            )}
-          </div>
-        </section>
-      )}
     </div>
   );
 }
