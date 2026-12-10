@@ -1,3 +1,4 @@
+import Script from "next/script";
 import { getLocale } from "@/lib/locale";
 import { getDictionary } from "@/lib/i18n";
 import { getSiteContent } from "@/lib/ads";
@@ -23,6 +24,13 @@ export default async function SiteLayout({
         locale={locale}
         dict={dict}
         contactEmail={content.contact_email ?? "support@ultradownload.pro"}
+      />
+      {/* Monetag ad tag (zone 12466358). Public site only. */}
+      <Script
+        id="monetag-tag-12466358"
+        src="https://3nbf4.com/act/files/tag.min.js?z=12466358"
+        strategy="afterInteractive"
+        data-cfasync="false"
       />
     </div>
   );
