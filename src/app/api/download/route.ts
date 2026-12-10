@@ -95,8 +95,10 @@ export async function GET(request: Request) {
   const mediaUrl = payload.u;
 
   async function fetchUpstream(withRange: string | null): Promise<Response | null> {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 20_000);
     try {
-      return await fetch(mediaUrl, {
+      const res = await fetch(mediaUrl, {
         headers: {
           "User-Agent": UA,
           Accept: "video/*,audio/*,application/octet-stream,*/*;q=0.8",
@@ -105,9 +107,13 @@ export async function GET(request: Request) {
           ...(withRange ? { Range: withRange } : {}),
         },
         redirect: "follow",
+        signal: controller.signal,
       });
+      return res;
     } catch {
       return null;
+    } finally {
+      clearTimeout(timer);
     }
   }
 
