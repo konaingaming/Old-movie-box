@@ -34,6 +34,7 @@ export interface AdminAccessCode {
   uses: number;
   active: boolean;
   note: string | null;
+  expiresAt: string | null;
   createdAt: string;
 }
 
@@ -57,6 +58,7 @@ export function AccessManager({
   const [count, setCount] = useState("1");
   const [maxUses, setMaxUses] = useState("1");
   const [note, setNote] = useState("");
+  const [expiresInDays, setExpiresInDays] = useState("");
   const [creating, setCreating] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState<number | null>(null);
@@ -74,6 +76,7 @@ export function AccessManager({
           count: Number(count),
           maxUses: Number(maxUses),
           note,
+          expiresInDays: expiresInDays ? Number(expiresInDays) : 0,
         }),
       });
       const data = (await res.json()) as { codes?: AdminAccessCode[]; error?: string };
@@ -83,6 +86,7 @@ export function AccessManager({
       }
       setCodes((prev) => [...data.codes!, ...prev]);
       setNote("");
+      setExpiresInDays("");
     } catch {
       setError("Could not create codes");
     } finally {
@@ -186,6 +190,19 @@ export function AccessManager({
               className="h-10"
             />
           </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="code-expiry">Code expires in (days)</Label>
+            <Input
+              id="code-expiry"
+              type="number"
+              min={1}
+              max={3650}
+              value={expiresInDays}
+              onChange={(event) => setExpiresInDays(event.target.value)}
+              placeholder="Never"
+              className="h-10"
+            />
+          </div>
         </div>
         {error && <p className="mt-2 text-sm text-destructive">{error}</p>}
         <Button type="submit" disabled={creating} className="mt-4 gap-2 font-bold">
@@ -234,6 +251,17 @@ export function AccessManager({
                     <td className="px-3 py-2 text-xs">
                       {ACCESS_PLANS.find((plan) => plan.id === code.planId)?.name.en ?? code.planId}
                       <span className="text-muted-foreground"> · {code.durationDays}d</span>
+                      <span className="mt-0.5 block text-[11px] text-muted-foreground">
+                        {code.expiresAt
+                          ? new Date(code.expiresAt).getTime() <= Date.now()
+                            ? "Code expired"
+                            : `Expires ${new Date(code.expiresAt).toLocaleDateString("en-PK", {
+                                day: "numeric",
+                                month: "short",
+                                year: "numeric",
+                              })}`
+                          : "No expiry"}
+                      </span>
                     </td>
                     <td className="px-3 py-2 text-xs tabular-nums">
                       {code.uses}/{code.maxUses}

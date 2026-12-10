@@ -25,6 +25,7 @@ export default async function AdminAccessPage() {
     uses: row.uses,
     active: row.active,
     note: row.note,
+    expiresAt: row.expiresAt ? row.expiresAt.toISOString() : null,
     createdAt: row.createdAt.toISOString(),
   }));
 

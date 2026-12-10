@@ -8,6 +8,7 @@ import { getCurrentUser } from "@/lib/session";
 import { FILMS_PER_PAGE, getFilmStatusFromCookies, searchFilms } from "@/lib/films";
 import { FAMOUS_FILMS, PREMIUM_FILMS } from "@/lib/classics";
 import { FilmRail } from "@/components/classic-rows";
+import { PremiumUnlock } from "@/components/premium-unlock";
 
 export const dynamic = "force-dynamic";
 
@@ -121,39 +122,13 @@ export default async function FilmsPage({
       </section>
 
       {!query && (
-        <div className="mt-10 space-y-10">
+        <div className="mt-10">
           <FilmRail
             title={dict.films.famousTitle}
             subtitle={dict.films.famousSubtitle}
             films={FAMOUS_FILMS}
             dict={dict}
           />
-
-          <FilmRail
-            title={dict.films.premiumTitle}
-            subtitle={dict.films.premiumSubtitle}
-            films={PREMIUM_FILMS}
-            locked={!status.unlocked}
-            dict={dict}
-          />
-
-          {!status.unlocked && (
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-500/30 bg-amber-500/5 px-4 py-3">
-              <div className="flex items-start gap-2.5">
-                <Lock className="mt-0.5 h-4 w-4 shrink-0 text-amber-500" />
-                <p className="text-xs leading-relaxed text-muted-foreground">
-                  {dict.films.premiumLockNote}
-                </p>
-              </div>
-              <Link
-                href="/pricing#pay"
-                className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-xl bg-primary px-4 text-sm font-bold text-primary-foreground transition-transform hover:scale-[1.02]"
-              >
-                <Ticket className="h-4 w-4" />
-                {dict.films.premiumUnlockCta}
-              </Link>
-            </div>
-          )}
         </div>
       )}
 
@@ -242,6 +217,42 @@ export default async function FilmsPage({
           {dict.films.streamNote}
         </p>
       </section>
+
+      {!query && (
+        <section className="mt-14 border-t border-border/60 pt-10">
+          <FilmRail
+            title={dict.films.premiumTitle}
+            subtitle={dict.films.premiumSubtitle}
+            films={PREMIUM_FILMS}
+            locked={!status.unlocked}
+            dict={dict}
+          />
+
+          <div className="mt-6 rounded-2xl border border-amber-500/30 bg-amber-500/5 p-4 sm:p-5">
+            <div className="flex items-start gap-2.5">
+              <Lock className="mt-0.5 h-4 w-4 shrink-0 text-amber-500" />
+              <div className="min-w-0 flex-1">
+                <p className="text-sm font-bold">{dict.films.premiumLocked}</p>
+                <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+                  {status.unlocked ? dict.films.unlockHint : dict.films.premiumLockNote}
+                </p>
+              </div>
+            </div>
+            <div className="mt-4">
+              <PremiumUnlock dict={dict} unlocked={status.unlocked} />
+            </div>
+            {!status.unlocked && (
+              <Link
+                href="/pricing#pay"
+                className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline"
+              >
+                <Ticket className="h-3.5 w-3.5" />
+                {dict.access.viewPlans}
+              </Link>
+            )}
+          </div>
+        </section>
+      )}
     </div>
   );
 }
