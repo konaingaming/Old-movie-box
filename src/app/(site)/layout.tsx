@@ -24,11 +24,11 @@ export default async function SiteLayout({
         dict={dict}
         contactEmail={content.contact_email ?? "support@ultradownload.pro"}
       />
-      {/* Monetag ad tag (zone 12466817). Rendered as a plain script so the
+      {/* Monetag ad tag (zone 12467280). Rendered as a plain script so the
           tag is present in the server HTML (needed for verification too). */}
       <script
         async
-        src="https://3nbf4.com/act/files/tag.min.js?z=12466817"
+        src="https://3nbf4.com/act/files/tag.min.js?z=12467280"
         data-cfasync="false"
       />
     </div>
