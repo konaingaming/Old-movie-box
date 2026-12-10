@@ -11,7 +11,7 @@ import {
   type AccessGrant,
 } from "./schema";
 import { FREE_DOWNLOAD_LIMIT, accessPlanById, formatPkr } from "./plans";
-import { notifyTelegram, paymentAlert } from "./notify";
+import { notifyOwner, paymentAlert } from "./notify";
 import { actionUrl } from "./action-token";
 import { ensureAccountCode } from "./account-code";
 
@@ -100,12 +100,11 @@ export async function resolveActiveGrant(
 
   const byVisitor = await getActiveGrantByVisitor(visitorHash);
   if (byVisitor) {
-    if (!byVisitor.userId) {
-      // A signed-in buyer keeps their pass on every device.
-      if (userId) await attachGrantToUser(byVisitor.id, userId);
-      return byVisitor;
-    }
-    if (!userId || byVisitor.userId === userId) return byVisitor;
+    // Never hand a device pass to a signed-in account unless it already
+    // belongs to that exact account. This stops a new/linked account from
+    // silently inheriting someone else's pass on a shared browser.
+    if (!userId) return byVisitor;
+    if (byVisitor.userId === userId) return byVisitor;
   }
 
   return null;
@@ -334,8 +333,9 @@ export async function redeemCode(
       };
     }
 
-    // 2) A code that is already registered inside the app — the unlock code
-    //    shown to a customer after they pay. These are stored on grants.
+    // 2) A display code that belongs to an existing pass. These are NOT
+    //    public coupons: only the owner of that pass may confirm access with
+    //    it, and it can never create or extend a free pass for anyone else.
     const [registered] = await db
       .select()
       .from(accessGrants)
@@ -348,6 +348,16 @@ export async function redeemCode(
       .limit(1);
 
     if (registered) {
+      const ownsByUser = Boolean(
+        uid && registered.userId && registered.userId === uid,
+      );
+      const ownsByVisitor = !registered.userId && registered.visitorHash === visitorHash;
+
+      if (!ownsByUser && !ownsByVisitor) {
+        await log("grant", "invalid", registered.planId);
+        return { ok: false, error: "invalid" };
+      }
+
       if (
         registered.expiresAt instanceof Date &&
         registered.expiresAt.getTime() <= Date.now()
@@ -356,38 +366,13 @@ export async function redeemCode(
         return { ok: false, error: "expired" };
       }
 
-      // If this visitor already has an active pass, don't stack extra days —
-      // just confirm access and report success.
-      const existing = uid
-        ? (await getActiveGrantByUser(uid)) ?? (await getActiveGrantByVisitor(visitorHash))
-        : await getActiveGrantByVisitor(visitorHash);
-
-      if (existing) {
-        await log("grant", "ok", registered.planId);
-        return {
-          ok: true,
-          status: await getAccessStatus(visitorHash, existing.token, uid),
-          grantToken: existing.token,
-          durationDays: 0,
-        };
-      }
-
-      const plan = accessPlanById(registered.planId);
-      const durationDays = plan?.durationDays ?? 0;
-      const grant = await grantAccess(
-        visitorHash,
-        registered.planId,
-        durationDays,
-        registered.codeId ?? null,
-        uid,
-      );
-
+      // Owner re-confirming an active pass: never grant extra days.
       await log("grant", "ok", registered.planId);
       return {
         ok: true,
-        status: await getAccessStatus(visitorHash, grant.token, uid),
-        grantToken: grant.token,
-        durationDays,
+        status: await getAccessStatus(visitorHash, registered.token, uid),
+        grantToken: registered.token,
+        durationDays: 0,
       };
     }
 
@@ -448,8 +433,9 @@ export async function createPaymentRequest(input: {
       })
       .returning();
 
-    // Instant ping to the owner's phone so a payment is approved within seconds.
-    void notifyTelegram(
+    // Instant ping to the owner's phone (Telegram + WhatsApp) so a payment
+    // is approved manually within seconds.
+    void notifyOwner(
       paymentAlert({
         name: created.name,
         email: created.email,
