@@ -34,7 +34,7 @@ const en = {
     hint: "Paste a YouTube, Facebook, Instagram, TikTok, X, Pinterest, Reddit, Vimeo or Dailymotion link — or any direct video/audio file link to download it.",
     pasteHint: "Your browser blocked clipboard access. Click the field and press Ctrl+V (⌘V on Mac), or long-press to paste.",
     disclaimer:
-      "ULTRA DOWNLOAD PRO never bypasses DRM, logins, private content or platform protections. Restricted platforms show an explanation instead of a download button.",
+      "Old Movie Box never bypasses DRM, logins, private content or platform protections. Restricted platforms show an explanation instead of a download button.",
   },
   platforms: {
     title: "Supported platforms",

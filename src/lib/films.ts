@@ -10,7 +10,7 @@ export const FREE_FILM_LIMIT = 10;
 export const DAILY_FREE_FILMS = 3;
 export const FILMS_PER_PAGE = 24;
 
-const UA = "UltraDownloadPro/1.0 (+film catalogue; public-domain and Creative Commons only)";
+const UA = "OldMovieBox/1.0 (+film catalogue; public-domain and Creative Commons only)";
 const SEARCH_TTL_MS = 5 * 60 * 1000;
 const DETAIL_TTL_MS = 10 * 60 * 1000;
 

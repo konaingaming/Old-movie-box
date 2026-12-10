@@ -2,14 +2,14 @@ import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "Privacy Policy",
-  description: "How ULTRA DOWNLOAD PRO handles data, analytics, local history and advertising.",
+  description: "How Old Movie Box handles data, analytics, local history and advertising.",
 };
 
 const sections = [
   {
     title: "What we collect",
     body: [
-      "ULTRA DOWNLOAD PRO collects the minimum needed to operate: anonymous page-view counts, the platform and outcome of links submitted for analysis, and aggregate download and advertisement statistics.",
+      "Old Movie Box collects the minimum needed to operate: anonymous page-view counts, the platform and outcome of links submitted for analysis, and aggregate download and advertisement statistics.",
       "We never require an account to analyze a link. The admin area uses a separate sign-in for site operators only.",
     ],
   },

@@ -129,7 +129,7 @@ export async function SiteFooter({
       <div className="border-t border-border/60">
         <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-6 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
           <p>
-            © {year} ULTRA DOWNLOAD PRO. {dict.footer.rights}
+            © {year} Old Movie Box. {dict.footer.rights}
           </p>
           <p className="flex items-center gap-2">
             <span className="inline-block h-1.5 w-1.5 rounded-full bg-primary" />

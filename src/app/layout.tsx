@@ -26,8 +26,8 @@ const siteUrl = process.env.BETTER_AUTH_URL ?? "https://ultradownload.pro";
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "ULTRA DOWNLOAD PRO — Free Films & Media Guide",
-    template: "%s | ULTRA DOWNLOAD PRO",
+    default: "Old Movie Box — Free Films & Media Guide",
+    template: "%s | Old Movie Box",
   },
   description:
     "Stream hand-picked public-domain and Creative Commons films for free, and explore a clear guide to major media platforms and legal downloads.",
@@ -37,14 +37,14 @@ export const metadata: Metadata = {
     "creative commons films",
     "media platform guide",
     "legal downloads",
-    "ULTRA DOWNLOAD PRO",
+    "Old Movie Box",
   ],
-  applicationName: "ULTRA DOWNLOAD PRO",
-  authors: [{ name: "ULTRA DOWNLOAD PRO" }],
+  applicationName: "Old Movie Box",
+  authors: [{ name: "Old Movie Box" }],
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",
-    title: "ULTRA DOWNLOAD",
+    title: "Old Movie Box",
   },
   icons: {
     icon: "/pwa-icon/192",
@@ -53,14 +53,14 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     url: siteUrl,
-    siteName: "ULTRA DOWNLOAD PRO",
-    title: "ULTRA DOWNLOAD PRO — Media Platform Guide",
+    siteName: "Old Movie Box",
+    title: "Old Movie Box — Media Platform Guide",
     description:
       "Learn what each platform allows and where to watch and download free or public-domain media legally.",
   },
   twitter: {
     card: "summary_large_image",
-    title: "ULTRA DOWNLOAD PRO",
+    title: "Old Movie Box",
     description: "A clear guide to media platforms and legal, free downloads — with a premium interface.",
   },
   robots: { index: true, follow: true },

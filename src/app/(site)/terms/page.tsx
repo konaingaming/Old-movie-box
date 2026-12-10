@@ -2,14 +2,14 @@ import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "Terms of Service",
-  description: "The rules for using ULTRA DOWNLOAD PRO and its authorized download features.",
+  description: "The rules for using Old Movie Box and its authorized download features.",
 };
 
 const sections = [
   {
     title: "Acceptable use",
     body: [
-      "ULTRA DOWNLOAD PRO helps you inspect public video metadata and download content when the platform and content owner allow it. You agree to use the service only for content you own, content licensed to you, or content the platform explicitly permits you to download.",
+      "Old Movie Box helps you inspect public video metadata and download content when the platform and content owner allow it. You agree to use the service only for content you own, content licensed to you, or content the platform explicitly permits you to download.",
       "You must not use the service to infringe copyright, bypass paywalls, access private content, or circumvent DRM or any platform protection.",
     ],
   },
@@ -40,7 +40,7 @@ const sections = [
   {
     title: "Limitation of liability",
     body: [
-      "To the maximum extent permitted by law, ULTRA DOWNLOAD PRO is not liable for any loss arising from your use of the service or from content downloaded through it. You are solely responsible for how you use downloaded material.",
+      "To the maximum extent permitted by law, Old Movie Box is not liable for any loss arising from your use of the service or from content downloaded through it. You are solely responsible for how you use downloaded material.",
     ],
   },
   {

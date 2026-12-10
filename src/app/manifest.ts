@@ -2,8 +2,8 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "ULTRA DOWNLOAD PRO — Free Films & Media Guide",
-    short_name: "ULTRA DOWNLOAD",
+    name: "Old Movie Box — Free Films & Media Guide",
+    short_name: "Old Movie Box",
     description:
       "Stream free public-domain and Creative Commons films, plus a clear guide to media platforms and legal downloads. Bilingual and mobile-first.",
     start_url: "/",

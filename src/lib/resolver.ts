@@ -9,7 +9,7 @@ import type { AnalyzeResult, VideoFormat } from "./types";
 import { signDownload } from "./signing";
 
 const UA =
-  "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36 UltraDownloadPro/1.0";
+  "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36 OldMovieBox/1.0";
 
 const TOKEN_TTL_MS = 10 * 60 * 1000;
 

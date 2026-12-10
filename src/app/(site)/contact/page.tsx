@@ -7,7 +7,7 @@ import { ContactForm } from "@/components/contact-form";
 
 export const metadata: Metadata = {
   title: "Contact Us",
-  description: "Contact ULTRA DOWNLOAD PRO about advertising, partnerships or content removal.",
+  description: "Contact Old Movie Box about advertising, partnerships or content removal.",
 };
 
 export default async function ContactPage() {

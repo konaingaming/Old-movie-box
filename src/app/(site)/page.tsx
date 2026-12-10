@@ -19,7 +19,7 @@ import { AdCard } from "@/components/ad-card";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "ULTRA DOWNLOAD PRO — Free Films & Media Guide",
+  title: "Old Movie Box — Free Films & Media Guide",
   description:
     "Watch hand-picked public-domain and Creative Commons films free, then explore supported media platforms and legal download sources.",
   alternates: { canonical: "/" },
