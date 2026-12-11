@@ -41,7 +41,7 @@ export function verifyActionToken(token: string | null | undefined): number | nu
 }
 
 export function actionUrl(requestId: number, baseUrl?: string): string {
-  const base = baseUrl ?? process.env.BETTER_AUTH_URL ?? "";
+  const base = baseUrl ?? process.env.BETTER_AUTH_URL ?? process.env.URL ?? "";
   const path = `/pay/${requestId}?t=${encodeURIComponent(createActionToken(requestId))}`;
   return base ? `${base}${path}` : path;
 }

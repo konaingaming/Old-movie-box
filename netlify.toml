@@ -4,6 +4,7 @@
 
 [build.environment]
   NODE_VERSION = "20"
+  BUN_VERSION = "1.4.5"
   NEXT_TELEMETRY_DISABLED = "1"
 
 [[plugins]]

@@ -56,13 +56,16 @@ export const auth = betterAuth({
     },
   },
   baseURL: isProduction
-    ? process.env.BETTER_AUTH_URL
+    ? process.env.BETTER_AUTH_URL ?? process.env.URL
     : {
         allowedHosts: ["localhost:*", "*.app", "*.dev", "*.ai", "*.e2b.app"],
         fallback: process.env.BETTER_AUTH_URL,
       },
   trustedOrigins: isProduction
-    ? [process.env.BETTER_AUTH_URL ?? "https://ultradownload.pro"]
+    ? [
+        process.env.BETTER_AUTH_URL ?? "https://ultradownload.pro",
+        ...(process.env.URL ? [process.env.URL] : []),
+      ]
     : [
         "http://localhost:4000",
         "https://*.app",

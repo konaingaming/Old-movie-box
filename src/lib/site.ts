@@ -8,6 +8,7 @@
 export const siteUrl =
   process.env.NEXT_PUBLIC_SITE_URL ??
   process.env.BETTER_AUTH_URL ??
+  process.env.URL ??
   "https://ultradownload.pro";
 
 /** Google Search Console HTML-tag verification code (content value only). */
