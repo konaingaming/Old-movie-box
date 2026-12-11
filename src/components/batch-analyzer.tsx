@@ -75,7 +75,6 @@ export function BatchAnalyzer({
     return null;
   }
 
-  const limitReached = Boolean(access && !access.unlocked && access.remaining <= 0);
   const parsedCount = parseLinks(text).length;
 
   function errorMessage(code?: string): string {
@@ -197,7 +196,8 @@ export function BatchAnalyzer({
     const format = result?.formats[0];
     if (!result || !format) return;
 
-    if (limitReached) {
+    const current = access ?? (await refreshAccess());
+    if (!current?.unlocked) {
       setPaywallOpen(true);
       return;
     }
@@ -245,7 +245,7 @@ export function BatchAnalyzer({
       });
       toast.success(`${dict.result.downloadStarted} · ${format.quality}`);
       const next = await refreshAccess();
-      if (next && !next.unlocked && next.remaining <= 0) setPaywallOpen(true);
+      if (next && !next.unlocked) setPaywallOpen(true);
     } catch {
       toast.error(dict.result.downloadFailed);
     } finally {

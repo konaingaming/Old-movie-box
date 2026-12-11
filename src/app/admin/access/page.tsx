@@ -58,8 +58,9 @@ export default async function AdminAccessPage() {
       <div>
         <h1 className="text-2xl font-extrabold tracking-tight">Access passes</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Every visitor gets 10 free downloads. After that they need a pass — generate a code once their
-          payment is confirmed. Every code a customer enters is recorded below.
+          Downloads require an active pass — there is no free download allowance. Watching stays free
+          with a daily limit. Generate a code once a payment is confirmed. Every code a customer
+          enters is recorded below.
         </p>
       </div>
       <AccessManager initialCodes={initialCodes} grants={grants} redemptions={redemptions} />

@@ -55,7 +55,9 @@ export async function GET(request: Request) {
   const passToken = await readPassToken();
   const userId = await getCurrentUserId();
   const access = await getAccessStatus(visitorHash, passToken, userId);
-  if (!access.unlocked && access.remaining <= 0) {
+  // Downloads are a members-only feature: even a single download needs an
+  // active pass. Watching stays free (with a limit), downloading does not.
+  if (!access.unlocked) {
     return NextResponse.json(
       {
         error: "paywall",

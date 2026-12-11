@@ -135,9 +135,6 @@ export function VideoAnalyzer({
         if (cancelled || !data) return;
         const next = data as AccessStatus;
         setAccess(next);
-        if (!next.unlocked && next.remaining <= 0) {
-          setPaywallOpen(true);
-        }
       })
       .catch(() => {});
     return () => {
@@ -158,8 +155,6 @@ export function VideoAnalyzer({
     }
     return null;
   }
-
-  const limitReached = Boolean(access && !access.unlocked && access.remaining <= 0);
 
   function errorMessage(code?: string): string {
     switch (code) {
@@ -269,7 +264,10 @@ export function VideoAnalyzer({
     sizeBytes: number | null,
   ) {
     if (!result) return;
-    if (limitReached) {
+    // Downloads are members-only. Make sure we know the access state before
+    // doing anything (including the large-file direct-open path).
+    const current = access ?? (await refreshAccess());
+    if (!current?.unlocked) {
       setPaywallOpen(true);
       return;
     }
@@ -314,7 +312,7 @@ export function VideoAnalyzer({
       });
       toast.success(`${dict.result.downloadStarted} · ${quality}`);
       const next = await refreshAccess();
-      if (next && !next.unlocked && next.remaining <= 0) {
+      if (next && !next.unlocked) {
         setPaywallOpen(true);
       }
     } catch {

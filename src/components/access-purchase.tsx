@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Check, CheckCircle2, Copy, ImagePlus, Loader2, LogOut, MessageCircle, QrCode, RefreshCw, Send, ShieldCheck, Ticket, UploadCloud } from "lucide-react";
+import { Check, CheckCircle2, Copy, ImagePlus, Loader2, Lock, LogOut, MessageCircle, QrCode, RefreshCw, Send, ShieldCheck, Ticket, UploadCloud } from "lucide-react";
 import { paymentWhatsappMessage, whatsappLink } from "@/lib/whatsapp";
 import { GoogleSignInButton } from "@/components/google-sign-in";
 import { authClient } from "@/lib/auth-client";
@@ -15,8 +15,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { ACCESS_PLANS, formatPkr, type AccessPlan } from "@/lib/plans";
 import type { AccessStatus } from "@/lib/access";
 import type { Dictionary, Locale } from "@/lib/i18n";
-
-const TILL_ID = "98388088";
+import { PAYMENT, formatMobile } from "@/lib/payment";
 
 export function AccessPurchase({
   dict,
@@ -326,20 +325,17 @@ function StatusBanner({
   }
 
   return (
-    <div className="rounded-2xl border border-border/70 bg-card/50 p-4">
-      <div className="flex items-center justify-between gap-3 text-sm">
-        <span className="font-semibold">
-          {status.used} {dict.access.of} {status.limit} {dict.access.usageLabel.toLowerCase()}
+    <div className="rounded-2xl border border-primary/30 bg-primary/5 p-4">
+      <div className="flex items-start gap-3">
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-primary/30 bg-primary/10 text-primary">
+          <Lock className="h-4 w-4" />
         </span>
-        <span className="text-xs text-muted-foreground">
-          {status.remaining} {dict.access.freeLeft}
-        </span>
-      </div>
-      <div className="mt-2 h-2 overflow-hidden rounded-full bg-secondary">
-        <div
-          className={`h-full rounded-full ${status.remaining === 0 ? "bg-destructive" : "bg-primary"}`}
-          style={{ width: `${Math.min(100, (status.used / status.limit) * 100)}%` }}
-        />
+        <div className="min-w-0">
+          <p className="text-sm font-bold">{dict.access.downloadsLockedTitle}</p>
+          <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+            {dict.access.downloadsLockedDesc}
+          </p>
+        </div>
       </div>
     </div>
   );
@@ -350,7 +346,7 @@ function PaymentQr({ dict }: { dict: Dictionary }) {
 
   async function copy() {
     try {
-      await navigator.clipboard.writeText(TILL_ID);
+      await navigator.clipboard.writeText(PAYMENT.tillId);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
@@ -362,8 +358,8 @@ function PaymentQr({ dict }: { dict: Dictionary }) {
     <div className="mx-auto w-full max-w-[260px]">
       <div className="overflow-hidden rounded-2xl border border-border/70 bg-white p-2 shadow-lg">
         <Image
-          src="/payments/jazzcash-qr.jpg"
-          alt="JazzCash and Raast payment QR for SHAGUFTA Shop"
+          src={PAYMENT.qr}
+          alt={`JazzCash and Raast payment QR for ${PAYMENT.shopName}`}
           width={460}
           height={618}
           className="h-auto w-full rounded-xl object-contain"
@@ -374,7 +370,7 @@ function PaymentQr({ dict }: { dict: Dictionary }) {
           {dict.advertise.paymentTill} · {dict.advertise.paymentShop}
         </p>
         <div className="mt-1 flex items-center justify-between gap-2">
-          <span className="font-mono text-base font-bold tracking-[0.15em]">{TILL_ID}</span>
+          <span className="font-mono text-base font-bold tracking-[0.15em]">{PAYMENT.tillId}</span>
           <Button
             type="button"
             variant="ghost"
@@ -387,6 +383,51 @@ function PaymentQr({ dict }: { dict: Dictionary }) {
           </Button>
         </div>
       </div>
+      <div className="mt-2 grid gap-2">
+        <CopyNumber label={dict.advertise.paymentJazzcash} value={PAYMENT.jazzcash} dict={dict} />
+        <CopyNumber label={dict.advertise.paymentEasypaisa} value={PAYMENT.easypaisa} dict={dict} />
+      </div>
+    </div>
+  );
+}
+
+function CopyNumber({
+  label,
+  value,
+  dict,
+}: {
+  label: string;
+  value: string;
+  dict: Dictionary;
+}) {
+  const [copied, setCopied] = useState(false);
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(value);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      setCopied(false);
+    }
+  }
+
+  return (
+    <div className="flex items-center justify-between gap-2 rounded-xl border border-border/70 bg-background/70 px-2.5 py-2">
+      <div>
+        <p className="text-[10px] uppercase tracking-wider text-muted-foreground">{label}</p>
+        <p className="font-mono text-sm font-bold tracking-[0.12em]">{formatMobile(value)}</p>
+      </div>
+      <Button
+        type="button"
+        variant="ghost"
+        size="sm"
+        onClick={copy}
+        className="h-7 gap-1 px-2 text-[11px]"
+        aria-label={`${dict.advertise.paymentCopy}: ${label}`}
+      >
+        {copied ? <Check className="h-3.5 w-3.5 text-primary" /> : <Copy className="h-3.5 w-3.5" />}
+      </Button>
     </div>
   );
 }

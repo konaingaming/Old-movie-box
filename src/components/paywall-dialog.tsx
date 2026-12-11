@@ -15,10 +15,9 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ACCESS_PLANS, formatPkr, type AccessPlan } from "@/lib/plans";
+import { PAYMENT, formatMobile } from "@/lib/payment";
 import type { AccessStatus } from "@/lib/access";
 import type { Dictionary, Locale } from "@/lib/i18n";
-
-const TILL_ID = "98388088";
 
 export function PaywallDialog({
   open,
@@ -75,7 +74,7 @@ export function PaywallDialog({
 
   async function copyTill() {
     try {
-      await navigator.clipboard.writeText(TILL_ID);
+      await navigator.clipboard.writeText(PAYMENT.tillId);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
@@ -180,8 +179,8 @@ export function PaywallDialog({
           <div className="grid gap-3 rounded-2xl border border-border/70 bg-card/60 p-3 sm:grid-cols-[110px_1fr]">
             <div className="overflow-hidden rounded-xl border border-border/70 bg-white p-1.5">
               <Image
-                src="/payments/jazzcash-qr.jpg"
-                alt="JazzCash and Raast payment QR"
+                src={PAYMENT.qr}
+                alt={`JazzCash and Raast payment QR for ${PAYMENT.shopName}`}
                 width={460}
                 height={618}
                 className="h-auto w-full"
@@ -190,7 +189,7 @@ export function PaywallDialog({
             <div className="flex flex-col justify-center gap-2">
               <p className="text-xs text-muted-foreground">{dict.access.paySubtitle}</p>
               <div className="flex items-center justify-between gap-2 rounded-lg border border-border/70 bg-background/60 px-2.5 py-1.5">
-                <span className="font-mono text-sm font-bold tracking-[0.12em]">{TILL_ID}</span>
+                <span className="font-mono text-sm font-bold tracking-[0.12em]">{PAYMENT.tillId}</span>
                 <Button
                   type="button"
                   variant="ghost"
@@ -201,6 +200,24 @@ export function PaywallDialog({
                   {copied ? <Check className="h-3 w-3 text-primary" /> : <Copy className="h-3 w-3" />}
                   {copied ? dict.advertise.paymentCopied : dict.advertise.paymentCopy}
                 </Button>
+              </div>
+              <div className="grid grid-cols-2 gap-2 text-[11px]">
+                <div className="rounded-lg border border-border/70 bg-background/60 px-2.5 py-1.5">
+                  <p className="text-[10px] uppercase tracking-wider text-muted-foreground">
+                    {dict.advertise.paymentJazzcash}
+                  </p>
+                  <p className="font-mono font-bold tracking-[0.08em]">
+                    {formatMobile(PAYMENT.jazzcash)}
+                  </p>
+                </div>
+                <div className="rounded-lg border border-border/70 bg-background/60 px-2.5 py-1.5">
+                  <p className="text-[10px] uppercase tracking-wider text-muted-foreground">
+                    {dict.advertise.paymentEasypaisa}
+                  </p>
+                  <p className="font-mono font-bold tracking-[0.08em]">
+                    {formatMobile(PAYMENT.easypaisa)}
+                  </p>
+                </div>
               </div>
               <div className="flex flex-wrap items-center gap-2">
                 <span className="inline-flex items-center gap-1 rounded-md bg-primary/10 px-2 py-1 text-[11px] font-semibold text-primary">
@@ -300,11 +317,6 @@ export function PaywallDialog({
                 className={`text-xs ${message.tone === "ok" ? "text-primary" : "text-destructive"}`}
               >
                 {message.text}
-              </p>
-            )}
-            {status && status.used > 0 && (
-              <p className="text-[11px] text-muted-foreground">
-                {status.used} {dict.access.of} {status.limit} {dict.access.usageLabel.toLowerCase()}
               </p>
             )}
           </form>
