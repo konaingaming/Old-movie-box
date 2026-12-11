@@ -4,6 +4,7 @@ import {
   ChevronDown,
   Film,
   Lock,
+  Play,
   ShieldCheck,
   Sparkles,
   Zap,
@@ -136,6 +137,31 @@ export default async function HomePage() {
       </section>
 
       <AdSlot position="homepage_banner" locale={locale} className="mx-auto max-w-6xl px-4 pb-4" />
+
+      {/* Reels promo */}
+      <section className="px-4">
+        <Link
+          href="/reels"
+          className="group relative mx-auto flex max-w-6xl items-center justify-between gap-4 overflow-hidden rounded-3xl border border-primary/30 bg-[radial-gradient(circle_at_15%_50%,color-mix(in_srgb,var(--brand)_24%,transparent),transparent_60%)] p-5 transition-colors hover:border-primary/60 sm:p-7"
+        >
+          <div className="relative z-10 min-w-0">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/20 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-primary">
+              <Sparkles className="h-3 w-3" /> New
+            </span>
+            <h2 className="mt-2 text-xl font-extrabold tracking-tight sm:text-2xl">
+              {locale === "ur" ? "ریلز — سوائپ کریں اور فلم دیکھیں" : "Reels — swipe & watch"}
+            </h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              {locale === "ur"
+                ? "فل سکرین کلاسک فلمیں، ٹیپ کریں اور فوراً چلائیں۔ مفت، کوئی سائن اپ نہیں۔"
+                : "Full-screen free classics. Tap to play instantly — no sign-up."}
+            </p>
+          </div>
+          <span className="relative z-10 flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-[0_0_40px_-8px_var(--brand)] transition-transform group-hover:scale-110">
+            <Play className="ms-0.5 h-6 w-6 fill-current" />
+          </span>
+        </Link>
+      </section>
 
       {/* Films */}
       <section className="py-10">

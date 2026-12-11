@@ -62,6 +62,11 @@ export async function SiteFooter({
               </Link>
             </li>
             <li>
+              <Link href="/reels" className="text-foreground/80 transition-colors hover:text-primary">
+                {dict.nav.reels}
+              </Link>
+            </li>
+            <li>
               <Link href="/#platforms" className="text-foreground/80 transition-colors hover:text-primary">
                 {dict.nav.platforms}
               </Link>

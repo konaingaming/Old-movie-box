@@ -22,7 +22,7 @@ export default async function SiteLayout({
       <SiteFooter
         locale={locale}
         dict={dict}
-        contactEmail={content.contact_email ?? "support@ultradownload.pro"}
+        contactEmail={content.contact_email ?? "daniyal2244@gmail.com"}
       />
       {/* Monetag ad tag (zone 12467280). Rendered as a plain script so the
           tag is present in the server HTML (needed for verification too). */}
