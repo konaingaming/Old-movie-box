@@ -45,6 +45,7 @@ ideavo-build.log
 
 # environment variables
 .env
+netlify-env.txt
 .env*.local
 .env.development.local
 .env.test.local
