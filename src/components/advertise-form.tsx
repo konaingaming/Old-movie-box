@@ -33,6 +33,7 @@ export function AdvertiseForm({
   const [budget, setBudget] = useState("");
   const [txn, setTxn] = useState("");
   const [message, setMessage] = useState("");
+  const [html, setHtml] = useState("");
   const [loading, setLoading] = useState(false);
   const [sent, setSent] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -49,7 +50,7 @@ export function AdvertiseForm({
       const res = await fetch("/api/advertise", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, email, company, website, plan, budget, txn, message }),
+        body: JSON.stringify({ name, email, company, website, plan, budget, txn, message, html }),
       });
       if (!res.ok) {
         setError(dict.advertise.error);
@@ -64,6 +65,7 @@ export function AdvertiseForm({
       setBudget("");
       setTxn("");
       setMessage("");
+      setHtml("");
     } catch {
       setError(dict.advertise.error);
     } finally {
@@ -185,6 +187,19 @@ export function AdvertiseForm({
           maxLength={3000}
           required
         />
+      </div>
+      <div className="space-y-1.5">
+        <Label htmlFor="ad-html">{dict.advertise.adCode}</Label>
+        <Textarea
+          id="ad-html"
+          value={html}
+          onChange={(e) => setHtml(e.target.value)}
+          placeholder={dict.advertise.adCodePlaceholder}
+          rows={4}
+          maxLength={20000}
+          className="font-mono text-xs"
+        />
+        <p className="text-[11px] text-muted-foreground">{dict.advertise.adCodeHint}</p>
       </div>
       {error && (
         <p role="alert" className="text-sm text-destructive">

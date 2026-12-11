@@ -13,6 +13,7 @@ export async function getActiveAds(position: string): Promise<AdRow[]> {
     .where(
       and(
         eq(advertisements.position, position),
+        eq(advertisements.status, "approved"),
         eq(advertisements.enabled, true),
         or(isNull(advertisements.startDate), lte(advertisements.startDate, now)),
         or(isNull(advertisements.endDate), gte(advertisements.endDate, now)),

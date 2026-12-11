@@ -44,6 +44,8 @@ export async function POST(request: Request) {
         imageUrl,
         destinationUrl: destination,
         position: input.position,
+        html: input.html?.trim() || null,
+        status: input.status ?? "approved",
         enabled: input.enabled ?? true,
         startDate: input.startDate ? new Date(input.startDate) : null,
         endDate: input.endDate ? new Date(input.endDate) : null,

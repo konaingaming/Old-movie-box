@@ -71,6 +71,13 @@
       "when": 1796892730787,
       "tag": "0009_remarkable_maximus",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796984008961,
+      "tag": "0010_misty_daimon_hellstrom",
+      "breakpoints": true
     }
   ]
 }

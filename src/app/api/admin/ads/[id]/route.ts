@@ -45,6 +45,8 @@ export async function PATCH(
   if (input.title !== undefined) patch.title = input.title;
   if (input.description !== undefined) patch.description = input.description ?? null;
   if (input.position !== undefined) patch.position = input.position;
+  if (input.html !== undefined) patch.html = input.html?.trim() || null;
+  if (input.status !== undefined) patch.status = input.status;
   if (input.enabled !== undefined) patch.enabled = input.enabled;
   if (input.startDate !== undefined) {
     patch.startDate = input.startDate ? new Date(input.startDate) : null;

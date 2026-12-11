@@ -15,6 +15,7 @@ import { PLATFORMS, type DownloadPolicy } from "@/lib/platforms";
 import { PlatformBadge, PlatformIcon } from "@/components/platform-icon";
 import { AdSlot } from "@/components/ad-slot";
 import { AdCard } from "@/components/ad-card";
+import { AdHtml } from "@/components/ad-html";
 
 export const dynamic = "force-dynamic";
 
@@ -265,20 +266,24 @@ export default async function HomePage() {
               </h2>
             </div>
             <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {sponsored.slice(0, 3).map((ad) => (
-                <AdCard
-                  key={ad.id}
-                  ad={{
-                    id: ad.id,
-                    title: ad.title,
-                    description: ad.description,
-                    imageUrl: ad.imageUrl,
-                    position: ad.position,
-                  }}
-                  locale={locale}
-                  variant="card"
-                />
-              ))}
+              {sponsored.slice(0, 3).map((ad) =>
+                ad.html ? (
+                  <AdHtml key={ad.id} html={ad.html} />
+                ) : (
+                  <AdCard
+                    key={ad.id}
+                    ad={{
+                      id: ad.id,
+                      title: ad.title,
+                      description: ad.description,
+                      imageUrl: ad.imageUrl,
+                      position: ad.position,
+                    }}
+                    locale={locale}
+                    variant="card"
+                  />
+                ),
+              )}
             </div>
           </div>
         </section>

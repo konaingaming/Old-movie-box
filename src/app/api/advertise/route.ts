@@ -1,8 +1,9 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
-import { contactMessages } from "@/lib/schema";
+import { advertisements } from "@/lib/schema";
 import { clientKey, rateLimit } from "@/lib/analytics";
 import { AD_PLANS } from "@/lib/ad-plans";
+import { safeDestination } from "@/lib/validation";
 
 export const runtime = "nodejs";
 
@@ -30,9 +31,8 @@ export async function POST(request: Request) {
   const company = text(body.company, 160);
   const website = text(body.website, 300);
   const planId = text(body.plan, 60);
-  const budget = text(body.budget, 60);
-  const txn = text(body.txn, 80);
   const details = text(body.message, 3000);
+  const html = text(body.html, 20000);
 
   if (!name || !email || !company || !details) {
     return NextResponse.json({ error: "required" }, { status: 400 });
@@ -42,26 +42,26 @@ export async function POST(request: Request) {
   }
 
   const plan = AD_PLANS.find((item) => item.id === planId);
-  const lines = [
-    "[Advertising inquiry]",
-    `Company: ${company}`,
-    `Placement: ${plan ? `${plan.name.en} ($${plan.price}/mo)` : planId || "Not selected"}`,
-    website ? `Website: ${website}` : null,
-    budget ? `Budget: ${budget}` : null,
-    txn ? `Transaction ID: ${txn}` : null,
-    "",
-    details,
-  ].filter((line): line is string => line !== null);
+  const position = plan?.position ?? "homepage_banner";
+  const destination = safeDestination(website) ?? "/";
 
   try {
-    await db.insert(contactMessages).values({
-      name,
-      email,
-      message: lines.join("\n"),
-    });
+    const [created] = await db
+      .insert(advertisements)
+      .values({
+        title: company,
+        description: details,
+        html: html || null,
+        destinationUrl: destination,
+        position,
+        status: "pending",
+        enabled: false,
+        requesterName: name,
+        requesterEmail: email,
+      })
+      .returning({ id: advertisements.id });
+    return NextResponse.json({ ok: true, id: created.id });
   } catch {
     return NextResponse.json({ error: "failed" }, { status: 500 });
   }
-
-  return NextResponse.json({ ok: true });
 }

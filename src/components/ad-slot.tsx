@@ -1,5 +1,6 @@
 import { getActiveAds } from "@/lib/ads";
 import { AdCard } from "./ad-card";
+import { AdHtml } from "./ad-html";
 import type { AdPosition } from "@/lib/types";
 
 export async function AdSlot({
@@ -36,20 +37,24 @@ export async function AdSlot({
   return (
     <div className={className}>
       <div className={resolved === "card" ? "grid gap-4 sm:grid-cols-2 lg:grid-cols-3" : "space-y-3"}>
-        {ads.slice(0, limit).map((ad) => (
-          <AdCard
-            key={ad.id}
-            ad={{
-              id: ad.id,
-              title: ad.title,
-              description: ad.description,
-              imageUrl: ad.imageUrl,
-              position: ad.position,
-            }}
-            locale={locale}
-            variant={resolved}
-          />
-        ))}
+        {ads.slice(0, limit).map((ad) =>
+          ad.html ? (
+            <AdHtml key={ad.id} html={ad.html} />
+          ) : (
+            <AdCard
+              key={ad.id}
+              ad={{
+                id: ad.id,
+                title: ad.title,
+                description: ad.description,
+                imageUrl: ad.imageUrl,
+                position: ad.position,
+              }}
+              locale={locale}
+              variant={resolved}
+            />
+          ),
+        )}
       </div>
     </div>
   );

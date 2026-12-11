@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import {
   AlertCircle,
   BarChart3,
+  CheckCircle2,
   Eye,
   ImagePlus,
   Loader2,
@@ -13,6 +14,7 @@ import {
   Plus,
   Trash2,
   X,
+  XCircle,
 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -53,6 +55,10 @@ export interface AdminAd {
   imageUrl: string | null;
   destinationUrl: string;
   position: string;
+  html: string | null;
+  status: string;
+  requesterName: string | null;
+  requesterEmail: string | null;
   enabled: boolean;
   startDate: string | null;
   endDate: string | null;
@@ -119,6 +125,29 @@ export function AdsManager({ initialAds }: { initialAds: AdminAd[] }) {
     }
   }
 
+  async function review(ad: AdminAd, status: "approved" | "rejected") {
+    setBusyId(ad.id);
+    try {
+      const res = await fetch(`/api/admin/ads/${ad.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status, enabled: status === "approved" }),
+      });
+      if (!res.ok) throw new Error();
+      setAds((prev) =>
+        prev.map((item) =>
+          item.id === ad.id ? { ...item, status, enabled: status === "approved" } : item,
+        ),
+      );
+      toast.success(status === "approved" ? "Advertisement approved and live" : "Advertisement rejected");
+      router.refresh();
+    } catch {
+      toast.error("Could not update the request");
+    } finally {
+      setBusyId(null);
+    }
+  }
+
   async function remove() {
     if (!deleting) return;
     setBusyId(deleting.id);
@@ -157,6 +186,8 @@ export function AdsManager({ initialAds }: { initialAds: AdminAd[] }) {
           <Plus className="h-4 w-4" /> New advertisement
         </Button>
       </div>
+
+      <PendingRequests ads={ads.filter((ad) => ad.status === "pending")} busyId={busyId} onReview={review} />
 
       <div className="grid gap-3 sm:grid-cols-4">
         {[
@@ -222,6 +253,11 @@ export function AdsManager({ initialAds }: { initialAds: AdminAd[] }) {
                     >
                       {ad.enabled ? "Active" : "Paused"}
                     </span>
+                    {ad.status !== "approved" && (
+                      <span className="rounded-full bg-amber-500/15 px-2 py-0.5 text-[10px] font-semibold uppercase text-amber-500">
+                        {ad.status}
+                      </span>
+                    )}
                   </div>
                   {ad.description && (
                     <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">{ad.description}</p>
@@ -305,6 +341,73 @@ export function AdsManager({ initialAds }: { initialAds: AdminAd[] }) {
   );
 }
 
+function PendingRequests({
+  ads,
+  busyId,
+  onReview,
+}: {
+  ads: AdminAd[];
+  busyId: number | null;
+  onReview: (ad: AdminAd, status: "approved" | "rejected") => void;
+}) {
+  if (!ads.length) return null;
+  return (
+    <div className="space-y-3 rounded-2xl border border-amber-500/30 bg-amber-500/5 p-4">
+      <div className="flex items-center gap-2">
+        <span className="rounded-full bg-amber-500/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-amber-500">
+          {ads.length} pending
+        </span>
+        <h2 className="text-sm font-bold">Ad requests awaiting review</h2>
+      </div>
+      <div className="grid gap-3">
+        {ads.map((ad) => (
+          <div key={ad.id} className="rounded-xl border border-border/70 bg-card/70 p-4">
+            <div className="flex flex-wrap items-center gap-2">
+              <h3 className="text-sm font-bold">{ad.title}</h3>
+              <span className="rounded-full border border-border/70 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
+                {positionLabel(ad.position)}
+              </span>
+            </div>
+            <p className="mt-1 text-[11px] text-muted-foreground">
+              {ad.requesterName ?? "—"}
+              {ad.requesterEmail ? ` · ${ad.requesterEmail}` : ""}
+            </p>
+            {ad.description && (
+              <p className="mt-1 whitespace-pre-wrap text-xs text-muted-foreground">{ad.description}</p>
+            )}
+            {ad.html && (
+              <pre className="mt-2 max-h-40 overflow-auto rounded-lg border border-border/60 bg-background/60 p-2 text-[11px] text-muted-foreground">
+                <code>{ad.html}</code>
+              </pre>
+            )}
+            <div className="mt-3 flex flex-wrap gap-2">
+              <Button
+                size="sm"
+                className="gap-1.5"
+                disabled={busyId === ad.id}
+                onClick={() => onReview(ad, "approved")}
+              >
+                {busyId === ad.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <CheckCircle2 className="h-3.5 w-3.5" />}
+                Accept
+              </Button>
+              <Button
+                size="sm"
+                variant="outline"
+                className="gap-1.5 text-destructive"
+                disabled={busyId === ad.id}
+                onClick={() => onReview(ad, "rejected")}
+              >
+                <XCircle className="h-3.5 w-3.5" />
+                Reject
+              </Button>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function AdForm({
   ad,
   onCancel,
@@ -319,6 +422,7 @@ function AdForm({
   const [destinationUrl, setDestinationUrl] = useState(ad?.destinationUrl ?? "");
   const [position, setPosition] = useState(ad?.position ?? "homepage_banner");
   const [imageUrl, setImageUrl] = useState(ad?.imageUrl ?? "");
+  const [html, setHtml] = useState(ad?.html ?? "");
   const [enabled, setEnabled] = useState(ad?.enabled ?? true);
   const [startDate, setStartDate] = useState(toLocalInput(ad?.startDate ?? null));
   const [endDate, setEndDate] = useState(toLocalInput(ad?.endDate ?? null));
@@ -379,6 +483,7 @@ function AdForm({
         destinationUrl: destinationUrl.trim(),
         position,
         imageUrl: imageUrl.trim() || null,
+        html: html.trim() || null,
         enabled,
         startDate: startDate || null,
         endDate: endDate || null,
@@ -540,9 +645,23 @@ function AdForm({
         )}
       </div>
 
+      <div className="space-y-1.5">
+        <Label htmlFor="ad-html">Ad code / script (optional)</Label>
+        <Textarea
+          id="ad-html"
+          value={html}
+          onChange={(e) => setHtml(e.target.value)}
+          placeholder="<script src=…></script> or raw HTML banner"
+          rows={4}
+          className="font-mono text-xs"
+        />
+        <p className="text-[11px] text-muted-foreground">
+          If provided, this HTML/script renders in the chosen slot instead of the card.
+        </p>
+      </div>
+
       {error && (
-        <p role="alert" className="flex items-start gap-2 rounded-lg border border-destructive/40 bg-destructive/10 p-2.5 text-xs text-destructive">
-          <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+        <p role="alert" className="flex items-start gap-2 rounded-lg border border-destructive/40 bg-destructive/10 p-2.5 text-xs text-destructive">          <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
           {error}
         </p>
       )}

@@ -9,6 +9,8 @@ export const adInputSchema = z.object({
   imageUrl: z.string().trim().max(2000).optional().nullable(),
   destinationUrl: z.string().trim().min(1, "Destination URL is required").max(2000),
   position: z.enum(positions),
+  html: z.string().trim().max(20000).optional().nullable(),
+  status: z.enum(["pending", "approved", "rejected"]).optional(),
   enabled: z.boolean().optional(),
   startDate: z.string().trim().optional().nullable(),
   endDate: z.string().trim().optional().nullable(),
