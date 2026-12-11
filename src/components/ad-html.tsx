@@ -24,5 +24,5 @@ export function AdHtml({ html, className }: { html: string; className?: string }
     }
   }, [html]);
 
-  return <div ref={ref} className={className} />;
+  return <div ref={ref} className={className ? `max-w-full overflow-hidden ${className}` : "max-w-full overflow-hidden"} />;
 }

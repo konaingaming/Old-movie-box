@@ -42,7 +42,7 @@ export function LanguageToggle({
       aria-label={`Switch language to ${label}`}
     >
       <Languages className="h-4 w-4" />
-      <span className={next === "ur" ? "font-[family-name:var(--font-urdu)]" : ""}>
+      <span className={`hidden sm:inline ${next === "ur" ? "font-[family-name:var(--font-urdu)]" : ""}`}>
         {pending ? "…" : label}
       </span>
     </Button>

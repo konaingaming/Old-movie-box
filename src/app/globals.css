@@ -180,6 +180,17 @@ nextjs-portal {
 
 html {
   scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+/* Keep the whole app inside the mobile viewport: no sideways scroll.
+   `clip` (not `hidden`) avoids creating a scroll container, so the sticky
+   header keeps working. */
+html,
+body {
+  max-width: 100%;
+  overflow-x: clip;
 }
 
 body {
@@ -187,6 +198,21 @@ body {
   background-image:
     radial-gradient(60rem 40rem at 50% -20%, color-mix(in srgb, var(--brand) 12%, transparent), transparent 70%);
   background-attachment: fixed;
+  overflow-wrap: break-word;
+}
+
+/* Media and embedded creatives never exceed their container. */
+img,
+video,
+canvas,
+iframe {
+  max-width: 100%;
+  height: auto;
+}
+
+/* Flex/grid children must be allowed to shrink below their content width. */
+main {
+  min-width: 0;
 }
 
 [dir="rtl"] body {
