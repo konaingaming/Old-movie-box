@@ -50,7 +50,7 @@ export const DEFAULT_CONTENT: Record<string, string> = {
   hero_subtitle:
     "A clear guide to the major media platforms: what each one allows, what it does not, and where you can legally watch and download free content.",
   footer_note: "Download only content you own or have permission to use.",
-  contact_email: "daniyal2244@gmail.com",
+  contact_email: "oldmoviebox1@gmail.com",
 };
 
 export async function getSiteContent(): Promise<Record<string, string>> {

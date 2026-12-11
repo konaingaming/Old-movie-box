@@ -58,6 +58,51 @@ export default async function AdvertisePage({
         ))}
       </div>
 
+      <div className="mt-10 rounded-3xl border border-primary/30 bg-[radial-gradient(circle_at_15%_20%,color-mix(in_srgb,var(--brand)_18%,transparent),transparent_60%)] p-6 sm:p-8">
+        <div className="flex flex-wrap items-start justify-between gap-6">
+          <div className="max-w-2xl">
+            <span className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-primary">
+              <Megaphone className="h-3.5 w-3.5" />
+              For streaming apps &amp; platforms
+            </span>
+            <h2 className="mt-4 text-2xl font-extrabold tracking-tight sm:text-3xl">
+              We send viewers to your app — get featured
+            </h2>
+            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+              Every &ldquo;Where to watch&rdquo; click on our Trending page is a high-intent viewer
+              ready to stream. Partner with us two ways:
+            </p>
+            <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
+              <li className="flex items-start gap-2">
+                <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" />
+                <span>
+                  <b className="text-foreground">Affiliate / commission</b> — pay only per signup,
+                  subscription or ticket we send you.
+                </span>
+              </li>
+              <li className="flex items-start gap-2">
+                <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" />
+                <span>
+                  <b className="text-foreground">Featured placement</b> — your platform shown first
+                  on matching titles for a flat monthly fee.
+                </span>
+              </li>
+            </ul>
+            <p className="mt-3 text-xs text-muted-foreground">
+              Already have an affiliate link or tracking ID? Send it and we&rsquo;ll tag every
+              outbound click with your code.
+            </p>
+          </div>
+          <a
+            href={`mailto:${content.contact_email}?subject=${encodeURIComponent("Streaming partnership — Old Movie Box")}`}
+            className="inline-flex h-11 shrink-0 items-center gap-2 rounded-xl bg-primary px-5 text-sm font-bold text-primary-foreground transition-transform hover:scale-[1.02]"
+          >
+            <Mail className="h-4 w-4" />
+            Become a partner
+          </a>
+        </div>
+      </div>
+
       <div className="mt-14">
         <h2 className="text-2xl font-extrabold tracking-tight sm:text-3xl">
           {dict.advertise.placementsTitle}

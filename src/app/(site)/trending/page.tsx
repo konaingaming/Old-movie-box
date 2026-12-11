@@ -122,6 +122,9 @@ export default async function TrendingPage({
         <Info className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
         <div>
           <p>{t.note}</p>
+          <p className="mt-1.5 text-[11px] text-muted-foreground/80">
+            Some partner links may earn us a small commission at no extra cost to you.
+          </p>
           <Link
             href="/films"
             className="mt-2 inline-flex items-center gap-1.5 font-semibold text-primary hover:underline"
