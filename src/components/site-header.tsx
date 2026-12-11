@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ShieldCheck } from "lucide-react";
+import { Download, ShieldCheck } from "lucide-react";
 import { getAdminUser, getCurrentUser } from "@/lib/session";
 import type { Dictionary } from "@/lib/i18n";
 import { Logo } from "./logo";
@@ -43,6 +43,13 @@ export async function SiteHeader({
                 {item.label}
               </Link>
             ))}
+            <Link
+              href="/app"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-primary/30 bg-primary/10 px-3 py-2 text-sm font-semibold text-primary transition-colors hover:bg-primary/15"
+            >
+              <Download className="h-4 w-4" />
+              {dict.nav.downloadApp}
+            </Link>
           </nav>
 
           <div className="flex items-center gap-2">

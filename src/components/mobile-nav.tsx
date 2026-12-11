@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { CreditCard, Menu } from "lucide-react";
+import { CreditCard, Download, Menu } from "lucide-react";
 import {
   Sheet,
   SheetClose,
@@ -83,12 +83,21 @@ export function MobileNav({
               </SheetClose>
             ))}
           </nav>
-          <div className="mt-4 border-t border-border/60 px-2 pt-4">
+          <div className="mt-4 space-y-2 border-t border-border/60 px-2 pt-4">
+            <SheetClose asChild>
+              <Link
+                href="/app"
+                className="flex w-full items-center gap-2 rounded-lg border border-primary/30 bg-primary/10 px-3 py-3 text-sm font-semibold text-primary transition-colors hover:bg-primary/15"
+              >
+                <Download className="h-4 w-4" />
+                {t.nav.downloadApp}
+              </Link>
+            </SheetClose>
             <SheetClose asChild>
               <button
                 type="button"
                 onClick={openPayment}
-                className="flex w-full items-center gap-2 rounded-lg border border-primary/30 bg-primary/10 px-3 py-3 text-sm font-semibold text-primary transition-colors hover:bg-primary/15"
+                className="flex w-full items-center gap-2 rounded-lg border border-border/60 px-3 py-3 text-sm font-semibold text-foreground/85 transition-colors hover:bg-accent hover:text-accent-foreground"
               >
                 <CreditCard className="h-4 w-4" />
                 {t.nav.payment}

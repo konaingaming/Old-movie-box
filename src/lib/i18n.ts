@@ -20,6 +20,7 @@ const en = {
     signIn: "Sign in",
     account: "Account",
     install: "Install app",
+    downloadApp: "Download app",
   },
   hero: {
     badge: "Clear, transparent media guide",
@@ -431,6 +432,7 @@ const ur: Dictionary = {
     signIn: "سائن ان",
     account: "اکاؤنٹ",
     install: "ایپ انسٹال کریں",
+    downloadApp: "ایپ ڈاؤن لوڈ کریں",
   },
   hero: {
     badge: "پلیٹ فارمز کی واضح اور شفاف گائیڈ",
