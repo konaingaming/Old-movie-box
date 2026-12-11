@@ -78,6 +78,8 @@ const en = {
     watchHere: "Watch here",
     bestQuality: "Best quality",
     downloadBest: "Download best quality",
+    membersOnly: "Members only",
+    downloadLockedNote: "Downloads need a membership pass. Watching stays free.",
   },
   analyzer: {
     single: "Single link",
@@ -500,6 +502,8 @@ const ur: Dictionary = {
     watchHere: "یہیں دیکھیں",
     bestQuality: "بہترین کوالٹی",
     downloadBest: "بہترین کوالٹی ڈاؤن لوڈ کریں",
+    membersOnly: "صرف ممبرز",
+    downloadLockedNote: "ڈاؤن لوڈ کے لیے ممبرشپ پاس ضروری ہے۔ دیکھنا مفت رہتا ہے۔",
   },
   analyzer: {
     single: "ایک لنک",
