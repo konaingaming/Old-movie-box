@@ -1,11 +1,12 @@
 /**
  * Central payment details. Update here and every payment screen follows.
+ * Only JazzCash Business is offered — customers (and companies) can pay from
+ * JazzCash, EasyPaisa, Raast or any bank app by sending to this account.
  */
 export const PAYMENT = {
   shopName: "SHAGUFTA Shop",
   tillId: "98388088",
   jazzcash: "03021147442",
-  easypaisa: "03144254904",
   qr: "/payments/jazzcash-qr.jpg",
 } as const;
 

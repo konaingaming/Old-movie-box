@@ -53,13 +53,6 @@ export function PaymentCard({ dict }: { dict: Dictionary }) {
             copiedLabel={dict.advertise.paymentCopied}
             mono
           />
-          <PaymentField
-            label={dict.advertise.paymentEasypaisa}
-            value={formatMobile(PAYMENT.easypaisa)}
-            copyLabel={dict.advertise.paymentCopy}
-            copiedLabel={dict.advertise.paymentCopied}
-            mono
-          />
         </dl>
 
         <div className="mt-5">

@@ -201,23 +201,13 @@ export function PaywallDialog({
                   {copied ? dict.advertise.paymentCopied : dict.advertise.paymentCopy}
                 </Button>
               </div>
-              <div className="grid grid-cols-2 gap-2 text-[11px]">
-                <div className="rounded-lg border border-border/70 bg-background/60 px-2.5 py-1.5">
-                  <p className="text-[10px] uppercase tracking-wider text-muted-foreground">
-                    {dict.advertise.paymentJazzcash}
-                  </p>
-                  <p className="font-mono font-bold tracking-[0.08em]">
-                    {formatMobile(PAYMENT.jazzcash)}
-                  </p>
-                </div>
-                <div className="rounded-lg border border-border/70 bg-background/60 px-2.5 py-1.5">
-                  <p className="text-[10px] uppercase tracking-wider text-muted-foreground">
-                    {dict.advertise.paymentEasypaisa}
-                  </p>
-                  <p className="font-mono font-bold tracking-[0.08em]">
-                    {formatMobile(PAYMENT.easypaisa)}
-                  </p>
-                </div>
+              <div className="rounded-lg border border-border/70 bg-background/60 px-2.5 py-1.5">
+                <p className="text-[10px] uppercase tracking-wider text-muted-foreground">
+                  {dict.advertise.paymentJazzcash}
+                </p>
+                <p className="font-mono font-bold tracking-[0.08em]">
+                  {formatMobile(PAYMENT.jazzcash)}
+                </p>
               </div>
               <div className="flex flex-wrap items-center gap-2">
                 <span className="inline-flex items-center gap-1 rounded-md bg-primary/10 px-2 py-1 text-[11px] font-semibold text-primary">

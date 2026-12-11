@@ -5,6 +5,7 @@ import { cookies } from "next/headers";
 import "./globals.css";
 import { Providers } from "@/components/providers";
 import { LOCALE_COOKIE, localeDir, type Locale } from "@/lib/i18n";
+import { googleSiteVerification, siteUrl } from "@/lib/site";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -21,8 +22,6 @@ const notoArabic = Noto_Sans_Arabic({
   subsets: ["arabic"],
 });
 
-const siteUrl = process.env.BETTER_AUTH_URL ?? "https://ultradownload.pro";
-
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
@@ -30,13 +29,16 @@ export const metadata: Metadata = {
     template: "%s | Old Movie Box",
   },
   description:
-    "Stream hand-picked public-domain and Creative Commons films for free, and explore a clear guide to major media platforms and legal downloads.",
+    "Watch free public-domain and Creative Commons films, swipe classic movie Reels, and find where to watch new Bollywood and Hollywood releases legally. Bilingual (English & Urdu).",
   keywords: [
     "free films",
+    "watch free movies online",
     "public domain movies",
     "creative commons films",
-    "media platform guide",
-    "legal downloads",
+    "classic movies",
+    "movie reels",
+    "where to watch movies",
+    "legal streaming",
     "Old Movie Box",
   ],
   applicationName: "Old Movie Box",
@@ -64,6 +66,9 @@ export const metadata: Metadata = {
     description: "A clear guide to media platforms and legal, free downloads — with a premium interface.",
   },
   robots: { index: true, follow: true },
+  ...(googleSiteVerification
+    ? { verification: { google: googleSiteVerification } }
+    : {}),
   other: {
     monetag: "05ef8d74d1ec1a9675d567cd6596b139",
   },

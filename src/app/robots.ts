@@ -1,6 +1,5 @@
 import type { MetadataRoute } from "next";
-
-const base = process.env.BETTER_AUTH_URL ?? "https://ultradownload.pro";
+import { siteUrl as base } from "@/lib/site";
 
 export default function robots(): MetadataRoute.Robots {
   return {
@@ -8,7 +7,7 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: "*",
         allow: "/",
-        disallow: ["/admin", "/api/", "/auth/"],
+        disallow: ["/admin", "/api/", "/auth/", "/pay/"],
       },
     ],
     sitemap: `${base}/sitemap.xml`,

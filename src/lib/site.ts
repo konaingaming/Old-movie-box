@@ -1,0 +1,17 @@
+/**
+ * Canonical public site URL. Set NEXT_PUBLIC_SITE_URL (or BETTER_AUTH_URL) to
+ * the exact domain you add in Google Search Console, e.g.
+ *   https://oldmoviebox.example
+ * A wrong value makes canonical URLs, sitemap and verification point at the
+ * wrong host, so keep it in sync with the live domain.
+ */
+export const siteUrl =
+  process.env.NEXT_PUBLIC_SITE_URL ??
+  process.env.BETTER_AUTH_URL ??
+  "https://ultradownload.pro";
+
+/** Google Search Console HTML-tag verification code (content value only). */
+export const googleSiteVerification =
+  process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION ??
+  process.env.GOOGLE_SITE_VERIFICATION ??
+  undefined;

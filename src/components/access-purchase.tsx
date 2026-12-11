@@ -385,7 +385,6 @@ function PaymentQr({ dict }: { dict: Dictionary }) {
       </div>
       <div className="mt-2 grid gap-2">
         <CopyNumber label={dict.advertise.paymentJazzcash} value={PAYMENT.jazzcash} dict={dict} />
-        <CopyNumber label={dict.advertise.paymentEasypaisa} value={PAYMENT.easypaisa} dict={dict} />
       </div>
     </div>
   );
