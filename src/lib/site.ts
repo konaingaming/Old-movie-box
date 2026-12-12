@@ -12,7 +12,9 @@ export const siteUrl =
   "https://ultradownload.pro";
 
 /** Google Search Console HTML-tag verification code (content value only). */
+const DEFAULT_GOOGLE_VERIFICATION = "B4BFcL4k9EzCrZjihRROq6-tof1Pzkji6cNVPfz3-c0";
+
 export const googleSiteVerification =
   process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION ??
   process.env.GOOGLE_SITE_VERIFICATION ??
-  undefined;
+  DEFAULT_GOOGLE_VERIFICATION;
