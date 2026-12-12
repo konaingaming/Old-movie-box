@@ -35,11 +35,20 @@ export async function POST(request: Request) {
   }
 
   const buffer = Buffer.from(await file.arrayBuffer());
+
+  const sniffed = sniffImageType(buffer);
+  if (!sniffed || sniffed !== file.type) {
+    return NextResponse.json(
+      { error: "That file is not a real PNG, JPEG, WebP or GIF image" },
+      { status: 400 },
+    );
+  }
+
   const id = randomUUID();
   try {
     await db.insert(adImages).values({
       id,
-      mimeType: file.type,
+      mimeType: sniffed,
       data: buffer.toString("base64"),
     });
   } catch {
@@ -47,4 +56,25 @@ export async function POST(request: Request) {
   }
 
   return NextResponse.json({ url: `/api/images/${id}` });
+}
+
+/** Verify the file's real signature instead of trusting the client MIME type. */
+function sniffImageType(buffer: Buffer): string | null {
+  if (buffer.length < 12) return null;
+  if (buffer[0] === 0x89 && buffer[1] === 0x50 && buffer[2] === 0x4e && buffer[3] === 0x47) {
+    return "image/png";
+  }
+  if (buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff) {
+    return "image/jpeg";
+  }
+  if (buffer.toString("ascii", 0, 4) === "GIF8") {
+    return "image/gif";
+  }
+  if (
+    buffer.toString("ascii", 0, 4) === "RIFF" &&
+    buffer.toString("ascii", 8, 12) === "WEBP"
+  ) {
+    return "image/webp";
+  }
+  return null;
 }

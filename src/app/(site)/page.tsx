@@ -36,11 +36,14 @@ const POLICY_DOT: Record<string, string> = {
 export default async function HomePage() {
   const locale = await getLocale();
   const dict = getDictionary(locale);
-  const content = await getSiteContent();
 
-  const rows = (await getPlatformRows()) ?? platformFallbackRows();
+  const [content, rows, sponsored] = await Promise.all([
+    getSiteContent(),
+    getPlatformRows().then((rows) => rows ?? platformFallbackRows()),
+    getActiveAds("sponsored_card"),
+  ]);
+
   const enabled = rows.filter((row) => row.enabled);
-  const sponsored = await getActiveAds("sponsored_card").catch(() => []);
 
   const title1 = locale === "en" ? content.hero_title_1 : dict.hero.title1;
   const title2 = locale === "en" ? content.hero_title_2 : dict.hero.title2;
