@@ -53,3 +53,26 @@ export const AFFILIATE = {
   youtube: process.env.NEXT_PUBLIC_AFFILIATE_YOUTUBE,
   amazon: process.env.NEXT_PUBLIC_AFFILIATE_AMAZON,
 };
+
+/** Providers the /go redirect accepts. Keep in sync with src/app/go/route.ts. */
+export type OutboundProvider =
+  | "justwatch"
+  | "prime"
+  | "hotstar"
+  | "netflix"
+  | "apple"
+  | "youtube"
+  | "bookmyshow"
+  | "zee5"
+  | "sonyliv";
+
+/**
+ * Internal link that records the click and applies our referral/affiliate
+ * parameters before sending the visitor to the platform.
+ */
+export function goUrl(provider: OutboundProvider, title: string, source: string): string {
+  const params = new URLSearchParams({ to: provider });
+  if (title) params.set("q", title);
+  if (source) params.set("src", source);
+  return `/go?${params.toString()}`;
+}

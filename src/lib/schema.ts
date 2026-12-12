@@ -324,6 +324,29 @@ export const contactMessages = pgTable(
   (table) => [index("contact_messages_created_at_idx").on(table.createdAt)],
 );
 
+/* --------------------------- Outbound links ---------------------------- */
+
+/**
+ * Every click that sends a visitor to an official/partner platform. Recorded so
+ * referral and affiliate earnings can be attributed and audited.
+ */
+export const outboundClicks = pgTable(
+  "outbound_clicks",
+  {
+    id: serial("id").primaryKey(),
+    provider: text("provider").notNull(),
+    title: text("title").notNull().default(""),
+    source: text("source").notNull().default(""),
+    destination: text("destination").notNull(),
+    visitorHash: text("visitor_hash"),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (table) => [
+    index("outbound_clicks_created_at_idx").on(table.createdAt),
+    index("outbound_clicks_provider_idx").on(table.provider),
+  ],
+);
+
 export type Platform = typeof platforms.$inferSelect;
 export type Advertisement = typeof advertisements.$inferSelect;
 export type SiteContent = typeof siteContent.$inferSelect;
