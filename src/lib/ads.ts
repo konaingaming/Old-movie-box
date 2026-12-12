@@ -44,8 +44,17 @@ async function cached<T>(key: string, ttlMs: number, load: () => Promise<T>): Pr
   return value;
 }
 
+/**
+ * Without a database URL every query would try to reach a local Postgres and
+ * slow each request down. Skip straight to the bundled fallbacks instead.
+ */
+export function hasDatabase(): boolean {
+  return Boolean(process.env.DATABASE_URL);
+}
+
 /** Never throw: a broken query should hide an ad, not break the page. */
 export async function getActiveAds(position: string): Promise<AdRow[]> {
+  if (!hasDatabase()) return [];
   try {
     return await cached(`ads:${position}`, 30_000, () => {
       const now = new Date();
@@ -69,6 +78,7 @@ export async function getActiveAds(position: string): Promise<AdRow[]> {
 }
 
 export async function getPlatformRows() {
+  if (!hasDatabase()) return null;
   try {
     return await cached("platforms", 60_000, async () => {
       const rows = await db.select().from(platforms).orderBy(asc(platforms.sortOrder));
@@ -102,6 +112,7 @@ export const DEFAULT_CONTENT: Record<string, string> = {
 };
 
 export async function getSiteContent(): Promise<Record<string, string>> {
+  if (!hasDatabase()) return { ...DEFAULT_CONTENT };
   try {
     return await cached("site-content", 60_000, async () => {
       const rows = await db.select().from(siteContent);
