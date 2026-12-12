@@ -1,4 +1,4 @@
-import { AFFILIATE, partnerUrl } from "./partners";
+import { goUrl } from "./partners";
 
 export type TrendingCategory = "bollywood" | "hollywood" | "regional";
 
@@ -102,26 +102,15 @@ export function filterTrending(filter: TrendingFilter): TrendingFilm[] {
 }
 
 export function whereToWatchUrl(title: string): string {
-  return partnerUrl(`https://www.justwatch.com/in/search?q=${encodeURIComponent(title)}`, {
-    campaign: "trending_where_to_watch",
-    channel: "justwatch",
-    affiliate: AFFILIATE.justwatch,
-  });
+  return goUrl("justwatch", title, "trending_where_to_watch");
 }
 
 export function trailerUrl(title: string, year: number): string {
-  return partnerUrl(
-    `https://www.youtube.com/results?search_query=${encodeURIComponent(`${title} ${year} official trailer`)}`,
-    { campaign: "trending_trailer", channel: "youtube", affiliate: AFFILIATE.youtube },
-  );
+  return goUrl("youtube", `${title} ${year} official trailer`, "trending_trailer");
 }
 
 export function ticketsUrl(title: string): string {
-  return partnerUrl(`https://in.bookmyshow.com/search?q=${encodeURIComponent(title)}`, {
-    campaign: "trending_tickets",
-    channel: "bookmyshow",
-    affiliate: AFFILIATE.bookmyshow,
-  });
+  return goUrl("bookmyshow", title, "trending_tickets");
 }
 
 export function posterHue(id: string): number {

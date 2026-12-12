@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ArrowLeft, ArrowUpRight, Clapperboard, Film, Search, ShieldCheck } from "lucide-react";
 import { getLocale } from "@/lib/locale";
 import { getDictionary } from "@/lib/i18n";
-import { AFFILIATE, partnerUrl } from "@/lib/partners";
+import { goUrl, type OutboundProvider } from "@/lib/partners";
 
 export const dynamic = "force-dynamic";
 
@@ -15,10 +15,9 @@ export const metadata: Metadata = {
 };
 
 interface Platform {
-  key: string;
+  key: OutboundProvider;
   name: string;
   blurb: string;
-  url: (q: string) => string;
 }
 
 const PLATFORMS: Platform[] = [
@@ -26,59 +25,41 @@ const PLATFORMS: Platform[] = [
     key: "justwatch",
     name: "JustWatch",
     blurb: "Compare every legal streaming service for this film in one place.",
-    url: (q) =>
-      partnerUrl(`https://www.justwatch.com/in/search?q=${encodeURIComponent(q)}`, {
-        campaign: "where_to_watch",
-        channel: "justwatch",
-        affiliate: AFFILIATE.justwatch,
-      }),
   },
   {
     key: "netflix",
     name: "Netflix",
     blurb: "Search Netflix's official catalogue.",
-    url: (q) =>
-      partnerUrl(`https://www.netflix.com/search?q=${encodeURIComponent(q)}`, {
-        campaign: "where_to_watch",
-        channel: "netflix",
-      }),
   },
   {
     key: "prime",
     name: "Prime Video",
     blurb: "Rent, buy or stream on Amazon Prime Video.",
-    url: (q) =>
-      partnerUrl(`https://www.primevideo.com/search/ref=atv_nb_sr?phrase=${encodeURIComponent(q)}`, {
-        campaign: "where_to_watch",
-        channel: "prime",
-        affiliate: AFFILIATE.amazon,
-      }),
   },
   {
     key: "apple",
     name: "Apple TV",
     blurb: "Rent or buy from the Apple TV store.",
-    url: (q) => `https://tv.apple.com/search?term=${encodeURIComponent(q)}`,
   },
   {
     key: "hotstar",
     name: "Disney+ Hotstar",
     blurb: "Check Disney+ Hotstar for Indian and international titles.",
-    url: (q) =>
-      partnerUrl(`https://www.hotstar.com/in/search?q=${encodeURIComponent(q)}`, {
-        campaign: "where_to_watch",
-        channel: "hotstar",
-      }),
+  },
+  {
+    key: "zee5",
+    name: "ZEE5",
+    blurb: "Stream Indian films and originals on ZEE5.",
+  },
+  {
+    key: "sonyliv",
+    name: "SonyLIV",
+    blurb: "Watch SonyLIV's Indian catalogue.",
   },
   {
     key: "youtube",
     name: "Official trailer",
     blurb: "Watch the official trailer on YouTube.",
-    url: (q) =>
-      partnerUrl(
-        `https://www.youtube.com/results?search_query=${encodeURIComponent(`${q} official trailer`)}`,
-        { campaign: "where_to_watch", channel: "youtube", affiliate: AFFILIATE.youtube },
-      ),
   },
 ];
 
@@ -149,7 +130,7 @@ export default async function WhereToWatchPage({
             {PLATFORMS.map((platform) => (
               <a
                 key={platform.key}
-                href={platform.url(query)}
+                href={goUrl(platform.key, query, "where_to_watch")}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="group flex items-start justify-between gap-3 rounded-2xl border border-border/70 bg-card/60 p-4 transition-colors hover:border-primary/50"

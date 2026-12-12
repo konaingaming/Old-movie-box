@@ -7,7 +7,7 @@ import { currentVisitorHash } from "@/lib/analytics";
 import { getCurrentUser } from "@/lib/session";
 import { FILMS_PER_PAGE, getFilmStatusFromCookies, searchFilms } from "@/lib/films";
 import { FAMOUS_FILMS, PREMIUM_FILMS, classicPoster } from "@/lib/classics";
-import { AFFILIATE, partnerUrl } from "@/lib/partners";
+import { goUrl } from "@/lib/partners";
 import { TRENDING_FILMS, ticketsUrl, trailerUrl, whereToWatchUrl } from "@/lib/trending";
 import { FilmRail } from "@/components/classic-rows";
 import { PremiumUnlock } from "@/components/premium-unlock";
@@ -458,44 +458,12 @@ function FilmStatusPill({
   );
 }
 
-/** Official, legal places to watch a title we do not host. Tagged for referrals. */
+/** Official, legal places to watch a title we do not host (all via /go). */
 function whereLinks(query: string) {
-  const q = encodeURIComponent(query);
   return [
-    {
-      key: "justwatch",
-      name: "JustWatch — compare all services",
-      href: partnerUrl(`https://www.justwatch.com/in/search?q=${q}`, {
-        campaign: "films_search_empty",
-        channel: "justwatch",
-        affiliate: AFFILIATE.justwatch,
-      }),
-    },
-    {
-      key: "prime",
-      name: "Prime Video",
-      href: partnerUrl(`https://www.primevideo.com/search/ref=atv_nb_sr?phrase=${q}`, {
-        campaign: "films_search_empty",
-        channel: "prime",
-        affiliate: AFFILIATE.amazon,
-      }),
-    },
-    {
-      key: "hotstar",
-      name: "Disney+ Hotstar",
-      href: partnerUrl(`https://www.hotstar.com/in/search?q=${q}`, {
-        campaign: "films_search_empty",
-        channel: "hotstar",
-      }),
-    },
-    {
-      key: "youtube",
-      name: "Official trailer on YouTube",
-      href: partnerUrl(`https://www.youtube.com/results?search_query=${encodeURIComponent(`${query} official trailer`)}`, {
-        campaign: "films_search_empty",
-        channel: "youtube",
-        affiliate: AFFILIATE.youtube,
-      }),
-    },
+    { key: "justwatch", name: "JustWatch — compare all services", href: goUrl("justwatch", query, "films_search_empty") },
+    { key: "prime", name: "Prime Video", href: goUrl("prime", query, "films_search_empty") },
+    { key: "hotstar", name: "Disney+ Hotstar", href: goUrl("hotstar", query, "films_search_empty") },
+    { key: "youtube", name: "Official trailer on YouTube", href: goUrl("youtube", `${query} official trailer`, "films_search_empty") },
   ];
 }

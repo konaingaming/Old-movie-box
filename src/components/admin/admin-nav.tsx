@@ -11,6 +11,7 @@ import {
   KeyRound,
   Users,
   Wallet,
+  MousePointerClick,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -19,6 +20,7 @@ const items = [
   { href: "/admin/users", label: "Users & accounts", icon: Users },
   { href: "/admin/ads", label: "Advertisements", icon: Megaphone },
   { href: "/admin/payments", label: "Payments", icon: Wallet },
+  { href: "/admin/referrals", label: "Referral clicks", icon: MousePointerClick },
   { href: "/admin/access", label: "Access passes", icon: KeyRound },
   { href: "/admin/platforms", label: "Platforms", icon: MonitorSmartphone },
   { href: "/admin/content", label: "Content", icon: FileText },
