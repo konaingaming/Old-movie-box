@@ -4,7 +4,7 @@ import { accessGrants, filmWatches } from "./schema";
 import { ensureAccountCode } from "./account-code";
 import { readPassToken, resolveActiveGrant } from "./access";
 import { accessPlanById } from "./plans";
-import { isPremiumFilm } from "./classics";
+import { isPremiumFilm, CLASSIC_FILMS, classicPoster } from "./classics";
 
 export const FREE_FILM_LIMIT = 10;
 export const DAILY_FREE_FILMS = 3;
@@ -184,53 +184,110 @@ function toSummary(doc: ArchiveDoc): FilmSummary | null {
 }
 
 export async function searchFilms(rawQuery: string, rawPage = 1): Promise<FilmSearchResult> {
-  const query = escapeLucene((rawQuery ?? "").slice(0, 120));
+  const query = escapeLucene((rawQuery ?? "").slice(0, 120)).replace(/"/g, "");
   const page = Number.isFinite(rawPage) ? Math.min(Math.max(1, Math.floor(rawPage)), 40) : 1;
   const cacheKey = `${query}|${page}`;
   const cached = cacheGet(searchCache, cacheKey);
   if (cached) return cached;
 
-  const clauses = [
+  const curated = page === 1 ? matchCurated(query) : [];
+
+  // Strict first, then progressively looser so a normal title search still
+  // finds something instead of showing an empty page.
+  const queries = buildQueries(query);
+
+  for (const archiveQuery of queries) {
+    const params = new URLSearchParams();
+    params.set("q", archiveQuery);
+    for (const field of ["identifier", "title", "year", "creator", "description", "licenseurl", "downloads"]) {
+      params.append("fl[]", field);
+    }
+    params.set("rows", String(FILMS_PER_PAGE));
+    params.set("page", String(page));
+    params.set("output", "json");
+    params.append("sort[]", "downloads desc");
+
+    try {
+      const data = await fetchJson<ArchiveSearchResponse>(
+        `https://archive.org/advancedsearch.php?${params.toString()}`,
+        15_000,
+      );
+      const docs = data.response?.docs ?? [];
+      const films = docs
+        .map(toSummary)
+        .filter((film): film is FilmSummary => film !== null);
+
+      const seen = new Set(curated.map((film) => film.id));
+      const merged = [...curated, ...films.filter((film) => !seen.has(film.id))].slice(0, FILMS_PER_PAGE);
+
+      if (!merged.length && query) continue;
+
+      const result: FilmSearchResult = {
+        films: merged,
+        total: Number(data.response?.numFound ?? merged.length) + curated.length,
+        page,
+        perPage: FILMS_PER_PAGE,
+        query,
+      };
+      cacheSet(searchCache, cacheKey, result, SEARCH_TTL_MS);
+      return result;
+    } catch {
+      continue;
+    }
+  }
+
+  return { films: curated, total: curated.length, page, perPage: FILMS_PER_PAGE, query };
+}
+
+/**
+ * Search order: phrase match, then all-words match, then the same without the
+ * licence clause (still stripped of anything non-free by toSummary).
+ */
+function buildQueries(query: string): string[] {
+  const base = [
     "mediatype:movies",
     "collection:feature_films",
     "licenseurl:(*creativecommons* OR *publicdomain*)",
   ];
-  if (query) {
-    const q = query.replace(/"/g, "");
-    clauses.push(`(title:(${q}) OR creator:(${q}) OR subject:(${q}))`);
+  if (!query) return [base.join(" AND ")];
+
+  const words = query
+    .split(/[^a-zA-Z0-9\u0600-\u06FF]+/)
+    .filter((word) => word.length > 1);
+
+  const queries = [
+    [...base, `(title:("${query}") OR creator:("${query}") OR subject:("${query}"))`].join(" AND "),
+    [...base, `(title:(${query}) OR creator:(${query}) OR subject:(${query}))`].join(" AND "),
+  ];
+
+  if (words.length > 1) {
+    const all = words.map((word) => `(title:${word} OR creator:${word} OR subject:${word})`).join(" AND ");
+    queries.push([...base, `(${all})`].join(" AND "));
+    const any = words.map((word) => `(title:${word} OR creator:${word})`).join(" OR ");
+    queries.push([...base, `(${any})`].join(" AND "));
   }
 
-  const params = new URLSearchParams();
-  params.set("q", clauses.join(" AND "));
-  for (const field of ["identifier", "title", "year", "creator", "description", "licenseurl", "downloads"]) {
-    params.append("fl[]", field);
-  }
-  params.set("rows", String(FILMS_PER_PAGE));
-  params.set("page", String(page));
-  params.set("output", "json");
-  params.append("sort[]", "downloads desc");
+  return queries;
+}
 
-  try {
-    const data = await fetchJson<ArchiveSearchResponse>(
-      `https://archive.org/advancedsearch.php?${params.toString()}`,
-      15_000,
-    );
-    const docs = data.response?.docs ?? [];
-    const films = docs
-      .map(toSummary)
-      .filter((film): film is FilmSummary => film !== null);
-    const result: FilmSearchResult = {
-      films,
-      total: Number(data.response?.numFound ?? films.length),
-      page,
-      perPage: FILMS_PER_PAGE,
-      query,
-    };
-    cacheSet(searchCache, cacheKey, result, SEARCH_TTL_MS);
-    return result;
-  } catch {
-    return { films: [], total: 0, page, perPage: FILMS_PER_PAGE, query };
-  }
+/** Hand-picked classics that match the search text locally. */
+function matchCurated(query: string): FilmSummary[] {
+  if (!query) return [];
+  const needle = query.toLowerCase();
+  return CLASSIC_FILMS.filter((film) => {
+    const haystack = `${film.title} ${film.director} ${film.genre} ${film.blurb} ${film.year}`.toLowerCase();
+    return haystack.includes(needle);
+  })
+    .slice(0, 8)
+    .map((film) => ({
+      id: film.id,
+      title: film.title,
+      year: film.year,
+      creator: film.director,
+      description: film.blurb,
+      poster: classicPoster(film.id),
+      downloads: 0,
+    }));
 }
 
 /* ------------------------------ Detail -------------------------------- */

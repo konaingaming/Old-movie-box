@@ -6,7 +6,8 @@ import { getDictionary } from "@/lib/i18n";
 import { currentVisitorHash } from "@/lib/analytics";
 import { getCurrentUser } from "@/lib/session";
 import { FILMS_PER_PAGE, getFilmStatusFromCookies, searchFilms } from "@/lib/films";
-import { FAMOUS_FILMS, PREMIUM_FILMS } from "@/lib/classics";
+import { FAMOUS_FILMS, PREMIUM_FILMS, classicPoster } from "@/lib/classics";
+import { AFFILIATE, partnerUrl } from "@/lib/partners";
 import { FilmRail } from "@/components/classic-rows";
 import { PremiumUnlock } from "@/components/premium-unlock";
 
@@ -187,9 +188,77 @@ export default async function FilmsPage({
         </div>
 
         {result.films.length === 0 ? (
-          <div className="mt-6 rounded-3xl border border-border/70 bg-card/50 p-10 text-center">
-            <Film className="mx-auto h-8 w-8 text-muted-foreground" />
-            <p className="mt-3 text-sm font-semibold">{dict.films.noResults}</p>
+          <div className="mt-6 space-y-4">
+            <div className="rounded-3xl border border-border/70 bg-card/50 p-8 text-center">
+              <Film className="mx-auto h-8 w-8 text-muted-foreground" />
+              <p className="mt-3 text-base font-bold">
+                {query ? dict.films.noResultsNewTitle : dict.films.noResults}
+              </p>
+              {query && (
+                <>
+                  <p className="mx-auto mt-2 max-w-lg text-sm leading-relaxed text-muted-foreground">
+                    {dict.films.noResultsNewDesc}
+                  </p>
+                  <Link
+                    href={`/films/where-to-watch?q=${encodeURIComponent(query)}`}
+                    className="mt-5 inline-flex h-11 items-center gap-2 rounded-xl bg-primary px-5 text-sm font-bold text-primary-foreground transition-transform hover:scale-[1.02]"
+                  >
+                    <Ticket className="h-4 w-4" />
+                    {dict.films.whereCta}
+                  </Link>
+                </>
+              )}
+            </div>
+
+            {query && (
+              <div className="rounded-3xl border border-border/70 bg-card/40 p-5">
+                <p className="text-xs font-bold uppercase tracking-[0.16em] text-muted-foreground">
+                  {dict.films.whereIntro}
+                </p>
+                <div className="mt-3 grid gap-2 sm:grid-cols-2">
+                  {whereLinks(query).map((link) => (
+                    <a
+                      key={link.key}
+                      href={link.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="group flex items-center justify-between gap-2 rounded-xl border border-border/70 bg-background/50 px-4 py-3 text-sm font-semibold transition-colors hover:border-primary/50"
+                    >
+                      {link.name}
+                      <span className="text-muted-foreground transition-colors group-hover:text-primary">
+                        →
+                      </span>
+                    </a>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            <div className="rounded-3xl border border-border/70 bg-card/40 p-5">
+              <p className="text-xs font-bold uppercase tracking-[0.16em] text-muted-foreground">
+                {dict.films.noResultsTryFree}
+              </p>
+              <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
+                {FAMOUS_FILMS.slice(0, 4).map((film) => (
+                  <Link
+                    key={film.id}
+                    href={`/films/${encodeURIComponent(film.id)}`}
+                    className="group overflow-hidden rounded-xl border border-border/70 bg-card/60 transition-colors hover:border-primary/40"
+                  >
+                    <div className="aspect-[4/3] overflow-hidden bg-muted">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={classicPoster(film.id)}
+                        alt={film.title}
+                        loading="lazy"
+                        className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                      />
+                    </div>
+                    <p className="line-clamp-2 p-2.5 text-xs font-bold leading-snug">{film.title}</p>
+                  </Link>
+                ))}
+              </div>
+            </div>
           </div>
         ) : (
           <div className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
@@ -323,4 +392,46 @@ function FilmStatusPill({
       </span>
     </span>
   );
+}
+
+/** Official, legal places to watch a title we do not host. Tagged for referrals. */
+function whereLinks(query: string) {
+  const q = encodeURIComponent(query);
+  return [
+    {
+      key: "justwatch",
+      name: "JustWatch — compare all services",
+      href: partnerUrl(`https://www.justwatch.com/in/search?q=${q}`, {
+        campaign: "films_search_empty",
+        channel: "justwatch",
+        affiliate: AFFILIATE.justwatch,
+      }),
+    },
+    {
+      key: "prime",
+      name: "Prime Video",
+      href: partnerUrl(`https://www.primevideo.com/search/ref=atv_nb_sr?phrase=${q}`, {
+        campaign: "films_search_empty",
+        channel: "prime",
+        affiliate: AFFILIATE.amazon,
+      }),
+    },
+    {
+      key: "hotstar",
+      name: "Disney+ Hotstar",
+      href: partnerUrl(`https://www.hotstar.com/in/search?q=${q}`, {
+        campaign: "films_search_empty",
+        channel: "hotstar",
+      }),
+    },
+    {
+      key: "youtube",
+      name: "Official trailer on YouTube",
+      href: partnerUrl(`https://www.youtube.com/results?search_query=${encodeURIComponent(`${query} official trailer`)}`, {
+        campaign: "films_search_empty",
+        channel: "youtube",
+        affiliate: AFFILIATE.youtube,
+      }),
+    },
+  ];
 }

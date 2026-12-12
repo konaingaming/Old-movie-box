@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowLeft, ArrowUpRight, Clapperboard, Film, Search, ShieldCheck } from "lucide-react";
 import { getLocale } from "@/lib/locale";
 import { getDictionary } from "@/lib/i18n";
+import { AFFILIATE, partnerUrl } from "@/lib/partners";
 
 export const dynamic = "force-dynamic";
 
@@ -25,19 +26,33 @@ const PLATFORMS: Platform[] = [
     key: "justwatch",
     name: "JustWatch",
     blurb: "Compare every legal streaming service for this film in one place.",
-    url: (q) => `https://www.justwatch.com/us/search?q=${encodeURIComponent(q)}`,
+    url: (q) =>
+      partnerUrl(`https://www.justwatch.com/in/search?q=${encodeURIComponent(q)}`, {
+        campaign: "where_to_watch",
+        channel: "justwatch",
+        affiliate: AFFILIATE.justwatch,
+      }),
   },
   {
     key: "netflix",
     name: "Netflix",
     blurb: "Search Netflix's official catalogue.",
-    url: (q) => `https://www.netflix.com/search?q=${encodeURIComponent(q)}`,
+    url: (q) =>
+      partnerUrl(`https://www.netflix.com/search?q=${encodeURIComponent(q)}`, {
+        campaign: "where_to_watch",
+        channel: "netflix",
+      }),
   },
   {
     key: "prime",
     name: "Prime Video",
     blurb: "Rent, buy or stream on Amazon Prime Video.",
-    url: (q) => `https://www.primevideo.com/search/ref=atv_nb_sr?phrase=${encodeURIComponent(q)}`,
+    url: (q) =>
+      partnerUrl(`https://www.primevideo.com/search/ref=atv_nb_sr?phrase=${encodeURIComponent(q)}`, {
+        campaign: "where_to_watch",
+        channel: "prime",
+        affiliate: AFFILIATE.amazon,
+      }),
   },
   {
     key: "apple",
@@ -49,13 +64,21 @@ const PLATFORMS: Platform[] = [
     key: "hotstar",
     name: "Disney+ Hotstar",
     blurb: "Check Disney+ Hotstar for Indian and international titles.",
-    url: (q) => `https://www.hotstar.com/in/search?q=${encodeURIComponent(q)}`,
+    url: (q) =>
+      partnerUrl(`https://www.hotstar.com/in/search?q=${encodeURIComponent(q)}`, {
+        campaign: "where_to_watch",
+        channel: "hotstar",
+      }),
   },
   {
     key: "youtube",
     name: "Official trailer",
     blurb: "Watch the official trailer on YouTube.",
-    url: (q) => `https://www.youtube.com/results?search_query=${encodeURIComponent(`${q} official trailer`)}`,
+    url: (q) =>
+      partnerUrl(
+        `https://www.youtube.com/results?search_query=${encodeURIComponent(`${q} official trailer`)}`,
+        { campaign: "where_to_watch", channel: "youtube", affiliate: AFFILIATE.youtube },
+      ),
   },
 ];
 

@@ -336,6 +336,10 @@ const en = {
     showing: "Showing",
     of: "of",
     noResults: "No films found. Try another title, actor or director.",
+    noResultsNewTitle: "This one is not in our free catalogue",
+    noResultsNewDesc:
+      "New and famous releases are not free to stream, so we do not host them. Use the official platforms below to watch it legally.",
+    noResultsTryFree: "Try these free classics instead",
     searchError: "The catalogue could not load right now. Please try again.",
     freeLeft: "free films left",
     dailyFree: "free films today",
@@ -759,6 +763,10 @@ const ur: Dictionary = {
     showing: "دکھائے جا رہے ہیں",
     of: "میں سے",
     noResults: "کوئی فلم نہیں ملی۔ دوسرا نام، اداکار یا ہدایت کار آزمائیں۔",
+    noResultsNewTitle: "یہ فلم ہمارے مفت کیٹلاگ میں نہیں",
+    noResultsNewDesc:
+      "نئی اور مشہور فلمیں مفت نہیں ہوتیں، اس لیے ہم انہیں ہوسٹ نہیں کرتے۔ نیچے دیے گئے سرکاری پلیٹ فارمز پر قانونی طور پر دیکھیں۔",
+    noResultsTryFree: "اس کے بجائے یہ مفت کلاسک دیکھیں",
     searchError: "کیٹلاگ ابھی لوڈ نہیں ہو سکا۔ دوبارہ کوشش کریں۔",
     freeLeft: "مفت فلمیں باقی",
     dailyFree: "آج کی مفت فلمیں",
