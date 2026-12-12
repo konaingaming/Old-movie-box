@@ -14,10 +14,32 @@ type CacheEntry<T> = { value: T; expiresAt: number };
 
 const shortCache = new Map<string, CacheEntry<unknown>>();
 
+/**
+ * Hard cap on how long a page will wait for the database. A cold Neon compute
+ * can take longer than the serverless function timeout, which turns a slow
+ * query into a crashed function (Netlify 502). Timing out and rendering the
+ * built-in fallbacks is always better than crashing.
+ */
+function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error(`database timeout after ${ms}ms`)), ms);
+    promise.then(
+      (value) => {
+        clearTimeout(timer);
+        resolve(value);
+      },
+      (error: unknown) => {
+        clearTimeout(timer);
+        reject(error);
+      },
+    );
+  });
+}
+
 async function cached<T>(key: string, ttlMs: number, load: () => Promise<T>): Promise<T> {
   const hit = shortCache.get(key);
   if (hit && hit.expiresAt > Date.now()) return hit.value as T;
-  const value = await load();
+  const value = await withTimeout(load(), 4_000);
   shortCache.set(key, { value, expiresAt: Date.now() + ttlMs });
   return value;
 }

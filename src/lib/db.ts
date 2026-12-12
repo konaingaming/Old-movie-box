@@ -12,9 +12,15 @@ function createPool() {
     // Serverless: keep the per-instance connection count low so a cold start
     // never exhausts the database's connection limit.
     max: 2,
-    connectionTimeoutMillis: 10_000,
+    // Fail before the serverless function timeout so the error surfaces as a
+    // handled fallback instead of a crashed function (Netlify 502).
+    connectionTimeoutMillis: 4_000,
     idleTimeoutMillis: 5_000,
     allowExitOnIdle: true,
+    // Neon requires TLS; a plain local Postgres in development does not.
+    ssl: process.env.DATABASE_URL?.includes("neon.tech")
+      ? { rejectUnauthorized: false }
+      : undefined,
   });
 
   // Without this listener an idle client dropped by the database (Neon closes
