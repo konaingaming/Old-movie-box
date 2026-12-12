@@ -18,3 +18,17 @@ export const googleSiteVerification =
   process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION ??
   process.env.GOOGLE_SITE_VERIFICATION ??
   DEFAULT_GOOGLE_VERIFICATION;
+
+/**
+ * Google Analytics 4 measurement ID (e.g. G-XXXXXXXXXX). When set, the gtag.js
+ * snippet is injected into <head>, which also enables Search Console's
+ * "Google Analytics" ownership-verification method.
+ */
+export const gaMeasurementId = process.env.NEXT_PUBLIC_GA_ID?.trim() || undefined;
+
+/**
+ * Google Tag Manager container ID (e.g. GTM-XXXXXXX). When set, the GTM snippet
+ * is injected into <head>, enabling Search Console's "Google Tag Manager"
+ * verification method and letting you add tags without code changes.
+ */
+export const gtmContainerId = process.env.NEXT_PUBLIC_GTM_ID?.trim() || undefined;
