@@ -8,6 +8,7 @@ import { getCurrentUser } from "@/lib/session";
 import { FILMS_PER_PAGE, getFilmStatusFromCookies, searchFilms } from "@/lib/films";
 import { FAMOUS_FILMS, PREMIUM_FILMS, classicPoster } from "@/lib/classics";
 import { AFFILIATE, partnerUrl } from "@/lib/partners";
+import { TRENDING_FILMS, ticketsUrl, trailerUrl, whereToWatchUrl } from "@/lib/trending";
 import { FilmRail } from "@/components/classic-rows";
 import { PremiumUnlock } from "@/components/premium-unlock";
 
@@ -38,6 +39,17 @@ export default async function FilmsPage({
     getCurrentUser(),
   ]);
   const status = await getFilmStatusFromCookies(visitorHash, user?.id ?? null);
+
+  // New/famous releases cannot be streamed for free, so we never host them.
+  // Instead we match them by name and link to the official platforms.
+  const needle = query.trim().toLowerCase();
+  const trendingMatches = needle
+    ? TRENDING_FILMS.filter((film) =>
+        `${film.title} ${film.year} ${film.language} ${film.genres.join(" ")} ${film.tagline}`
+          .toLowerCase()
+          .includes(needle),
+      ).slice(0, 4)
+    : [];
 
   const pageHref = (next: number) => {
     const sp = new URLSearchParams();
@@ -209,6 +221,58 @@ export default async function FilmsPage({
                 </>
               )}
             </div>
+
+            {trendingMatches.length > 0 && (
+              <div className="rounded-3xl border border-primary/25 bg-primary/[0.04] p-5">
+                <p className="text-xs font-bold uppercase tracking-[0.16em] text-primary">
+                  {dict.films.whereIntro}
+                </p>
+                <div className="mt-3 space-y-3">
+                  {trendingMatches.map((film) => (
+                    <div
+                      key={film.id}
+                      className="rounded-2xl border border-border/70 bg-background/50 p-4"
+                    >
+                      <div className="flex flex-wrap items-baseline justify-between gap-2">
+                        <p className="text-sm font-bold">
+                          {film.title}{" "}
+                          <span className="font-normal text-muted-foreground">({film.year})</span>
+                        </p>
+                        <span className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                          {film.language}
+                        </span>
+                      </div>
+                      <div className="mt-3 flex flex-wrap gap-2">
+                        <a
+                          href={whereToWatchUrl(film.title)}
+                          target="_blank"
+                          rel="noopener noreferrer sponsored"
+                          className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-primary px-3 text-xs font-bold text-primary-foreground"
+                        >
+                          {dict.films.watchOn} JustWatch
+                        </a>
+                        <a
+                          href={trailerUrl(film.title, film.year)}
+                          target="_blank"
+                          rel="noopener noreferrer sponsored"
+                          className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border/70 px-3 text-xs font-semibold transition-colors hover:border-primary/40"
+                        >
+                          {dict.films.trailer}
+                        </a>
+                        <a
+                          href={ticketsUrl(film.title)}
+                          target="_blank"
+                          rel="noopener noreferrer sponsored"
+                          className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border/70 px-3 text-xs font-semibold transition-colors hover:border-primary/40"
+                        >
+                          {dict.films.tickets}
+                        </a>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
 
             {query && (
               <div className="rounded-3xl border border-border/70 bg-card/40 p-5">
