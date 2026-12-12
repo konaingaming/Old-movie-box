@@ -15,6 +15,7 @@ export const metadata: Metadata = {
   title: "Films & Download Passes — Pricing",
   description:
     "Watch 10 films free, then pick a day, week or month pass for unlimited films and downloads. Pay with JazzCash, Raast or WhatsApp.",
+  alternates: { canonical: "/pricing" },
 };
 
 export default async function PricingPage({

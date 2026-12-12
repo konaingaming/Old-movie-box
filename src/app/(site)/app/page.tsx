@@ -8,6 +8,7 @@ export const metadata: Metadata = {
   title: "Download App",
   description:
     "Install Old Movie Box on your phone for one-tap access, full-screen viewing and quick loading.",
+  alternates: { canonical: "/app" },
 };
 
 export default async function AppDownloadPage() {

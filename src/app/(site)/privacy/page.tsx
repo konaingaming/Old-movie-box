@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "Privacy Policy",
   description: "How Old Movie Box handles data, analytics, local history and advertising.",
+  alternates: { canonical: "/privacy" },
 };
 
 const sections = [

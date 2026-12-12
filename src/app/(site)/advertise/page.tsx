@@ -12,6 +12,7 @@ export const metadata: Metadata = {
   title: "Advertise With Us",
   description:
     "Reach a focused, high-intent audience of media downloaders. Transparent placements, flat monthly pricing and real impression and click reporting.",
+  alternates: { canonical: "/advertise" },
 };
 
 export default async function AdvertisePage({

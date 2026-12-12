@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "Terms of Service",
   description: "The rules for using Old Movie Box and its authorized download features.",
+  alternates: { canonical: "/terms" },
 };
 
 const sections = [

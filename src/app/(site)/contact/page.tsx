@@ -8,6 +8,7 @@ import { ContactForm } from "@/components/contact-form";
 export const metadata: Metadata = {
   title: "Contact Us",
   description: "Contact Old Movie Box about advertising, partnerships or content removal.",
+  alternates: { canonical: "/contact" },
 };
 
 export default async function ContactPage() {
