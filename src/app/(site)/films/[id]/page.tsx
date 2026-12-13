@@ -7,8 +7,11 @@ import { getDictionary } from "@/lib/i18n";
 import { currentVisitorHash } from "@/lib/analytics";
 import { getCurrentUser } from "@/lib/session";
 import { getFilm, getFilmStatusFromCookies, isFilmWatched } from "@/lib/films";
-import { isPremiumFilm } from "@/lib/classics";
+import { CLASSIC_FILMS, classicPoster, isPremiumFilm } from "@/lib/classics";
 import { FilmPlayer } from "@/components/film-player";
+import { ShareRow } from "@/components/share-row";
+import { WatchlistButton } from "@/components/watchlist-button";
+import { FilmRail } from "@/components/classic-rows";
 
 export const dynamic = "force-dynamic";
 
@@ -57,8 +60,27 @@ export default async function FilmDetailPage({
   const allowed = !premiumLocked && (status.canWatch || watchedThis);
   const duration = formatDuration(film.durationSeconds);
 
+  const related = CLASSIC_FILMS.filter((entry) => entry.id !== film.id).slice(0, 10);
+
+  const movieJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Movie",
+    name: film.title,
+    ...(film.year ? { datePublished: String(film.year) } : {}),
+    ...(film.description ? { description: film.description.slice(0, 300) } : {}),
+    ...(film.creator ? { director: { "@type": "Person", name: film.creator } } : {}),
+    ...(film.poster ? { image: film.poster } : {}),
+    url: `https://oldmoviebox.netlify.app/films/${encodeURIComponent(film.id)}`,
+    isFamilyFriendly: true,
+    genre: "Classic",
+  };
+
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:py-12">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(movieJsonLd) }}
+      />
       <Link
         href="/films"
         className="inline-flex items-center gap-1.5 text-sm font-semibold text-muted-foreground transition-colors hover:text-primary"
@@ -107,6 +129,22 @@ export default async function FilmDetailPage({
                 {dict.films.directedBy} {film.creator}
               </p>
             )}
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+              <WatchlistButton
+                item={{
+                  id: `film:${film.id}`,
+                  title: film.title,
+                  year: film.year ?? undefined,
+                  poster: classicPoster(film.id),
+                  href: `/films/${encodeURIComponent(film.id)}`,
+                  kind: "free",
+                }}
+                variant="full"
+                labelAdd={locale === "en" ? "Save to My List" : "میری فہرست میں محفوظ کریں"}
+                labelSaved={locale === "en" ? "In My List" : "فہرست میں شامل"}
+              />
+              <ShareRow title={film.title} locale={locale} />
+            </div>
           </div>
 
           {film.description && (
@@ -152,6 +190,21 @@ export default async function FilmDetailPage({
           )}
         </aside>
       </div>
+
+      {related.length > 0 && (
+        <div className="mt-12 border-t border-border/60 pt-8">
+          <FilmRail
+            title={locale === "en" ? "More free classics" : "مزید مفت کلاسک فلمیں"}
+            subtitle={
+              locale === "en"
+                ? "Hand-picked public-domain films you can watch right now."
+                : "منتخب پبلک ڈومین فلمیں جو آپ ابھی دیکھ سکتے ہیں۔"
+            }
+            films={related}
+            dict={dict}
+          />
+        </div>
+      )}
     </div>
   );
 }

@@ -17,6 +17,7 @@ import { PlatformBadge, PlatformIcon } from "@/components/platform-icon";
 import { AdSlot } from "@/components/ad-slot";
 import { AdCard } from "@/components/ad-card";
 import { AdHtml } from "@/components/ad-html";
+import { TrendingRail } from "@/components/trending-rail";
 
 export const dynamic = "force-dynamic";
 
@@ -138,6 +139,8 @@ export default async function HomePage() {
           </p>
         </div>
       </section>
+
+      <TrendingRail locale={locale} />
 
       <AdSlot position="homepage_banner" locale={locale} className="mx-auto max-w-6xl px-4 pb-4" />
 

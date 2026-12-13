@@ -11,6 +11,7 @@ import { goUrl } from "@/lib/partners";
 import { TRENDING_FILMS, ticketsUrl, trailerUrl, whereToWatchUrl } from "@/lib/trending";
 import { trendingPoster } from "@/lib/trending-posters";
 import { searchOnlineFilms } from "@/lib/wiki-films";
+import { WatchlistButton } from "@/components/watchlist-button";
 import { FilmRail } from "@/components/classic-rows";
 import { PremiumUnlock } from "@/components/premium-unlock";
 
@@ -258,6 +259,16 @@ export default async function FilmsPage({
                       className="absolute inset-0 bg-gradient-to-t from-black/85 via-transparent to-transparent"
                       aria-hidden
                     />
+                    <WatchlistButton
+                      item={{
+                        id: `online:${film.id}`,
+                        title: film.title,
+                        year: film.year || undefined,
+                        poster: film.poster,
+                        href: `/films?q=${encodeURIComponent(film.title)}`,
+                        kind: "online",
+                      }}
+                    />
                     <div className="absolute inset-x-0 bottom-0 p-2.5">
                       <h3 className="line-clamp-2 text-sm font-extrabold leading-tight text-white">
                         {film.title}
@@ -443,6 +454,16 @@ export default async function FilmsPage({
                       <Play className="h-5 w-5" />
                     </span>
                   </span>
+                  <WatchlistButton
+                    item={{
+                      id: `film:${film.id}`,
+                      title: film.title,
+                      year: film.year ?? undefined,
+                      poster: film.poster,
+                      href: `/films/${encodeURIComponent(film.id)}`,
+                      kind: "free",
+                    }}
+                  />
                 </div>
                 <div className="p-3">
                   <h3 className="line-clamp-2 text-sm font-bold leading-snug">{film.title}</h3>

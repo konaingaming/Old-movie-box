@@ -1,9 +1,20 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Flame, Info, ShieldCheck } from "lucide-react";
+import Image from "next/image";
+import { ArrowLeft, Flame, Info, Play, ShieldCheck, Ticket } from "lucide-react";
 import { getLocale } from "@/lib/locale";
-import { filterTrending, TRENDING_FILTERS, type TrendingFilter } from "@/lib/trending";
+import {
+  filterTrending,
+  ticketsUrl,
+  trailerUrl,
+  TRENDING_FILMS,
+  TRENDING_FILTERS,
+  whereToWatchUrl,
+  type TrendingFilter,
+} from "@/lib/trending";
+import { trendingPoster } from "@/lib/trending-posters";
 import { TrendingCard } from "@/components/trending-card";
+import { WatchlistButton } from "@/components/watchlist-button";
 
 export const dynamic = "force-dynamic";
 
@@ -38,7 +49,7 @@ const COPY = {
 export default async function TrendingPage({
   searchParams,
 }: {
-  searchParams: Promise<{ filter?: string }>;
+  searchParams: Promise<{ filter?: string; film?: string }>;
 }) {
   const locale = await getLocale();
   const t = COPY[locale];
@@ -48,6 +59,9 @@ export default async function TrendingPage({
   ) as TrendingFilter;
 
   const films = filterTrending(active);
+  const featured = params.film
+    ? TRENDING_FILMS.find((film) => film.id === params.film) ?? null
+    : null;
 
   const itemListJsonLd = {
     "@context": "https://schema.org",
@@ -88,6 +102,85 @@ export default async function TrendingPage({
         </div>
       </section>
 
+      {featured && (
+        <section className="mt-6 overflow-hidden rounded-3xl border border-primary/30 bg-card/50">
+          <div className="grid gap-5 p-4 sm:grid-cols-[180px_minmax(0,1fr)] sm:p-6">
+            <div className="relative mx-auto aspect-[2/3] w-40 overflow-hidden rounded-2xl border border-border/70 bg-muted sm:mx-0 sm:w-full">
+              {trendingPoster(featured.id) ? (
+                <Image
+                  src={trendingPoster(featured.id) as string}
+                  alt={`${featured.title} poster`}
+                  fill
+                  sizes="180px"
+                  className="object-cover"
+                  unoptimized
+                  priority
+                />
+              ) : null}
+            </div>
+            <div className="min-w-0">
+              <Link
+                href="/trending"
+                className="inline-flex items-center gap-1 text-xs font-semibold text-muted-foreground transition-colors hover:text-primary"
+              >
+                <ArrowLeft className="h-3.5 w-3.5" />
+                {locale === "en" ? "All trending" : "تمام ٹرینڈنگ"}
+              </Link>
+              <h2 className="mt-2 text-2xl font-extrabold leading-tight tracking-tight sm:text-3xl">
+                {featured.title}
+              </h2>
+              <p className="mt-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                {featured.year} · {featured.language} · {featured.genres.join(", ")}
+              </p>
+              <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+                {featured.tagline}
+              </p>
+              <div className="mt-5 flex flex-wrap items-center gap-2">
+                <a
+                  href={whereToWatchUrl(featured.title)}
+                  target="_blank"
+                  rel="noopener noreferrer sponsored"
+                  className="inline-flex h-10 items-center gap-2 rounded-xl bg-primary px-4 text-sm font-bold text-primary-foreground transition-transform hover:scale-[1.02]"
+                >
+                  <Play className="h-4 w-4" />
+                  {locale === "en" ? "Where to watch" : "کہاں دیکھیں"}
+                </a>
+                <a
+                  href={trailerUrl(featured.title, featured.year)}
+                  target="_blank"
+                  rel="noopener noreferrer sponsored"
+                  className="inline-flex h-10 items-center gap-2 rounded-xl border border-border/70 px-4 text-sm font-semibold transition-colors hover:border-primary/40 hover:text-primary"
+                >
+                  {locale === "en" ? "Trailer" : "ٹریلر"}
+                </a>
+                <a
+                  href={ticketsUrl(featured.title)}
+                  target="_blank"
+                  rel="noopener noreferrer sponsored"
+                  className="inline-flex h-10 items-center gap-2 rounded-xl border border-border/70 px-4 text-sm font-semibold transition-colors hover:border-primary/40 hover:text-primary"
+                >
+                  <Ticket className="h-4 w-4" />
+                  {locale === "en" ? "Tickets" : "ٹکٹ"}
+                </a>
+                <WatchlistButton
+                  item={{
+                    id: `trending:${featured.id}`,
+                    title: featured.title,
+                    year: featured.year,
+                    poster: trendingPoster(featured.id),
+                    href: `/trending?film=${featured.id}`,
+                    kind: "online",
+                  }}
+                  variant="full"
+                  labelAdd={locale === "en" ? "Save to My List" : "میری فہرست میں محفوظ کریں"}
+                  labelSaved={locale === "en" ? "In My List" : "فہرست میں شامل"}
+                />
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
+
       <div className="mt-6 flex flex-wrap gap-2">
         {TRENDING_FILTERS.map((f) => {
           const href = f.key === "all" ? "/trending" : `/trending?filter=${f.key}`;
@@ -111,7 +204,7 @@ export default async function TrendingPage({
       {films.length ? (
         <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 xl:grid-cols-5">
           {films.map((film) => (
-            <TrendingCard key={film.id} film={film} />
+            <TrendingCard key={film.id} film={film} locale={locale} />
           ))}
         </div>
       ) : (
