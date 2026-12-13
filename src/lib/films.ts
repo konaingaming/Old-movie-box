@@ -178,7 +178,22 @@ const BLOCKED_PATTERNS = [
   /\b(hentai|doujin|ecchi|futanari|yaoi|yuri)\b/i,
   /\b(camgirl|camgirls|onlyfans|escort|brothel|orgy|fetish|bdsm)\b/i,
   /\b(hardcore|softcore|milf|gangbang|threesome|incest)\b/i,
+  /\b(bikini|topless|undress|undressed|seduction|seductive|sensual|provocative)\b/i,
+  /\b(stag film|stag movie|blue film|blue movie|burlesque show)\b/i,
+  /\b(playboy|playmate|penthouse|hustler|brazzers|xvideos|xhamster|pornhub)\b/i,
+  /\b(18\+|adults only|over 18|mature audiences only)\b/i,
+  /\b(prostitut|prostitute|prostitution|stripper|strippers|strip club)\b/i,
+  /\b(sextape|sex tape|sexploitation|nudist|nudism|naturist)\b/i,
+  /\b(nudie|nudie-cutie|girlie|skin flick|peep show|cheesecake film)\b/i,
+  /\b(love goddess|sinful|debauchery|orgies|swingers)\b/i,
 ];
+
+/** Known unsuitable archive identifiers that slip past text matching. */
+const BLOCKED_IDS = new Set([
+  "RevengeOfTheVirgins",
+  "BeautyOnTheBeach1950",
+  "beauty-on-the-beach-1950",
+]);
 
 function looksBlocked(text: string): boolean {
   if (!text) return false;
@@ -187,10 +202,18 @@ function looksBlocked(text: string): boolean {
 
 function toSummary(doc: ArchiveDoc): FilmSummary | null {
   if (!doc.identifier || !safeId(doc.identifier)) return null;
+  if (BLOCKED_IDS.has(doc.identifier)) return null;
   if (!isAllowedLicense(doc.licenseurl)) return null;
   const title = stripHtml(doc.title);
   if (!title || /^test file/i.test(title)) return null;
-  if (looksBlocked(title) || looksBlocked(stripHtml(doc.description) ?? "")) return null;
+  const creator = firstOf(doc.creator) ?? "";
+  if (
+    looksBlocked(title) ||
+    looksBlocked(stripHtml(doc.description) ?? "") ||
+    looksBlocked(creator)
+  ) {
+    return null;
+  }
   return {
     id: doc.identifier,
     title,
@@ -347,6 +370,7 @@ function pickVideo(files: ArchiveFile[]): ArchiveFile | null {
 
 export async function getFilm(id: string): Promise<FilmDetail | null> {
   if (!safeId(id)) return null;
+  if (BLOCKED_IDS.has(id)) return null;
   const cached = cacheGet(detailCache, id);
   if (cached !== undefined) return cached;
 
@@ -357,6 +381,16 @@ export async function getFilm(id: string): Promise<FilmDetail | null> {
     );
     const md = meta.metadata ?? {};
     if (!isAllowedLicense(md.licenseurl)) {
+      cacheSet(detailCache, id, null, DETAIL_TTL_MS);
+      return null;
+    }
+    // Block adult/unsuitable uploads at the detail level too, so a guessed or
+    // shared identifier cannot bypass the search-grid filter.
+    if (
+      looksBlocked(String(md.title ?? "")) ||
+      looksBlocked(String(md.description ?? "")) ||
+      looksBlocked(String(md.creator ?? ""))
+    ) {
       cacheSet(detailCache, id, null, DETAIL_TTL_MS);
       return null;
     }
