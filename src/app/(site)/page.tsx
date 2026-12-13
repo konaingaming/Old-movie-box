@@ -18,13 +18,14 @@ import { AdSlot } from "@/components/ad-slot";
 import { AdCard } from "@/components/ad-card";
 import { AdHtml } from "@/components/ad-html";
 import { TrendingRail } from "@/components/trending-rail";
+import { siteUrl } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Old Movie Box — Free Films & Media Guide",
+  title: "Free Public-Domain Films & Where to Watch New Movies",
   description:
-    "Watch hand-picked public-domain and Creative Commons films free, then explore supported media platforms and legal download sources.",
+    "Watch free public-domain and Creative Commons classic films, find where to watch new Bollywood and Hollywood movies legally, and download where the platform allows. English & Urdu.",
   alternates: { canonical: "/" },
 };
 
@@ -55,6 +56,32 @@ export default async function HomePage() {
     a: dict.faq[`a${i}` as keyof typeof dict.faq] as string,
   }));
 
+  const websiteJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: "Old Movie Box",
+    url: siteUrl,
+    description:
+      "Free public-domain and Creative Commons films, plus official where-to-watch links for new movies.",
+    potentialAction: {
+      "@type": "SearchAction",
+      target: {
+        "@type": "EntryPoint",
+        urlTemplate: `${siteUrl}/films?q={search_term_string}`,
+      },
+      "query-input": "required name=search_term_string",
+    },
+  };
+
+  const orgJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    name: "Old Movie Box",
+    url: siteUrl,
+    logo: `${siteUrl}/pwa-icon/192`,
+    sameAs: [],
+  };
+
   const faqJsonLd = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
@@ -67,6 +94,14 @@ export default async function HomePage() {
 
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(orgJsonLd) }}
+      />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}

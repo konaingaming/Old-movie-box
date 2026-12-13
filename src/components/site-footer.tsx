@@ -110,6 +110,11 @@ export async function SiteFooter({
               </Link>
             </li>
             <li>
+              <Link href="/about" className="text-foreground/80 transition-colors hover:text-primary">
+                {locale === "ur" ? "ہمارے بارے میں" : "About"}
+              </Link>
+            </li>
+            <li>
               <Link href="/contact" className="text-foreground/80 transition-colors hover:text-primary">
                 {dict.footer.contact}
               </Link>
