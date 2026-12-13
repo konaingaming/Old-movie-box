@@ -13,6 +13,7 @@ import { trendingPoster } from "@/lib/trending-posters";
 import { searchOnlineFilms } from "@/lib/wiki-films";
 import { WatchlistButton } from "@/components/watchlist-button";
 import { FilmRail } from "@/components/classic-rows";
+import { TrendingRail } from "@/components/trending-rail";
 import { PremiumUnlock } from "@/components/premium-unlock";
 
 export const dynamic = "force-dynamic";
@@ -156,7 +157,13 @@ export default async function FilmsPage({
       </section>
 
       {!query && (
-        <div className="mt-10">
+        <div className="mt-6">
+          <TrendingRail locale={locale} limit={12} />
+        </div>
+      )}
+
+      {!query && (
+        <div className="mt-2">
           <FilmRail
             title={dict.films.famousTitle}
             subtitle={dict.films.famousSubtitle}

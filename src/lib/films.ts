@@ -167,11 +167,30 @@ interface ArchiveSearchResponse {
   };
 }
 
+/**
+ * Titles that must never appear in a family-facing catalogue. The archive has
+ * plenty of adult and otherwise unsuitable uploads, so every result is checked
+ * before it reaches the grid.
+ */
+const BLOCKED_PATTERNS = [
+  /\b(porn|porno|pornography|xxx|x-rated|erotic|erotica|nsfw|adult)\b/i,
+  /\b(sex|sexy|sexual|nude|nudes|nudity|naked|strip|striptease|lingerie)\b/i,
+  /\b(hentai|doujin|ecchi|futanari|yaoi|yuri)\b/i,
+  /\b(camgirl|camgirls|onlyfans|escort|brothel|orgy|fetish|bdsm)\b/i,
+  /\b(hardcore|softcore|milf|gangbang|threesome|incest)\b/i,
+];
+
+function looksBlocked(text: string): boolean {
+  if (!text) return false;
+  return BLOCKED_PATTERNS.some((pattern) => pattern.test(text));
+}
+
 function toSummary(doc: ArchiveDoc): FilmSummary | null {
   if (!doc.identifier || !safeId(doc.identifier)) return null;
   if (!isAllowedLicense(doc.licenseurl)) return null;
   const title = stripHtml(doc.title);
   if (!title || /^test file/i.test(title)) return null;
+  if (looksBlocked(title) || looksBlocked(stripHtml(doc.description) ?? "")) return null;
   return {
     id: doc.identifier,
     title,
