@@ -9,6 +9,8 @@ import { FILMS_PER_PAGE, getFilmStatusFromCookies, searchFilms } from "@/lib/fil
 import { FAMOUS_FILMS, PREMIUM_FILMS, classicPoster } from "@/lib/classics";
 import { goUrl } from "@/lib/partners";
 import { TRENDING_FILMS, ticketsUrl, trailerUrl, whereToWatchUrl } from "@/lib/trending";
+import { trendingPoster } from "@/lib/trending-posters";
+import { searchOnlineFilms } from "@/lib/wiki-films";
 import { FilmRail } from "@/components/classic-rows";
 import { PremiumUnlock } from "@/components/premium-unlock";
 
@@ -33,23 +35,41 @@ export default async function FilmsPage({
   const requestedPage = Number(params.page ?? "1");
   const page = Number.isFinite(requestedPage) ? Math.min(Math.max(1, Math.floor(requestedPage)), 40) : 1;
 
-  const [result, visitorHash, user] = await Promise.all([
+  const [result, visitorHash, user, onlineFilms] = await Promise.all([
     searchFilms(query, page),
     currentVisitorHash(),
     getCurrentUser(),
+    query.trim().length >= 2 ? searchOnlineFilms(query) : Promise.resolve([]),
   ]);
   const status = await getFilmStatusFromCookies(visitorHash, user?.id ?? null);
 
   // New/famous releases cannot be streamed for free, so we never host them.
   // Instead we match them by name and link to the official platforms.
   const needle = query.trim().toLowerCase();
+  const queryWords = needle.split(/\s+/).filter((w) => w.length >= 3);
+  const titleWords = (title: string) =>
+    title
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, " ")
+      .split(" ")
+      .filter(Boolean);
   const trendingMatches = needle
-    ? TRENDING_FILMS.filter((film) =>
-        `${film.title} ${film.year} ${film.language} ${film.genres.join(" ")} ${film.tagline}`
-          .toLowerCase()
-          .includes(needle),
-      ).slice(0, 4)
+    ? TRENDING_FILMS.filter((film) => {
+        const words = titleWords(film.title);
+        return (
+          needle.includes(film.title.toLowerCase()) ||
+          words.some((w) => queryWords.includes(w))
+        );
+      }).slice(0, 4)
     : [];
+
+  // Drop online results that are already shown as a curated trending match.
+  const matchedTitles = new Set(
+    trendingMatches.map((film) => film.title.toLowerCase().replace(/[^a-z0-9]+/g, "")),
+  );
+  const onlineOnly = onlineFilms.filter(
+    (film) => !matchedTitles.has(film.title.toLowerCase().replace(/[^a-z0-9]+/g, "")),
+  );
 
   const pageHref = (next: number) => {
     const sp = new URLSearchParams();
@@ -198,6 +218,84 @@ export default async function FilmsPage({
             </p>
           )}
         </div>
+
+        {onlineOnly.length > 0 && (
+          <section className="mt-6 rounded-3xl border border-primary/25 bg-primary/[0.04] p-4 sm:p-5">
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <div>
+                <p className="text-xs font-bold uppercase tracking-[0.16em] text-primary">
+                  {locale === "en" ? "Found online" : "آن لائن ملا"}
+                </p>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  {locale === "en"
+                    ? `“${query}” is a new/copyrighted film. Open it on an official platform to watch legally.`
+                    : `“${query}” نئی/کاپی رائٹ فلم ہے۔ قانونی طور پر دیکھنے کے لیے آفیشل پلیٹ فارم کھولیں۔`}
+                </p>
+              </div>
+            </div>
+
+            <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+              {onlineOnly.map((film) => (
+                <article
+                  key={film.id}
+                  className="group overflow-hidden rounded-2xl border border-border/70 bg-card/60 transition-colors hover:border-primary/40"
+                >
+                  <div className="relative aspect-[2/3] overflow-hidden bg-muted">
+                    {film.poster ? (
+                      /* eslint-disable-next-line @next/next/no-img-element */
+                      <img
+                        src={film.poster}
+                        alt={`${film.title} poster`}
+                        loading="lazy"
+                        className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                      />
+                    ) : (
+                      <div className="flex h-full items-center justify-center text-muted-foreground">
+                        <Film className="h-8 w-8" />
+                      </div>
+                    )}
+                    <div
+                      className="absolute inset-0 bg-gradient-to-t from-black/85 via-transparent to-transparent"
+                      aria-hidden
+                    />
+                    <div className="absolute inset-x-0 bottom-0 p-2.5">
+                      <h3 className="line-clamp-2 text-sm font-extrabold leading-tight text-white">
+                        {film.title}
+                      </h3>
+                      {film.year && (
+                        <p className="text-[11px] font-semibold text-white/70">{film.year}</p>
+                      )}
+                    </div>
+                  </div>
+                  <div className="space-y-1.5 p-2.5">
+                    <a
+                      href={whereToWatchUrl(`${film.title}${film.year ? ` ${film.year}` : ""}`)}
+                      target="_blank"
+                      rel="noopener noreferrer sponsored"
+                      className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-primary px-2 py-1.5 text-[11px] font-bold text-primary-foreground"
+                    >
+                      <Play className="h-3 w-3" />
+                      {locale === "en" ? "Where to watch" : "کہاں دیکھیں"}
+                    </a>
+                    <a
+                      href={trailerUrl(film.title, Number(film.year) || 0)}
+                      target="_blank"
+                      rel="noopener noreferrer sponsored"
+                      className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-border/70 px-2 py-1.5 text-[11px] font-semibold transition-colors hover:border-primary/40 hover:text-primary"
+                    >
+                      {locale === "en" ? "Trailer" : "ٹریلر"}
+                    </a>
+                  </div>
+                </article>
+              ))}
+            </div>
+            <p className="mt-3 text-[11px] leading-relaxed text-muted-foreground">
+              {locale === "en"
+                ? "Posters and details from Wikipedia. Every button opens an official platform — we never host these films."
+                : "پوسٹرز اور تفصیل ویکیپیڈیا سے۔ ہر بٹن آفیشل پلیٹ فارم کھولتا ہے — ہم یہ فلمیں ہوسٹ نہیں کرتے۔"}
+            </p>
+          </section>
+        )}
 
         {result.films.length === 0 ? (
           <div className="mt-6 space-y-4">
