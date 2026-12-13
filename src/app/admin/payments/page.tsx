@@ -74,6 +74,14 @@ export default async function AdminPaymentsPage() {
                   : "Phone alerts are OFF. Add WHATSAPP_CALLMEBOT_KEY (free, 2 min setup) to get a WhatsApp message on every payment."}
             </li>
             <li>• This dashboard also chimes and shows a popup the moment a payment arrives.</li>
+            {!channels.callmebot && !channels.telegram && (
+              <li className="pt-1 text-foreground/80">
+                <strong>Free WhatsApp setup (2 min):</strong> save +34 644 51 95 23 on WhatsApp, send it
+                exactly: <code className="rounded bg-muted px-1">I allow callmebot to send me messages</code>.
+                You get an API key. Add it in Netlify as <code className="rounded bg-muted px-1">WHATSAPP_CALLMEBOT_KEY</code>,
+                then press <em>Send test alert</em> above.
+              </li>
+            )}
           </ul>
         </div>
         <div className="rounded-2xl border border-border/70 bg-card/50 p-4">

@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>You are offline — Old Movie Box</title>
+    <style>
+      :root { color-scheme: dark; }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+        background: radial-gradient(circle at 50% 0%, #0d2410 0%, #040704 55%);
+        color: #e8f5e9;
+        font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        text-align: center;
+      }
+      .card {
+        width: 100%;
+        max-width: 420px;
+        border: 1px solid rgba(57, 255, 20, 0.25);
+        border-radius: 24px;
+        padding: 32px 24px;
+        background: rgba(10, 20, 10, 0.75);
+        box-shadow: 0 0 60px -20px rgba(57, 255, 20, 0.45);
+      }
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        border: 1px solid rgba(57, 255, 20, 0.35);
+        background: rgba(57, 255, 20, 0.1);
+        color: #39ff14;
+        border-radius: 999px;
+        padding: 6px 12px;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+      }
+      h1 { margin: 18px 0 8px; font-size: 26px; line-height: 1.15; }
+      p { margin: 0; color: #9fb8a2; font-size: 14px; line-height: 1.6; }
+      a {
+        display: inline-flex;
+        margin-top: 22px;
+        padding: 12px 22px;
+        border-radius: 12px;
+        background: #39ff14;
+        color: #04140a;
+        font-weight: 800;
+        font-size: 14px;
+        text-decoration: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <span class="badge">Old Movie Box</span>
+      <h1>You are offline</h1>
+      <p>
+        Check your internet connection and try again. Your saved history is still
+        on this device.
+      </p>
+      <a href="/">Reload the app</a>
+    </div>
+  </body>
+</html>
