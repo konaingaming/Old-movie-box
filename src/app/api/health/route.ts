@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { sql } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { getActiveAds, getPlatformRows, getSiteContent } from "@/lib/ads";
+import { notificationChannels } from "@/lib/notify";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -21,6 +22,7 @@ export async function GET() {
         process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION,
       ),
     },
+    alerts: notificationChannels(),
   };
 
   const timed = async (name: string, run: () => Promise<unknown>) => {

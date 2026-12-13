@@ -8,6 +8,7 @@ import { getAdminUser, getSession } from "@/lib/session";
 import { Logo } from "@/components/logo";
 import { AdminNav } from "@/components/admin/admin-nav";
 import { SignOutButton } from "@/components/admin/sign-out-button";
+import { PaymentAlerts } from "@/components/admin/payment-alerts";
 
 export const dynamic = "force-dynamic";
 
@@ -36,6 +37,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
 
   return (
     <div className="min-h-screen bg-background lg:grid lg:grid-cols-[248px_minmax(0,1fr)]">
+      <PaymentAlerts />
       <aside className="sticky top-0 hidden h-screen flex-col border-e border-border/60 bg-card/40 lg:flex">
         <div className="p-4">
           <Logo compact />

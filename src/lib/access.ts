@@ -434,18 +434,29 @@ export async function createPaymentRequest(input: {
       .returning();
 
     // Instant ping to the owner's phone (Telegram + WhatsApp) so a payment
-    // is approved manually within seconds.
-    void notifyOwner(
-      paymentAlert({
-        name: created.name,
-        email: created.email,
-        planName: plan.name.en,
-        amount: formatPkr(plan.price),
-        txnId: created.txnId,
-        requestId: created.id,
-      }),
-      [{ text: "Open & confirm / reject", url: actionUrl(created.id) }],
-    );
+    // is approved manually within seconds. Awaited so the serverless function
+    // stays alive long enough to actually deliver the message.
+    try {
+      const result = await notifyOwner(
+        paymentAlert({
+          name: created.name,
+          email: created.email,
+          planName: plan.name.en,
+          amount: formatPkr(plan.price),
+          txnId: created.txnId,
+          requestId: created.id,
+        }),
+        [{ text: "Open & confirm / reject", url: actionUrl(created.id) }],
+      );
+      if (!result.delivered) {
+        console.warn(
+          "[payments] no alert channel configured — set WHATSAPP_CALLMEBOT_KEY or TELEGRAM_BOT_TOKEN. Request #" +
+            created.id,
+        );
+      }
+    } catch (error) {
+      console.warn("[payments] alert failed", error);
+    }
 
     return { ok: true, requestId: created.id, claimToken: created.claimToken };
   } catch {

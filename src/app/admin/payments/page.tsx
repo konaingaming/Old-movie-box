@@ -4,10 +4,13 @@ import { db } from "@/lib/db";
 import { accessGrants, paymentRequests } from "@/lib/schema";
 import { Bell, CheckCircle2, Webhook } from "lucide-react";
 import { PaymentsManager, type AdminPayment } from "@/components/admin/payments-manager";
+import { notificationChannels } from "@/lib/notify";
+import { TestAlertButton } from "@/components/admin/test-alert-button";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminPaymentsPage() {
+  const channels = notificationChannels();
   const rows = await db
     .select()
     .from(paymentRequests)
@@ -52,18 +55,25 @@ export default async function AdminPaymentsPage() {
       </div>
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="rounded-2xl border border-border/70 bg-card/50 p-4">
-          <h2 className="flex items-center gap-2 text-sm font-bold">
-            <Bell className="h-4 w-4 text-primary" />
-            Where payments arrive
-          </h2>
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="flex items-center gap-2 text-sm font-bold">
+              <Bell className="h-4 w-4 text-primary" />
+              Where payments arrive
+            </h2>
+            <TestAlertButton />
+          </div>
           <ul className="mt-2 space-y-1.5 text-xs text-muted-foreground">
             <li>• Every submission appears in the table below, newest first.</li>
             <li>• The customer also enters their transaction ID, so you can match it in JazzCash.</li>
             <li>
-              • {process.env.TELEGRAM_BOT_TOKEN && process.env.TELEGRAM_CHAT_ID
-                ? "Phone alerts are ON — each payment also arrives as a Telegram message."
-                : "Phone alerts are OFF. Add TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID to get an instant message per payment."}
+              •{" "}
+              {channels.callmebot
+                ? "WhatsApp alerts are ON — every payment sends a WhatsApp message to your phone."
+                : channels.telegram
+                  ? "Telegram alerts are ON — every payment sends a message to your phone."
+                  : "Phone alerts are OFF. Add WHATSAPP_CALLMEBOT_KEY (free, 2 min setup) to get a WhatsApp message on every payment."}
             </li>
+            <li>• This dashboard also chimes and shows a popup the moment a payment arrives.</li>
           </ul>
         </div>
         <div className="rounded-2xl border border-border/70 bg-card/50 p-4">

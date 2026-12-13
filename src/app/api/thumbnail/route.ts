@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { clientKey, rateLimit } from "@/lib/analytics";
 
 export const runtime = "nodejs";
 
@@ -31,6 +32,11 @@ function safeName(raw: string | null): string {
 }
 
 export async function GET(request: Request) {
+  const limitKey = await clientKey("thumbnail");
+  if (!rateLimit(limitKey, 30, 60_000)) {
+    return NextResponse.json({ error: "Too many requests" }, { status: 429 });
+  }
+
   const params = new URL(request.url).searchParams;
   const raw = params.get("url");
   if (!raw) {

@@ -3,7 +3,7 @@ import { db } from "@/lib/db";
 import { downloads } from "@/lib/schema";
 import { verifyDownload } from "@/lib/signing";
 import { isPublicHttpUrl } from "@/lib/resolver";
-import { currentVisitorHash } from "@/lib/analytics";
+import { currentVisitorHash, clientKey, rateLimit } from "@/lib/analytics";
 import { getAccessStatus, readPassToken } from "@/lib/access";
 import { getCurrentUserId } from "@/lib/session";
 
@@ -39,6 +39,11 @@ function hostAllowed(platform: string, hostname: string): boolean {
 }
 
 export async function GET(request: Request) {
+  const limitKey = await clientKey("download");
+  if (!rateLimit(limitKey, 12, 60_000)) {
+    return NextResponse.json({ error: "Too many downloads. Try again in a minute." }, { status: 429 });
+  }
+
   const token = new URL(request.url).searchParams.get("token");
   if (!token) {
     return NextResponse.json({ error: "Missing download token" }, { status: 400 });
