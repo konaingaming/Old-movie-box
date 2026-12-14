@@ -14,7 +14,7 @@ export interface OnlineFilm {
   pageUrl: string;
 }
 
-const UA = "OldMovieBox/1.0 (+https://oldmoviebox.netlify.app)";
+const UA = "OldMovieBox/1.0 (+https://oldmoviebox.netlify.app)"; // site UA, not a canonical URL
 const TTL = 6 * 60 * 60 * 1000;
 const cache = new Map<string, { at: number; films: OnlineFilm[] }>();
 

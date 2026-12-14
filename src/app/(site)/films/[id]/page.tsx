@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, Clock, ExternalLink, Film as FilmIcon, ShieldCheck } from "lucide-react";
 import { getLocale } from "@/lib/locale";
 import { getDictionary } from "@/lib/i18n";
+import { siteUrl } from "@/lib/site";
 import { currentVisitorHash } from "@/lib/analytics";
 import { getCurrentUser } from "@/lib/session";
 import { getFilm, getFilmStatusFromCookies, isFilmWatched } from "@/lib/films";
@@ -70,7 +71,7 @@ export default async function FilmDetailPage({
     ...(film.description ? { description: film.description.slice(0, 300) } : {}),
     ...(film.creator ? { director: { "@type": "Person", name: film.creator } } : {}),
     ...(film.poster ? { image: film.poster } : {}),
-    url: `https://oldmoviebox.netlify.app/films/${encodeURIComponent(film.id)}`,
+    url: `${siteUrl}/films/${encodeURIComponent(film.id)}`,
     isFamilyFriendly: true,
     genre: "Classic",
   };

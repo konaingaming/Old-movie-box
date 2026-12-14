@@ -119,3 +119,6 @@ $RECYCLE.BIN/
 
 # APK signing keystore (never commit)
 .secrets/
+
+# Vercel env template is a template only; keep out of git
+vercel-env.txt
