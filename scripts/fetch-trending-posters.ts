@@ -1,7 +1,7 @@
 import { TRENDING_FILMS } from "../src/lib/trending";
 import { writeFileSync } from "node:fs";
 
-const UA = "OldMovieBox/1.0 (https://oldmoviebox.netlify.app)";
+const UA = "OldMovieBox/1.0 (https://oldmoviebox.vercel.app)";
 
 type SearchHit = { title: string };
 

@@ -122,3 +122,4 @@ $RECYCLE.BIN/
 
 # Vercel env template is a template only; keep out of git
 vercel-env.txt
+.env*

@@ -1,0 +1,8 @@
+.next
+.git
+node_modules
+.ideavo-attachments
+.secrets
+netlify-env.txt
+vercel-env.txt
+*.log
