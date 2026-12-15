@@ -57,7 +57,7 @@ export function TrendingRail({
         {films.map((film) => (
           <Link
             key={film.id}
-            href={`/trending?film=${film.id}`}
+            href={`/trending/${film.id}`}
             className="group relative w-32 shrink-0 snap-start overflow-hidden rounded-2xl border border-border/70 bg-card/60 transition-colors hover:border-primary/50 sm:w-40"
           >
             <div className="relative aspect-[2/3] overflow-hidden bg-muted">

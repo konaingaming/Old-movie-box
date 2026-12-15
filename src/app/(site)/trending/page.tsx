@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
+import { redirect } from "next/navigation";
 import { ArrowLeft, Flame, Info, Play, ShieldCheck, Ticket } from "lucide-react";
 import { getLocale } from "@/lib/locale";
 import {
@@ -54,6 +55,9 @@ export default async function TrendingPage({
   const locale = await getLocale();
   const t = COPY[locale];
   const params = await searchParams;
+  if (params.film && TRENDING_FILMS.some((film) => film.id === params.film)) {
+    redirect(`/trending/${params.film}`);
+  }
   const active = (
     TRENDING_FILTERS.some((f) => f.key === params.filter) ? params.filter : "all"
   ) as TrendingFilter;

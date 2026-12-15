@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import { ArrowUpRight, Play, Ticket } from "lucide-react";
 import type { TrendingFilm } from "@/lib/trending";
 import { posterHue, ticketsUrl, trailerUrl, whereToWatchUrl } from "@/lib/trending";
@@ -49,7 +50,7 @@ export function TrendingCard({
             title: film.title,
             year: film.year,
             poster,
-            href: `/trending?film=${film.id}`,
+            href: `/trending/${film.id}`,
             kind: "online",
           }}
           labelAdd={SAVE_LABEL[locale]}
@@ -57,7 +58,9 @@ export function TrendingCard({
         />
         <div className="absolute inset-x-0 bottom-0 p-3">
           <h3 className="text-lg font-extrabold leading-tight text-white drop-shadow">
-            {film.title}
+            <Link href={`/trending/${film.id}`} className="transition-colors hover:text-primary">
+              {film.title}
+            </Link>
           </h3>
           <p className="mt-0.5 text-xs font-semibold text-white/75">
             {film.year} · {film.genres.join(", ")}

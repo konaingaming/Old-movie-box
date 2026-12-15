@@ -327,7 +327,9 @@ export default async function FilmsPage({
                 <div key={film.id} className="rounded-2xl border border-border/70 bg-background/50 p-4">
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
                     <p className="text-sm font-bold">
-                      {film.title}{" "}
+                      <Link href={`/trending/${film.id}`} className="transition-colors hover:text-primary">
+                        {film.title}
+                      </Link>{" "}
                       <span className="font-normal text-muted-foreground">({film.year})</span>
                     </p>
                     <span className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">

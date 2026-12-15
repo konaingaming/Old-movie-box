@@ -1,6 +1,8 @@
 import type { MetadataRoute } from "next";
 import { siteUrl as base } from "@/lib/site";
 import { FAMOUS_FILMS } from "@/lib/classics";
+import { TRENDING_FILMS } from "@/lib/trending";
+import { trendingPoster } from "@/lib/trending-posters";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const now = new Date();
@@ -26,5 +28,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.6,
   }));
 
-  return [...pages, ...filmPages];
+  const trendingPages: MetadataRoute.Sitemap = TRENDING_FILMS.filter((film) =>
+    trendingPoster(film.id),
+  ).map((film) => ({
+    url: `${base}/trending/${film.id}`,
+    lastModified: now,
+    changeFrequency: "weekly",
+    priority: 0.5,
+  }));
+
+  return [...pages, ...filmPages, ...trendingPages];
 }
