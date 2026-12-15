@@ -183,6 +183,8 @@ export default async function FilmsPage({
             dict={dict}
           />
 
+          <TrendingRail locale={locale} limit={12} embedded />
+
           <div className="mt-6 rounded-2xl border border-amber-500/30 bg-background/40 p-4 sm:p-5">
             <div className="flex items-start gap-2.5">
               <Lock className="mt-0.5 h-4 w-4 shrink-0 text-amber-500" />
@@ -315,6 +317,55 @@ export default async function FilmsPage({
           </section>
         )}
 
+        {trendingMatches.length > 0 && (
+          <section className="mt-6 rounded-3xl border border-primary/25 bg-primary/[0.04] p-4 sm:p-5">
+            <p className="text-xs font-bold uppercase tracking-[0.16em] text-primary">
+              {dict.films.whereIntro}
+            </p>
+            <div className="mt-3 grid gap-3 sm:grid-cols-2">
+              {trendingMatches.map((film) => (
+                <div key={film.id} className="rounded-2xl border border-border/70 bg-background/50 p-4">
+                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                    <p className="text-sm font-bold">
+                      {film.title}{" "}
+                      <span className="font-normal text-muted-foreground">({film.year})</span>
+                    </p>
+                    <span className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                      {film.language}
+                    </span>
+                  </div>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    <a
+                      href={whereToWatchUrl(film.title)}
+                      target="_blank"
+                      rel="noopener noreferrer sponsored"
+                      className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-primary px-3 text-xs font-bold text-primary-foreground"
+                    >
+                      {dict.films.watchOn} JustWatch
+                    </a>
+                    <a
+                      href={trailerUrl(film.title, film.year)}
+                      target="_blank"
+                      rel="noopener noreferrer sponsored"
+                      className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border/70 px-3 text-xs font-semibold transition-colors hover:border-primary/40"
+                    >
+                      {dict.films.trailer}
+                    </a>
+                    <a
+                      href={ticketsUrl(film.title)}
+                      target="_blank"
+                      rel="noopener noreferrer sponsored"
+                      className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border/70 px-3 text-xs font-semibold transition-colors hover:border-primary/40"
+                    >
+                      {dict.films.tickets}
+                    </a>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
         {result.films.length === 0 ? (
           <div className="mt-6 space-y-4">
             <div className="rounded-3xl border border-border/70 bg-card/50 p-8 text-center">
@@ -337,58 +388,6 @@ export default async function FilmsPage({
                 </>
               )}
             </div>
-
-            {trendingMatches.length > 0 && (
-              <div className="rounded-3xl border border-primary/25 bg-primary/[0.04] p-5">
-                <p className="text-xs font-bold uppercase tracking-[0.16em] text-primary">
-                  {dict.films.whereIntro}
-                </p>
-                <div className="mt-3 space-y-3">
-                  {trendingMatches.map((film) => (
-                    <div
-                      key={film.id}
-                      className="rounded-2xl border border-border/70 bg-background/50 p-4"
-                    >
-                      <div className="flex flex-wrap items-baseline justify-between gap-2">
-                        <p className="text-sm font-bold">
-                          {film.title}{" "}
-                          <span className="font-normal text-muted-foreground">({film.year})</span>
-                        </p>
-                        <span className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
-                          {film.language}
-                        </span>
-                      </div>
-                      <div className="mt-3 flex flex-wrap gap-2">
-                        <a
-                          href={whereToWatchUrl(film.title)}
-                          target="_blank"
-                          rel="noopener noreferrer sponsored"
-                          className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-primary px-3 text-xs font-bold text-primary-foreground"
-                        >
-                          {dict.films.watchOn} JustWatch
-                        </a>
-                        <a
-                          href={trailerUrl(film.title, film.year)}
-                          target="_blank"
-                          rel="noopener noreferrer sponsored"
-                          className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border/70 px-3 text-xs font-semibold transition-colors hover:border-primary/40"
-                        >
-                          {dict.films.trailer}
-                        </a>
-                        <a
-                          href={ticketsUrl(film.title)}
-                          target="_blank"
-                          rel="noopener noreferrer sponsored"
-                          className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border/70 px-3 text-xs font-semibold transition-colors hover:border-primary/40"
-                        >
-                          {dict.films.tickets}
-                        </a>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
 
             {query && (
               <div className="rounded-3xl border border-border/70 bg-card/40 p-5">

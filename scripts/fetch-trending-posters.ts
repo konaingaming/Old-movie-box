@@ -1,5 +1,5 @@
 import { TRENDING_FILMS } from "../src/lib/trending";
-import { writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 
 const UA = "OldMovieBox/1.0 (https://oldmoviebox.vercel.app)";
 
@@ -115,8 +115,14 @@ async function resolve(title: string, year: number): Promise<string | null> {
 }
 
 async function main() {
-  const out: Record<string, string> = {};
-  const queue = [...TRENDING_FILMS];
+  let existing: Record<string, string> = {};
+  try {
+    existing = JSON.parse(readFileSync("src/lib/trending-posters.json", "utf8"));
+  } catch {
+    existing = {};
+  }
+  const out: Record<string, string> = { ...existing };
+  const queue = TRENDING_FILMS.filter((film) => !existing[film.id]);
 
   async function worker() {
     for (;;) {
