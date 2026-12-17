@@ -14,6 +14,7 @@ import { searchOnlineFilms } from "@/lib/wiki-films";
 import { WatchlistButton } from "@/components/watchlist-button";
 import { FilmRail } from "@/components/classic-rows";
 import { TrendingRail } from "@/components/trending-rail";
+import { TrendingCard } from "@/components/trending-card";
 import { PremiumUnlock } from "@/components/premium-unlock";
 
 export const dynamic = "force-dynamic";
@@ -160,6 +161,31 @@ export default async function FilmsPage({
         <div className="mt-6">
           <TrendingRail locale={locale} limit={12} />
         </div>
+      )}
+
+      {!query && (
+        <section className="mt-10">
+          <div className="flex flex-wrap items-end justify-between gap-2">
+            <div>
+              <h2 className="text-xl font-extrabold tracking-tight sm:text-2xl">
+                {locale === "en" ? "All latest & upcoming films" : "تمام نئی اور آنے والی فلمیں"}
+              </h2>
+              <p className="mt-1 text-xs text-muted-foreground sm:text-sm">
+                {locale === "en"
+                  ? "Every 2025–2027 release we track. Tap a poster for the trailer and official where-to-watch links."
+                  : "2025–2027 کی تمام فلمیں۔ ٹریلر اور سرکاری کہاں دیکھیں لنکس کے لیے پوسٹر پر ٹیپ کریں۔"}
+              </p>
+            </div>
+            <p className="text-xs font-semibold text-muted-foreground">
+              {TRENDING_FILMS.length} {locale === "en" ? "films" : "فلمیں"}
+            </p>
+          </div>
+          <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+            {TRENDING_FILMS.map((film) => (
+              <TrendingCard key={film.id} film={film} locale={locale} />
+            ))}
+          </div>
+        </section>
       )}
 
       {!query && (

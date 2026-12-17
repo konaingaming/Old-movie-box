@@ -315,6 +315,9 @@ export const TRENDING_FILMS: TrendingFilm[] = [
   { id: "practical-magic-2", title: "Practical Magic 2", year: 2026, language: "English", category: "hollywood", genres: ["fantasy", "romance"], tagline: "Practical Magic 2 (2026) — trailer aur where-to-watch links." },
   { id: "godzilla-x-kong-3", title: "Godzilla x Kong: Supernova", year: 2027, language: "English", category: "hollywood", genres: ["action", "scifi"], tagline: "Godzilla x Kong: Supernova (2027) — trailer aur where-to-watch links." },
   { id: "minecraft-movie-2", title: "A Minecraft Movie 2", year: 2027, language: "English", category: "hollywood", genres: ["adventure", "family"], tagline: "A Minecraft Movie 2 (2027) — trailer aur where-to-watch links." },
+  { id: "paddington-in-peru", title: "Paddington in Peru", year: 2024, language: "English", category: "hollywood", genres: ["family", "comedy"], tagline: "Paddington in Peru (2024) — trailer aur where-to-watch links." },
+  { id: "smurfs-2025", title: "Smurfs", year: 2025, language: "English", category: "hollywood", genres: ["animation", "family"], tagline: "Smurfs (2025) — trailer aur where-to-watch links." },
+  { id: "bad-fairies", title: "Bad Fairies", year: 2026, language: "English", category: "hollywood", genres: ["animation", "comedy"], tagline: "Bad Fairies (2026) — trailer aur where-to-watch links." },
 ];
 
 export function filterTrending(filter: TrendingFilter): TrendingFilm[] {

@@ -138,7 +138,7 @@ export function AppInstallPanel({
         <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
           {apkAvailable ? (
             <Button asChild size="lg" className="gap-2">
-              <a href="/oldmoviebox.apk?v=1.9.0" download>
+              <a href="/oldmoviebox.apk?v=1.9.1" download>
                 <Download className="h-4 w-4" />
                 {t.apkDownload}
               </a>
