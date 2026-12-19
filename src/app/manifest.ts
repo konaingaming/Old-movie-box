@@ -40,9 +40,9 @@ export default function manifest(): MetadataRoute.Manifest {
         url: "/films",
       },
       {
-        name: "Browse platforms",
-        short_name: "Platforms",
-        url: "/#platforms",
+        name: "New & upcoming releases",
+        short_name: "Trending",
+        url: "/trending",
       },
       {
         name: "Download passes",

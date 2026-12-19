@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import {
   ChevronDown,
+  Download,
   Film,
   Lock,
   Play,
@@ -11,13 +12,13 @@ import {
 } from "lucide-react";
 import { getLocale } from "@/lib/locale";
 import { getDictionary } from "@/lib/i18n";
-import { getActiveAds, getPlatformRows, getSiteContent, platformFallbackRows } from "@/lib/ads";
-import { PLATFORMS, type DownloadPolicy } from "@/lib/platforms";
-import { PlatformBadge, PlatformIcon } from "@/components/platform-icon";
+import { getActiveAds } from "@/lib/ads";
 import { AdSlot } from "@/components/ad-slot";
 import { AdCard } from "@/components/ad-card";
 import { AdHtml } from "@/components/ad-html";
 import { TrendingRail } from "@/components/trending-rail";
+import { TrendingCard } from "@/components/trending-card";
+import { TRENDING_FILMS } from "@/lib/trending";
 import { siteUrl } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
@@ -39,17 +40,11 @@ export default async function HomePage() {
   const locale = await getLocale();
   const dict = getDictionary(locale);
 
-  const [content, rows, sponsored] = await Promise.all([
-    getSiteContent(),
-    getPlatformRows().then((rows) => rows ?? platformFallbackRows()),
-    getActiveAds("sponsored_card"),
-  ]);
+  const sponsored = await getActiveAds("sponsored_card");
 
-  const enabled = rows.filter((row) => row.enabled);
-
-  const title1 = locale === "en" ? content.hero_title_1 : dict.hero.title1;
-  const title2 = locale === "en" ? content.hero_title_2 : dict.hero.title2;
-  const subtitle = locale === "en" ? content.hero_subtitle : dict.hero.subtitle;
+  const title1 = dict.hero.title1;
+  const title2 = dict.hero.title2;
+  const subtitle = dict.hero.subtitle;
 
   const faqs = [1, 2, 3, 4, 5, 6].map((i) => ({
     q: dict.faq[`q${i}` as keyof typeof dict.faq] as string,
@@ -150,24 +145,6 @@ export default async function HomePage() {
             </Link>
           </div>
 
-          <div className="mx-auto mt-7 flex max-w-4xl flex-wrap items-center justify-center gap-2">
-            {enabled.map((row) => (
-              <span
-                key={row.slug}
-                className="inline-flex items-center gap-2 rounded-full border border-border/70 bg-card/60 px-3 py-1.5 text-xs font-medium"
-              >
-                <span style={{ color: row.brandColor }}>
-                  <PlatformIcon slug={row.slug} className="h-3.5 w-3.5" />
-                </span>
-                {row.name}
-                <span
-                  className={`h-1.5 w-1.5 rounded-full ${POLICY_DOT[row.downloadPolicy] ?? "bg-muted-foreground"}`}
-                  aria-hidden
-                />
-              </span>
-            ))}
-          </div>
-
           <p className="mx-auto mt-6 flex max-w-3xl items-start justify-center gap-2 text-center text-[11px] leading-relaxed text-muted-foreground">
             <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" />
             {dict.hero.disclaimer}
@@ -231,88 +208,89 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* What works */}
+      {/* Why Old Movie Box */}
       <section className="py-10">
         <div className="mx-auto max-w-6xl px-4">
-          <SectionHeading title={dict.sources.title} subtitle={dict.sources.subtitle} />
-          <div className="mt-8 grid gap-4 md:grid-cols-2">
+          <SectionHeading
+            title={locale === "ur" ? "اولڈ مووی باکس کیوں؟" : "Why Old Movie Box"}
+            subtitle={
+              locale === "ur"
+                ? "مفت کلاسک فلمیں، نئی فلموں کے ٹریلر، اور ایک تیز اینڈرائیڈ ایپ — سب ایک جگہ۔"
+                : "Free classics, trailers for the newest releases, and a fast Android app — all in one place."
+            }
+          />
+          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {[
               {
-                key: "works",
-                rows: enabled.filter((row) => row.downloadPolicy !== "restricted"),
-                tone: "border-primary/30 bg-primary/5",
-                badge: "border-primary/30 bg-primary/10 text-primary",
-                desc: dict.sources.worksDesc,
+                icon: Film,
+                title: locale === "ur" ? "مفت کلاسک فلمیں" : "Free classics",
+                desc:
+                  locale === "ur"
+                    ? "پبلک ڈومین اور کریٹیو کامنز کی بہترین کلاسک فلمیں، بغیر سائن اپ۔"
+                    : "Public-domain and Creative Commons classics, no sign-up needed.",
               },
               {
-                key: "player",
-                rows: enabled.filter((row) => row.downloadPolicy === "restricted"),
-                tone: "border-border/70 bg-card/50",
-                badge: "border-amber-500/30 bg-amber-500/10 text-amber-500",
-                desc: dict.sources.playerDesc,
+                icon: Sparkles,
+                title: locale === "ur" ? "نئی اور آنے والی فلمیں" : "New & upcoming",
+                desc:
+                  locale === "ur"
+                    ? "2025–2027 کی فلموں کے ٹریلر اور کہاں دیکھیں لنکس۔"
+                    : "Trailers and where-to-watch links for 2025–2027 releases.",
               },
-            ].map((group) => (
-              <div key={group.key} className={`rounded-3xl border p-5 ${group.tone}`}>
-                <h3 className="text-sm font-bold">
-                  {group.key === "works" ? dict.sources.works : dict.sources.player}
-                </h3>
-                <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{group.desc}</p>
-                <div className="mt-4 flex flex-wrap gap-2">
-                  {group.rows.map((row) => (
-                    <span
-                      key={row.slug}
-                      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold ${group.badge}`}
-                    >
-                      <span style={{ color: row.brandColor }}>
-                        <PlatformIcon slug={row.slug} className="h-3.5 w-3.5" />
-                      </span>
-                      {row.name}
-                    </span>
-                  ))}
-                </div>
+              {
+                icon: Lock,
+                title: locale === "ur" ? "پریمیم کلیکشن" : "Premium collection",
+                desc:
+                  locale === "ur"
+                    ? "ریسٹورڈ فلمیں، ایڈ فری، کوڈ سے کھولیں۔"
+                    : "Restored films, ad-free, unlocked with a code.",
+              },
+              {
+                icon: Play,
+                title: locale === "ur" ? "اینڈرائیڈ ایپ" : "Android app",
+                desc:
+                  locale === "ur"
+                    ? "فل اسکرین دیکھنے کے لیے APK ڈاؤن لوڈ کریں۔"
+                    : "Download the APK for a full-screen experience.",
+              },
+            ].map((f) => (
+              <div key={f.title} className="rounded-3xl border border-border/70 bg-card/60 p-5">
+                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/15 text-primary">
+                  <f.icon className="h-5 w-5" />
+                </span>
+                <h3 className="mt-3 text-sm font-bold">{f.title}</h3>
+                <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{f.desc}</p>
               </div>
             ))}
-          </div>
-          <div className="mt-6 text-center">
-            <Link
-              href="/pricing"
-              className="inline-flex h-10 items-center gap-2 rounded-xl border border-primary/30 bg-primary/10 px-4 text-sm font-semibold text-primary transition-colors hover:bg-primary/20"
-            >
-              <Zap className="h-4 w-4" />
-              {dict.sources.cta}
-            </Link>
           </div>
         </div>
       </section>
 
-      {/* Platforms */}
-      <section id="platforms" className="scroll-mt-24 border-y border-border/50 bg-card/20 py-14">
+      {/* Latest & upcoming releases */}
+      <section className="border-y border-border/50 bg-card/20 py-14">
         <div className="mx-auto max-w-6xl px-4">
-          <SectionHeading title={dict.platforms.title} subtitle={dict.platforms.subtitle} />
-          <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {enabled.map((row) => {
-              const policy = row.downloadPolicy as DownloadPolicy;
-              return (
-                <div
-                  key={row.slug}
-                  className="group flex items-start gap-3 rounded-2xl border border-border/70 bg-card/60 p-4 transition-colors hover:border-primary/40"
-                >
-                  <PlatformBadge slug={row.slug} color={row.brandColor} name={row.name} />
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center justify-between gap-2">
-                      <h3 className="truncate text-sm font-bold">{row.name}</h3>
-                      <span className="inline-flex shrink-0 items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
-                        <span className={`h-1.5 w-1.5 rounded-full ${POLICY_DOT[policy] ?? "bg-muted-foreground"}`} />
-                        {dict.platforms[policy] ?? policy}
-                      </span>
-                    </div>
-                    <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-muted-foreground">
-                      {row.policyNote ?? PLATFORMS.find((p) => p.slug === row.slug)?.policyNote}
-                    </p>
-                  </div>
-                </div>
-              );
-            })}
+          <div className="flex flex-wrap items-end justify-between gap-2">
+            <div>
+              <h2 className="text-xl font-extrabold tracking-tight sm:text-2xl">
+                {locale === "ur" ? "نئی اور آنے والی فلمیں" : "Latest & upcoming releases"}
+              </h2>
+              <p className="mt-1 text-xs text-muted-foreground sm:text-sm">
+                {locale === "ur"
+                  ? "2025–2027 کی فلمیں — ٹریلر اور کہاں دیکھیں لنکس کے ساتھ۔"
+                  : "2025–2027 films with trailers and where-to-watch links."}
+              </p>
+            </div>
+            <Link
+              href="/films"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline"
+            >
+              {locale === "ur" ? "تمام فلمیں" : "See all films"}
+            </Link>
+          </div>
+          <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+            {TRENDING_FILMS.slice(0, 10).map((film) => (
+              <TrendingCard key={film.id} film={film} locale={locale} />
+            ))}
           </div>
         </div>
       </section>
@@ -382,20 +360,29 @@ export default async function HomePage() {
         <div className="mx-auto max-w-6xl px-4">
           <div className="relative overflow-hidden rounded-3xl border border-primary/25 bg-[radial-gradient(circle_at_20%_20%,color-mix(in_srgb,var(--brand)_18%,transparent),transparent_60%)] p-8 text-center sm:p-12">
             <h2 className="text-2xl font-extrabold tracking-tight sm:text-3xl">
-              {locale === "ur" ? "ہمارے پلیٹ فارمز کے بارے میں جانیں" : "Know your platforms"}
+              {locale === "ur" ? "فلمیں اب آپ کی جیب میں" : "Your movies, on your phone"}
             </h2>
             <p className="mx-auto mt-2 max-w-xl text-sm text-muted-foreground">
               {locale === "ur"
-                ? "دیکھیں کہ کون سے پلیٹ فارمز پر کیا جائز ہے، اور قانونی ذرائع سے کہاں سے ڈاؤن لوڈ کریں۔"
-                : "See which platforms allow what, and where to download legally from free and open sources."}
+                ? "اینڈرائیڈ ایپ ڈاؤن لوڈ کریں اور کلاسک و نئی فلمیں فل اسکرین پر دیکھیں۔"
+                : "Install the Android app and watch classics and new releases full-screen."}
             </p>
-            <Link
-              href="#platforms"
-              className="mt-6 inline-flex h-11 items-center gap-2 rounded-xl bg-primary px-5 text-sm font-bold text-primary-foreground transition-transform hover:scale-[1.02]"
-            >
-              <Zap className="h-4 w-4" />
-              {locale === "ur" ? "پلیٹ فارمز دیکھیں" : "Explore platforms"}
-            </Link>
+            <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+              <Link
+                href="/app"
+                className="inline-flex h-11 items-center gap-2 rounded-xl bg-primary px-5 text-sm font-bold text-primary-foreground transition-transform hover:scale-[1.02]"
+              >
+                <Download className="h-4 w-4" />
+                {locale === "ur" ? "ایپ ڈاؤن لوڈ کریں" : "Get the app"}
+              </Link>
+              <Link
+                href="/films"
+                className="inline-flex h-11 items-center gap-2 rounded-xl border border-primary/30 bg-primary/10 px-5 text-sm font-semibold text-primary transition-colors hover:bg-primary/20"
+              >
+                <Film className="h-4 w-4" />
+                {locale === "ur" ? "تمام فلمیں" : "Browse all films"}
+              </Link>
+            </div>
           </div>
         </div>
       </section>

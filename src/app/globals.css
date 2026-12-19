@@ -260,6 +260,15 @@ main {
   .no-scrollbar {
     scrollbar-width: none;
   }
+  .pb-safe {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  .pt-safe {
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+  .min-h-screen-dvh {
+    min-height: 100dvh;
+  }
 }
 
 @keyframes fade-up {

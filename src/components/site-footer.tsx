@@ -1,8 +1,6 @@
 import Link from "next/link";
-import { Mail } from "lucide-react";
-import { getPlatformRows, platformFallbackRows } from "@/lib/ads";
+import { Download, Film, Mail, Sparkles } from "lucide-react";
 import type { Dictionary } from "@/lib/i18n";
-import { PlatformIcon } from "./platform-icon";
 import { Logo } from "./logo";
 import { AdSlot } from "./ad-slot";
 
@@ -16,11 +14,14 @@ export async function SiteFooter({
   contactEmail: string;
 }) {
   const year = new Date().getFullYear();
-  const platformRows = (await getPlatformRows()) ?? platformFallbackRows();
-  const enabledPlatforms = platformRows.filter((platform) => platform.enabled);
+  const chips = [
+    { href: "/films", label: locale === "ur" ? "مفت فلمیں" : "Free films", Icon: Film },
+    { href: "/trending", label: locale === "ur" ? "ٹرینڈنگ" : "Trending", Icon: Sparkles },
+    { href: "/app", label: locale === "ur" ? "اینڈرائیڈ ایپ" : "Android app", Icon: Download },
+  ];
 
   return (
-    <footer className="mt-20 border-t border-border/60 bg-card/40">
+    <footer className="mt-20 border-t border-border/60 bg-card/40 pb-24 md:pb-0">
       <AdSlot
         position="footer"
         locale={locale}
@@ -33,15 +34,15 @@ export async function SiteFooter({
             {dict.footer.tagline}
           </p>
           <div className="flex flex-wrap gap-2">
-            {enabledPlatforms.map((platform) => (
-              <span
-                key={platform.slug}
-                title={platform.name}
-                className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border/70"
-                style={{ color: platform.brandColor }}
+            {chips.map((chip) => (
+              <Link
+                key={chip.href}
+                href={chip.href}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-border/70 px-2.5 py-1.5 text-xs font-semibold text-foreground/80 transition-colors hover:border-primary/40 hover:text-primary"
               >
-                <PlatformIcon slug={platform.slug} className="h-4 w-4" />
-              </span>
+                <chip.Icon className="h-3.5 w-3.5" />
+                {chip.label}
+              </Link>
             ))}
           </div>
         </div>
@@ -77,8 +78,8 @@ export async function SiteFooter({
               </Link>
             </li>
             <li>
-              <Link href="/#platforms" className="text-foreground/80 transition-colors hover:text-primary">
-                {dict.nav.platforms}
+              <Link href="/app" className="text-foreground/80 transition-colors hover:text-primary">
+                {dict.nav.downloadApp}
               </Link>
             </li>
             <li>

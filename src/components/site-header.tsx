@@ -24,7 +24,6 @@ export async function SiteHeader({
     { href: "/reels", label: dict.nav.reels },
     { href: "/trending", label: dict.nav.trending },
     { href: "/my-list", label: dict.nav.myList },
-    { href: "/#platforms", label: dict.nav.platforms },
     { href: "/#faq", label: dict.nav.faq },
     { href: "/pricing", label: dict.nav.pricing },
     { href: "/advertise", label: dict.nav.advertise },

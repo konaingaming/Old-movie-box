@@ -2,8 +2,10 @@ import { getLocale } from "@/lib/locale";
 import { getDictionary } from "@/lib/i18n";
 import { getSiteContent } from "@/lib/ads";
 import { SiteHeader } from "@/components/site-header";
+import { ReleaseBanner } from "@/components/release-banner";
 import { SiteFooter } from "@/components/site-footer";
 import { VisitTracker } from "@/components/visit-tracker";
+import { MobileTabBar } from "@/components/mobile-tab-bar";
 
 export default async function SiteLayout({
   children,
@@ -15,10 +17,12 @@ export default async function SiteLayout({
   const content = await getSiteContent();
 
   return (
-    <div className="flex min-h-screen flex-col">
+    <div className="flex min-h-screen-dvh flex-col">
       <VisitTracker />
       <SiteHeader locale={locale} dict={dict} />
-      <main className="flex-1">{children}</main>
+      <ReleaseBanner />
+      <main className="flex-1 pb-24 md:pb-0">{children}</main>
+      <MobileTabBar />
       <SiteFooter
         locale={locale}
         dict={dict}

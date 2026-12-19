@@ -27,16 +27,16 @@ const TEXT = {
     installed: "App installed ✓",
     openTab: "Open in new tab",
     iframeNote:
-      "You are viewing this inside a preview frame, where installing is blocked. Open the site in a new tab (or directly in Chrome) to install.",
-    androidTitle: "Android (Chrome)",
+      "You are viewing this inside a preview frame, where installing is blocked. Open the site in a new tab to install.",
+    androidTitle: "Android",
     androidSteps: [
-      "Open this site in Google Chrome.",
+      "Open this site in your phone's browser.",
       "Tap the ⋮ menu at the top-right.",
       'Choose "Add to Home screen" or "Install app".',
     ],
-    iosTitle: "iPhone / iPad (Safari)",
+    iosTitle: "iPhone / iPad",
     iosSteps: [
-      "Open this site in Safari.",
+      "Open this site in your phone's browser.",
       "Tap the Share button at the bottom.",
       'Choose "Add to Home Screen".',
     ],
@@ -56,16 +56,16 @@ const TEXT = {
     installed: "ایپ انسٹال ہو گئی ✓",
     openTab: "نئے ٹیب میں کھولیں",
     iframeNote:
-      "آپ اسے پری ویو فریم کے اندر دیکھ رہے ہیں جہاں انسٹال بلاک ہوتا ہے۔ انسٹال کرنے کے لیے سائٹ کو نئے ٹیب میں (یا سیدھا کروم میں) کھولیں۔",
-    androidTitle: "اینڈرائیڈ (کروم)",
+      "آپ اسے پری ویو فریم کے اندر دیکھ رہے ہیں جہاں انسٹال بلاک ہوتا ہے۔ انسٹال کرنے کے لیے سائٹ کو نئے ٹیب میں کھولیں۔",
+    androidTitle: "اینڈرائیڈ",
     androidSteps: [
-      "یہ سائٹ گوگل کروم میں کھولیں۔",
+      "یہ سائٹ اپنے فون کے براؤزر میں کھولیں۔",
       "اوپر دائیں طرف ⋮ مینو پر ٹیپ کریں۔",
       '"Add to Home screen" یا "Install app" منتخب کریں۔',
     ],
-    iosTitle: "آئی فون / آئی پیڈ (سفاری)",
+    iosTitle: "آئی فون / آئی پیڈ",
     iosSteps: [
-      "یہ سائٹ سفاری میں کھولیں۔",
+      "یہ سائٹ اپنے فون کے براؤزر میں کھولیں۔",
       "نیچے شئیر بٹن پر ٹیپ کریں۔",
       '"Add to Home Screen" منتخب کریں۔',
     ],
@@ -138,7 +138,7 @@ export function AppInstallPanel({
         <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
           {apkAvailable ? (
             <Button asChild size="lg" className="gap-2">
-              <a href="/oldmoviebox.apk?v=1.9.1" download>
+              <a href="/oldmoviebox.apk?v=1.9.2" download>
                 <Download className="h-4 w-4" />
                 {t.apkDownload}
               </a>

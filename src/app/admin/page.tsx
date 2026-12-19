@@ -1,9 +1,12 @@
 import Link from "next/link";
 import {
   ArrowUpRight,
+  Bell,
   Download,
   Eye,
+  FileText,
   Link2,
+  Mail as MailIcon,
   Megaphone,
   MousePointerClick,
   Users,
@@ -50,6 +53,27 @@ export default async function AdminDashboardPage() {
         >
           <Megaphone className="h-4 w-4" /> Manage ads
         </Link>
+      </div>
+
+      <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-4">
+        {[
+          { href: "/admin/announcement", label: "Post a release", hint: "Banner + countdown", icon: Bell },
+          { href: "/admin/payments", label: "Review payments", hint: "Approve passes", icon: Users },
+          { href: "/admin/content", label: "Edit homepage", hint: "Hero & footer text", icon: FileText },
+          { href: "/admin/messages", label: "Inbox", hint: "Visitor messages", icon: MailIcon },
+        ].map((action) => (
+          <Link
+            key={action.href}
+            href={action.href}
+            className="group flex flex-col gap-1 rounded-2xl border border-border/70 bg-card/60 p-3.5 transition-colors hover:border-primary/40"
+          >
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/15 text-primary">
+              <action.icon className="h-4 w-4" />
+            </span>
+            <span className="mt-1 text-sm font-bold leading-tight">{action.label}</span>
+            <span className="text-[11px] text-muted-foreground">{action.hint}</span>
+          </Link>
+        ))}
       </div>
 
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">

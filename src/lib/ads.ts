@@ -109,6 +109,10 @@ export const DEFAULT_CONTENT: Record<string, string> = {
     "A clear guide to the major media platforms: what each one allows, what it does not, and where you can legally watch and download free content.",
   footer_note: "Download only content you own or have permission to use.",
   contact_email: "oldmoviebox1@gmail.com",
+  announcement_active: "1",
+  announcement_text: "Avengers: Doomsday — in cinemas in 2 days!",
+  announcement_href: "/trending/avengers-doomsday",
+  announcement_date: "2026-12-21",
 };
 
 export async function getSiteContent(): Promise<Record<string, string>> {

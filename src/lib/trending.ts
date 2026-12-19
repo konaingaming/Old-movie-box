@@ -318,6 +318,7 @@ export const TRENDING_FILMS: TrendingFilm[] = [
   { id: "paddington-in-peru", title: "Paddington in Peru", year: 2024, language: "English", category: "hollywood", genres: ["family", "comedy"], tagline: "Paddington in Peru (2024) — trailer aur where-to-watch links." },
   { id: "smurfs-2025", title: "Smurfs", year: 2025, language: "English", category: "hollywood", genres: ["animation", "family"], tagline: "Smurfs (2025) — trailer aur where-to-watch links." },
   { id: "bad-fairies", title: "Bad Fairies", year: 2026, language: "English", category: "hollywood", genres: ["animation", "comedy"], tagline: "Bad Fairies (2026) — trailer aur where-to-watch links." },
+  { id: "avengers-endgame-encore", title: "Avengers: Endgame: Encore", year: 2026, language: "English", category: "hollywood", genres: ["action", "scifi"], tagline: "Endgame ka 2026 re-release — bade screen par." },
 ];
 
 export function filterTrending(filter: TrendingFilter): TrendingFilm[] {

@@ -33,6 +33,13 @@ export const contentUpdateSchema = z.object({
   value: z.string().max(4000),
 });
 
+export const announcementSchema = z.object({
+  active: z.boolean(),
+  text: z.string().trim().max(160),
+  href: z.string().trim().max(300),
+  date: z.string().trim().max(10),
+});
+
 export function httpUrl(value: string): string | null {
   try {
     const url = new URL(value);
